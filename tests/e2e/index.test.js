@@ -557,11 +557,19 @@ test.describe("Stationery touches", () => {
         const w = document.querySelector(".snap-wrap");
         w.scrollTo({ top: g.offsetTop + y * innerHeight, behavior: "instant" });
       }, y);
-    const near = page.locator('.gate-layer[data-z="1"]');
+    // arches are painted on one canvas: count the painted pixels
+    const painted = () =>
+      page.evaluate(() => {
+        const c = document.getElementById("gate-arches");
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 400) if (d[i]) n++;
+        return n;
+      });
     await jump(0);
-    await expect(near).toBeVisible();
+    await expect.poll(painted).toBeGreaterThan(50);
     await jump(0.85);
-    await expect(near).toBeHidden(); // passed under
+    await expect.poll(painted).toBe(0); // passed under every arch
     await expect(page.locator(".gate-line")).toBeInViewport();
     await expect(page.locator(".gate-line")).toHaveCSS("visibility", "visible");
     // arches wider than the phone must not let the page slide sideways

@@ -72,7 +72,7 @@ function initBloom(scroller, still) {
   });
 }
 
-// Walking through the arches: each layer hangs at its own distance (data-z)
+// Walking through the arches: each layer hangs at its own distance (z)
 // and scrolling moves the eye forward, so size = 1 / distance — the same
 // maths as a real camera. Layers fade out just before they pass the eye.
 const PASS = 0.34;
@@ -87,21 +87,76 @@ export function gateLayer(z, eye, isText) {
   };
 }
 
-function initGate() {
+// All arches are painted on one screen-sized canvas. As separate scaled <img>
+// layers they outgrew the graphics memory on big Retina screens, and the
+// browser dropped pieces of them (straight cuts, then a flash as they returned).
+const ARCHES = [3.3, 2, 1]; // far → near
+const LINE_Z = 4.3;
+
+function initGate(scroller, still) {
   const gate = document.getElementById("gate");
-  if (!gate) return;
-  const layers = [...gate.querySelectorAll(".gate-layer")].map((el) => ({
-    el,
-    z: +el.dataset.z,
-    isText: !el.querySelector("img"),
-  }));
-  const eye = { at: -1.2 };
-  const draw = () =>
-    layers.forEach(({ el, z, isText }) => {
-      const { scale, opacity } = gateLayer(z, eye.at, isText);
-      gsap.set(el, { scale, autoAlpha: opacity });
+  const cv = document.getElementById("gate-arches");
+  const ctx = cv?.getContext("2d");
+  if (!ctx) return;
+  const line = gate.querySelector(".gate-line");
+  const eye = { at: still ? 0 : -1.2 };
+  let arch = null;
+
+  const draw = () => {
+    if (!still) {
+      const t = gateLayer(LINE_Z, eye.at, true);
+      gsap.set(line, { scale: t.scale, autoAlpha: t.opacity });
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (!arch) return;
+    const { width: w, height: h } = cv;
+    const tall = Math.min(1.18 * h, 1.58 * w); // of an arch one step away
+    const wide = (tall * arch.width) / arch.height;
+    (still ? [1] : ARCHES).forEach((z) => {
+      const { scale, opacity } = gateLayer(z, eye.at);
+      if (!opacity) return;
+      ctx.globalAlpha = opacity;
+      ctx.setTransform(z === 2 ? -scale : scale, 0, 0, scale, w / 2, h / 2);
+      ctx.drawImage(arch, -wide / 2, -tall * 0.45, wide, tall);
     });
-  draw();
+  };
+
+  const fit = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(cv.clientWidth * dpr);
+    cv.height = Math.round(cv.clientHeight * dpr);
+    draw();
+  };
+  new ResizeObserver(fit).observe(cv);
+
+  new IntersectionObserver(
+    (es, io) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const img = new Image();
+      img.onload = () => {
+        // the feet melt into the ground
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const x = c.getContext("2d");
+        x.drawImage(img, 0, 0);
+        const g = x.createLinearGradient(0, c.height * 0.99, 0, c.height * 0.83);
+        g.addColorStop(0, "transparent");
+        g.addColorStop(1, "#000");
+        x.globalCompositeOperation = "destination-in";
+        x.fillStyle = g;
+        x.fillRect(0, 0, c.width, c.height);
+        arch = c;
+        draw();
+      };
+      img.src = "/garden/gate.webp";
+    },
+    { root: scroller, rootMargin: "200% 0px" },
+  ).observe(gate);
+
+  if (still) return;
   gsap.to(eye, {
     at: 3.3,
     ease: "none",
@@ -122,8 +177,9 @@ export function initGarden() {
   document.querySelectorAll(".sky").forEach((sky) => {
     const section = document.querySelector(`#${sky.dataset.sky}, ${sky.dataset.sky}`);
     if (!section) return;
-    gsap.fromTo(sky, { opacity: 0 }, {
-      opacity: 1,
+    // (autoAlpha: a sky not in use is hidden and costs no graphics memory)
+    gsap.fromTo(sky, { autoAlpha: 0 }, {
+      autoAlpha: 1,
       ease: "none",
       scrollTrigger: { trigger: section, start: "top 95%", end: "top 15%", scrub: still ? true : GLIDE },
     });
@@ -147,9 +203,8 @@ export function initGarden() {
     t = setTimeout(() => ScrollTrigger.refresh(), 200);
   }).observe(document.getElementById("guestbook-feed") || scroller);
 
+  initGate(scroller, still);
   if (still) return;
-
-  initGate();
 
   // vines grow up the edge of a card as it arrives
   document.querySelectorAll(".vine").forEach((el) =>
