@@ -87,9 +87,15 @@
   then the SAME card expands (hero transition) into the readable personal
   letter — no cut, one continuous object (in 3D the card flies out and
   lands exactly where the letter paper sits, with no visible jump)
-- The tap is audible: a brittle wax crack, then soft paper sounds as the
-  flap opens and the card slides out (recorded CC0 foley in `public/sfx/`,
-  decoded ahead of time; a missing file is silent, never a fake tone)
+- The tap is audible and warm: a firm wax crack, thick paper opening, a few
+  soft bells as real petals puff out of the envelope, the card sliding out,
+  and a quiet pen while the name is written (mixed from CC0 recordings by
+  `scripts/sfx/build.py` into `public/sfx/`, decoded ahead of time; a missing
+  file is silent, never a fake tone)
+- The envelope stands in the same garden as the page behind it: the flowers
+  round it lean aside while the letter is read, come back as it closes and
+  stay in place while the letter melts away. The flap is lined with
+  printed flowers, and the envelope is drawn as large as a phone allows
 - The same tap starts the background music quietly; it swells in as the
   letter opens — unless the guest muted the music on a previous visit
 - The envelope can also be opened with Enter or Space when focused (keyboard)
@@ -144,9 +150,10 @@
 - Tapping the names scatters them into petals that swirl and reassemble
   into the names (repeatable; ignored while already animating; disabled
   under reduced-motion preference)
-- An arch-framed couple photo appears above the names when a photo is available
-  (config `hero_photo_url`, else the first visible pre-wedding photo); without
-  a photo the floral illustration shows instead
+- A couple photo appears above the names in an arch grown with leaves behind
+  and flowers in front; any portrait photo fits. It shows config
+  `hero_photo_url`; until that is set, a temporary photo chosen by the couple
+  (`TEMP` in `hero-photo.js`). Without a gallery the names stand alone
 - The event date appears as a typewriter animation after envelope opens
 - The whole page is a walk through a pastel flower garden: the names stand
   inside a frame of roses, cosmos and hydrangeas; scrolling away parts and
@@ -155,8 +162,17 @@
   flower layers glide at their own pace, coming to rest just after the finger
 - The sky melts from blush to honey, mint, lilac and dusk as the guest scrolls,
   and loose petals fall behind the text (never over words or form fields)
-- Reduced-motion: flowers stay in place, no falling petals; the sky still
-  changes colour
+- Between the countdown and the details the guest walks through flower
+  arches: each grows toward them as they scroll until they pass under it, and
+  the details are on the other side. It follows the scroll both ways and
+  never holds the page
+- Scrolling has weight: flowers, cards and loose petals lag behind a fast
+  scroll, swing once and settle. A mouse wheel or trackpad glides; touch
+  scrolling is the phone's own, untouched
+- Vines grow up the edges of the cards as they arrive
+- On a phone the music button tucks to the side from the details to the gallery
+- Reduced-motion: flowers stay in place, no falling petals, a single still
+  arch, native wheel scrolling; the sky still changes colour
 
 ### Countdown
 
@@ -256,7 +272,11 @@
 - Guests can write a congratulatory message with their name
 - Both name and message are required
 - Submitting a blessing triggers a flower-bloom burst animation
-- A "ส่งหัวใจให้บ่าวสาว" button blooms petals on every tap
+- Each tap on the heart opens one more real flower round it (leaves first),
+  with a few petals tossed up; 12 taps close a heart-shaped wreath, which
+  ripples as petals burst out. The line beneath says how many are left
+- The wreath is still there on the guest's next visit; taps after it is full
+  still count and spin a flower
 - The heart POST and global count activate ONLY after `?type=hearts` returns
   `{count: N}` — until then the button is strictly visual (the GAS doPost
   treats unknown POSTs as RSVPs, so an unguarded send creates junk RSVP rows

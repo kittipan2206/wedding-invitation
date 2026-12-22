@@ -60,6 +60,31 @@ function meadow(F, T, mat, { seed, tone, n = 230, w = 2400, h = 760, tall = 3.3,
   }
   return { scene: k.scene, w, h, view };
 }
+// flowers and greenery strung along a path of [x, y] points. thick(s) = how
+// lush it is at s (0 → 1 along the path); size = the biggest head there.
+function garland(F, T, mat, { seed, tone, pts, thick, size = 0.7, tries = 1500, greens = 90, leafy = 0.75, inset = -0.25, bare = 0.24, floor = -99, w, h, view, heads = true }) {
+  const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), done = [], len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const at = (s) => { const d = s * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < d) i++; const u = (d - len[i - 1]) / (len[i] - len[i - 1]), [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay); return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u, nx: -(by - ay) / l, ny: (bx - ax) / l }; };
+  if (heads) for (let i = 0; i < tries; i++) {
+    const s = r(), th = thick(s); if (th < bare) continue;
+    const p = at(s), o = (r() - 0.5) * 2 * th, kind = i < tries * 0.12 ? "big" : i < tries * 0.45 ? "mid" : "small", z = size * (kind === "big" ? 1 : kind === "mid" ? 0.64 : 0.36) * (0.8 + r() * 0.4) * Math.min(1, 0.45 + th * 0.6);
+    if (kind === "big" && th < 0.6) continue;
+    const x = p.x + p.nx * o, y = p.y + p.ny * o; if (y - z < floor || done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + z) * 0.7)) continue;
+    done.push({ x, y, s: z }); const set = B[kind]; k.put(set[Math.floor(r() * set.length)], x, y, (kind === "big" ? 0 : kind === "mid" ? 0.3 : 0.5) + r() * 0.2, z, [p.nx * o * 0.5 + (r() - 0.5) * 0.5, p.ny * o * 0.5 + 0.15 + (r() - 0.5) * 0.4, 1], r() * 6);
+  }
+  for (let i = 0; i < greens; i++) { const s = r(), th = Math.max(0.2, thick(s)), p = at(s), side = r() > 0.5 ? 1 : -1, a = Math.atan2(-p.nx * side, p.ny * side) + (r() - 0.5) * 1.9; k.lay(k.greens[Math.floor(r() * 8)], p.x + p.nx * side * inset, p.y + p.ny * side * inset, -0.9 - r() * 0.6, leafy * (0.55 + r() * 0.5) * Math.min(1, 0.5 + th * 0.5), a); }
+  return { scene: k.scene, w, h, view };
+}
+// an arch outline: up the left post, over the top, down the right one
+const archPath = (a, h, foot = 0) => { const p = []; if (foot) p.push([-a + foot, -h / 2]); p.push([-a, -h / 2], [-a, h / 2 - a]); for (let i = 1; i < 40; i++) { const t = Math.PI * (1 - i / 40); p.push([Math.cos(t) * a, h / 2 - a + Math.sin(t) * a]); } p.push([a, h / 2 - a], [a, -h / 2]); if (foot) p.push([a - foot, -h / 2]); return p; };
+const bump = (s, c, wd) => Math.exp(-(((s - c) / wd) ** 2));
+// printed-tissue pattern for inside the envelope flap: heads strewn edge to edge
+function strewn(F, T, mat, { seed, tone, w, h, view }) {
+  const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), vw = (view * w) / h, done = [], all = [...B.big, ...B.mid, ...B.small];
+  for (let i = 0; i < 900; i++) { const s = 0.2 + r() * r() * 0.55, x = (r() - 0.5) * vw, y = (r() - 0.5) * view; if (done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + s) * 1.08)) continue; done.push({ x, y, s }); k.put(all[Math.floor(r() * all.length)], x, y, 0, s, [(r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 1], r() * 6); k.lay(k.greens[Math.floor(r() * 6)], x, y, -0.8, 0.42, r() * 6.28); }
+  return { scene: k.scene, w, h, view };
+}
 const single = (make, face = [0.16, 0.4, 1], w = 420) => (F, T, mat) => { const k = kit(F, T, mat); k.put(make(F), 0, 0, 0, 1, face, 0.4); return { scene: k.scene, w, h: w, view: 2.5 }; };
 const loose = (col, seed) => (F, T, mat) => { const k = kit(F, T, mat); k.put(F.petal({ L: 1, W: 0.42, k: 1.7, e: 0.5, tilt: 1.2, bend: 0.35, curl: 0.5, cup: 0.6, ruffle: 0.05, notch: 0.05, seed, colors: PAL[col], nu: 30, nv: 24 }).translate(0, 0, -0.45), 0, 0, 0, 1, [0.35, 0.4, 1], seed); return { scene: k.scene, w: 120, h: 120, view: 1.35 }; };
 
@@ -72,6 +97,15 @@ export const SHOTS = {
   "hang-b": (F, T, m) => hang(F, T, m, { seed: 17, tone: ["peach", "blush", "rose", "sky"] }),
   "meadow-front": (F, T, m) => meadow(F, T, m, { seed: 13, tone: ["blush", "peach", "rose", "lilac"] }),
   "meadow-back": (F, T, m) => meadow(F, T, m, { seed: 37, tone: ["lilac", "blush", "cream", "sky"], n: 290, tall: 4, h: 700, view: 6 }),
+  // the arch you walk through between the countdown and the details
+  gate: (F, T, m) => garland(F, T, m, { seed: 61, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 9.6), thick: (s) => 0.5 + 0.8 * (bump(s, 0.02, 0.13) + bump(s, 0.98, 0.13)) + 0.35 * bump(s, 0.42, 0.12), size: 0.66, tries: 4200, greens: 330, leafy: 0.95, w: 1400, h: 1700, view: 12.6 }),
+  // round the couple's photo (3:4 arch): leaves behind it, flowers in front
+  "frame-back": (F, T, m) => garland(F, T, m, { seed: 71, tone: ["blush", "cream", "rose", "sky"], pts: archPath(2.8, 7.7), thick: (s) => 0.5 + 0.5 * bump(s, 0.1, 0.14) + 0.4 * bump(s, 0.62, 0.12), greens: 230, leafy: 0.9, heads: false, w: 1000, h: 1180, view: 12 }),
+  "frame-front": (F, T, m) => garland(F, T, m, { seed: 83, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 8.1, 3), thick: (s) => 0.98 * bump(s, 0.12, 0.1) + 0.5 * bump(s, 0.93, 0.06) + 0.56 * bump(s, 0.63, 0.075), bare: 0.2, floor: -4.75, size: 0.66, tries: 3600, greens: 70, leafy: 0.62, w: 1000, h: 1180, view: 12 }),
+  // climbs the edge of a card: full at the foot, a leafy tendril at the tip
+  vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
+  liner: (F, T, m) => strewn(F, T, m, { seed: 7, tone: ["blush", "lilac", "cream", "sky"], w: 1120, h: 520, view: 5.2 }),
+  "one-leaf": (F, T, m) => { const k = kit(F, T, m); k.lay(k.sprig("euca", 1, "sage", 0.3), 0, -1.15, 0, 1.1, 0); return { scene: k.scene, w: 300, h: 300, view: 2.7 }; },
   "one-pink": single((F) => F.rose({ seed: 3, colors: PAL.blush })), "one-lilac": single((F) => F.cosmos({ seed: 4, colors: PAL.lilac })), "one-sky": single((F) => F.cloudbloom({ seed: 7, palette: [PAL.sky, PAL.sky, PAL.white] })), "one-mint": single((F) => F.rose({ seed: 51, n: 54, W: 0.44, colors: PAL.mint })), "one-butter": single((F) => F.rose({ seed: 14, n: 40, colors: PAL.butter })),
   "petal-1": loose("blush", 1), "petal-2": loose("peach", 4), "petal-3": loose("rose", 7),
 };

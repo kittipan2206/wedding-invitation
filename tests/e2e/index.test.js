@@ -545,6 +545,40 @@ test.describe("Stationery touches", () => {
       .toBe(true);
   });
 
+  test("the arches open onto the details, and never hold the page", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const jump = (y) =>
+      page.evaluate((y) => {
+        const g = document.getElementById("gate");
+        const w = document.querySelector(".snap-wrap");
+        w.scrollTo({ top: g.offsetTop + y * innerHeight, behavior: "instant" });
+      }, y);
+    const near = page.locator('.gate-layer[data-z="1"]');
+    await jump(0);
+    await expect(near).toBeVisible();
+    await jump(0.85);
+    await expect(near).toBeHidden(); // passed under
+    await expect(page.locator(".gate-line")).toBeInViewport();
+    await expect(page.locator(".gate-line")).toHaveCSS("visibility", "visible");
+    // arches wider than the phone must not let the page slide sideways
+    await expect(page.locator(".snap-wrap")).toHaveCSS("overflow-x", "hidden");
+  });
+
+  test("each tap on the heart opens another flower", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=guestbook");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const heart = page.locator("#send-heart-btn");
+    await heart.click();
+    await heart.click();
+    await expect(page.locator(".wreath-flower")).toHaveCount(2);
+    await expect(page.locator("#heart-hint")).toContainText("10");
+  });
+
   test("the page ends in a plain footer, one scroll past the gallery", async ({
     page,
   }) => {

@@ -1,86 +1,47 @@
-// Flower-bloom burst — softer, slower cousin of confetti.js. Petals drift up
-// from the origin then float down like falling blossoms. Used when a guest
-// sends a blessing or a heart, so the moment feels acknowledged.
+import gsap from "gsap";
 
-const PETAL_COLORS = ["#F9C8D4", "#C9B8E8", "#B8D8F8", "#B8E8D8", "#F8D8B8"];
+// A puff of real petals: thrown up from a point, slowed by the air, then
+// drifting down as they turn. Used by the heart button, a sent blessing and
+// the envelope as its flap opens.
+const MAX_LIVE = 90; // a very fast tapper must not flood a cheap phone
+let live = 0;
 
-export function burstBloom(originX, originY) {
+export function burstBloom(
+  x = innerWidth / 2,
+  y = innerHeight / 2,
+  { n = 34, reach = 150 } = {},
+) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const rnd = gsap.utils.random;
 
-  const canvas = document.createElement("canvas");
-  canvas.style.cssText =
-    "position:fixed;top:0;left:0;pointer-events:none;z-index:9999;";
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  document.body.appendChild(canvas);
-  const ctx = canvas.getContext("2d");
+  for (let i = 0; i < n && live < MAX_LIVE; i++) {
+    live++;
+    const size = rnd(11, 25);
+    const el = document.createElement("img");
+    el.src = `/garden/petal-${(i % 3) + 1}.webp`;
+    el.alt = "";
+    el.className = "burst-petal";
+    el.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
+    document.body.appendChild(el);
 
-  const cx = originX ?? canvas.width / 2;
-  const cy = originY ?? canvas.height / 2;
-  const particles = [];
-
-  for (let i = 0; i < 36; i++) {
-    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.9;
-    const speed = Math.random() * 4 + 2.5;
-    particles.push({
-      x: cx + (Math.random() - 0.5) * 40,
-      y: cy + (Math.random() - 0.5) * 20,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
-      size: Math.random() * 7 + 5,
-      rotation: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.08,
-      sway: Math.random() * Math.PI * 2,
-      alpha: 1,
-      heart: Math.random() < 0.2,
-    });
+    const angle = rnd(-1.25, 1.25); // 0 = straight up
+    const throwFor = rnd(0.45, 0.75);
+    const fallFor = rnd(1.5, 2.6);
+    const up = Math.cos(angle) * reach * rnd(0.55, 1.15);
+    const side = Math.sin(angle) * reach * rnd(0.7, 1.2);
+    gsap
+      .timeline({
+        onComplete: () => {
+          el.remove();
+          live--;
+        },
+      })
+      .fromTo(el, { scale: 0.2 }, { scale: 1, duration: 0.3, ease: "power2.out" }, 0)
+      .to(el, { y: -up, duration: throwFor, ease: "power3.out" }, 0)
+      .to(el, { y: -up + rnd(150, 290), duration: fallFor, ease: "sine.in" }, throwFor)
+      .to(el, { x: side, duration: throwFor * 1.3, ease: "power3.out" }, 0)
+      .to(el, { x: `+=${rnd(-34, 34)}`, duration: fallFor / 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, throwFor * 1.3)
+      .to(el, { rotation: rnd(-280, 280), rotationY: rnd(120, 420), duration: throwFor + fallFor, ease: "power1.out" }, 0)
+      .to(el, { opacity: 0, duration: 0.6, ease: "none" }, throwFor + fallFor - 0.6);
   }
-
-  function drawPetal(size) {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, size * 0.45, size, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  function drawHeart(size) {
-    const s = size * 0.5;
-    ctx.beginPath();
-    ctx.moveTo(0, s * 0.3);
-    ctx.bezierCurveTo(-s, -s * 0.3, -s * 1.5, s * 0.8, 0, s * 1.4);
-    ctx.bezierCurveTo(s * 1.5, s * 0.8, s, -s * 0.3, 0, s * 0.3);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  function loop() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    let alive = 0;
-
-    for (const p of particles) {
-      if (p.alpha <= 0) continue;
-      alive++;
-      p.sway += 0.05;
-      p.x += p.vx + Math.sin(p.sway) * 0.6;
-      p.y += p.vy;
-      p.vy += 0.05; // gentle gravity — petals fall slowly
-      p.vx *= 0.99;
-      p.rotation += p.spin;
-      p.alpha -= 0.006;
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.fillStyle = p.color;
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation);
-      if (p.heart) drawHeart(p.size);
-      else drawPetal(p.size);
-      ctx.restore();
-    }
-
-    if (alive > 0) requestAnimationFrame(loop);
-    else canvas.remove();
-  }
-
-  loop();
 }

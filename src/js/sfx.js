@@ -10,6 +10,8 @@ const FILES = {
   crack: "/sfx/wax-crack.mp3",
   flap: "/sfx/flap-open.mp3",
   slide: "/sfx/card-slide.mp3",
+  pen: "/sfx/pen.mp3",
+  chime: "/sfx/chime.mp3",
 };
 
 let ctx = null;
@@ -66,6 +68,9 @@ function play(name, { delay = 0, gain = 1 } = {}) {
   src.start(ac.currentTime + delay);
 }
 
-export const playCrack = (delay) => play("crack", { delay, gain: 0.8 });
-export const playFlap = (delay) => play("flap", { delay, gain: 1 });
-export const playSlide = (delay) => play("slide", { delay, gain: 0.5 });
+// levels are balanced in the files themselves (scripts/sfx/build.py)
+export const playCrack = (delay) => play("crack", { delay });
+export const playFlap = (delay) => play("flap", { delay });
+export const playSlide = (delay) => play("slide", { delay });
+export const playPen = (delay) => play("pen", { delay });
+export const playChime = (delay) => play("chime", { delay });

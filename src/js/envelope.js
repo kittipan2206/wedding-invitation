@@ -15,7 +15,7 @@
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { letterContent } from "./letter.js";
-import { playCrack, playFlap, playSlide, preloadSfx } from "./sfx.js";
+import { playChime, playCrack, playFlap, playPen, playSlide, preloadSfx } from "./sfx.js";
 import { autoplayMusic } from "./music.js";
 import { letterPaper, canvasURL, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
@@ -26,6 +26,7 @@ import {
   requestMotion,
 } from "./tilt.js";
 import { writeTween, loadScriptFont } from "./handwriting.js";
+import { burstBloom } from "./bloom.js";
 
 gsap.registerPlugin(Flip);
 
@@ -48,6 +49,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
   const seal = overlay.querySelector(".env-seal");
   const particles = overlay.querySelector(".env-particles");
   const label = overlay.querySelector(".envelope-label");
+  const lowFlowers = overlay.querySelectorAll(".env-garden .g-bl, .env-garden .g-br");
   const skipBtn = document.getElementById("env-skip-btn");
 
   const reduceMotion = window.matchMedia(
@@ -354,6 +356,8 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     document.removeEventListener("keydown", onLetterKeydown);
     overlay.removeEventListener("click", onOverlayTap);
     const origin = closeOrigin(e);
+    // back to exactly where the hero's own flowers stand
+    gsap.to(lowFlowers, { yPercent: 0, duration: 1.1, ease: "power2.out", overwrite: true });
     wireLetterTilt(false);
 
     if (scene && !reduceMotion) {
@@ -421,9 +425,10 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     });
     revealTl
       // letterhead date settles in first
-      .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.4)
+      .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1)
       // your name is written onto the paper in front of you, pen on paper
-      .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.7)
+      .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.05)
+      .call(() => playPen(), null, 0.05)
       // the message itself fades in as one readable block
       .to(bodyEl, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, ">")
       // ...and it is signed by hand
@@ -533,6 +538,14 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     if (!reduceMotion) {
       playFlap(0.45);
       playSlide(1.15);
+      playChime(0.85);
+      // petals kept inside with the letter puff out as the flap goes over,
+      // and the garden leans back to make room for the letter
+      gsap.delayedCall(0.8, () => {
+        const r = body.getBoundingClientRect();
+        burstBloom(r.left + r.width / 2, r.top + 10, { n: 30, reach: 190 });
+      });
+      gsap.to(lowFlowers, { yPercent: 22, duration: 1.6, delay: 2.1, ease: "power2.inOut" });
     }
     autoplayMusic({ delay: reduceMotion ? 0 : 2.3 });
 

@@ -49,6 +49,8 @@ import { INK_PEN } from "./letter.js";
 
 const W = 280;
 const H = 200;
+// drawn larger than its 280px tap target, as far as the screen allows
+const ZOOM = () => Math.min(1.22, (innerWidth - 40) / W);
 const FOLD = 0.58; // flap tip / pocket V depth, as a fraction of H
 const CORNER = 5; // die-cut corner radius
 const FOV = 30;
@@ -269,7 +271,7 @@ const BG_GLSL = /* glsl */ `
   vec3 overlayBg(vec2 pos) {
     vec2 c = uView * 0.5;
     float t = clamp(length((pos - c) / (c * 1.41421356)), 0.0, 1.0);
-    return mix(vec3(0.925, 0.906, 0.882), vec3(0.851, 0.820, 0.788), t);
+    return mix(vec3(1.0, 0.953, 0.925), vec3(0.965, 0.851, 0.847), t);
   }
 `;
 
@@ -523,7 +525,7 @@ export async function createEnvelopeScene(overlay) {
     const addressed = !!toText || !!OG?.reserveTo;
     const T = OG
       ? { to: 21, toY: 161, names: addressed ? 23 : 27, namesY: addressed ? 191 : 180 }
-      : { to: 16, toY: 158, names: addressed ? 17 : 19, namesY: addressed ? 180 : 170 };
+      : { to: 18, toY: 163, names: addressed ? 16 : 19, namesY: addressed ? 185 : 172 };
     const textY = T.namesY;
     ctx.textAlign = pbr.ctx.textAlign = b.textAlign = "center";
     if (toText) {
@@ -664,7 +666,18 @@ export async function createEnvelopeScene(overlay) {
         side: BackSide,
       }),
     );
-    linerMat.color.setScalar(0.86);
+    // its own light: tissue in shade must not go grey as the flap swings
+    linerMat.emissive.setScalar(0.66);
+    linerMat.emissiveMap = linerMat.map;
+    linerMat.color.setScalar(0.34);
+    // printed flowers — drawn over the plain florets once they arrive
+    const print = new Image();
+    print.onload = () => {
+      const k = W / print.width;
+      lc.drawImage(print, 0, 0, W, print.height * k);
+      linerMat.map.needsUpdate = true;
+    };
+    print.src = "/garden/liner.webp";
     const flapLiner = new Mesh(geo, linerMat);
     flap.add(flapLiner);
   }
@@ -925,6 +938,8 @@ export async function createEnvelopeScene(overlay) {
       home.x = 0;
       home.y = OG.y ?? 0;
       env.scale.setScalar(OG.zoom ?? 1);
+    } else {
+      env.scale.setScalar(ZOOM());
     }
   }
   layout();
@@ -1053,7 +1068,7 @@ export async function createEnvelopeScene(overlay) {
         // past vertical the flap drops behind the card layer, so the
         // rising card passes in front of the hinge (no hard cut line)
         .set(flap.position, { z: -0.6 }, 0.82)
-        .to(linerMat.color, { r: 1, g: 1, b: 1, duration: 0.7, ease: "power1.out" }, 0.85)
+        .to(linerMat.color, { r: 0.46, g: 0.46, b: 0.46, duration: 0.7, ease: "power1.out" }, 0.85)
         // card rises out of the pocket
         .to(card.position, { y: cardY + 132, duration: 1.0, ease: "back.out(1.1)" }, 1.15)
         .to(cardU.uShade, { value: 0, duration: 0.8 }, 1.15)
@@ -1072,7 +1087,7 @@ export async function createEnvelopeScene(overlay) {
   function fly(target) {
     const tx = target.left + target.width / 2 - vw / 2;
     const ty = vh / 2 - (target.top + target.height / 2);
-    const size = { w: CARD_W, h: CARD_H };
+    const size = { w: CARD_W * env.scale.x, h: CARD_H * env.scale.x };
     const syncScale = () => {
       cardU.uSize.value.set(size.w, size.h);
       card.scale.set(size.w + 2 * MARGIN, size.h + 2 * MARGIN, 1);

@@ -12,6 +12,7 @@ import { initFullscreen } from "./js/fullscreen.js";
 import { initTypewriter } from "./js/typewriter.js";
 import { initGuestbook } from "./js/guestbook.js";
 import { initGarden } from "./js/garden.js";
+import { initScrollFeel } from "./js/scroll-feel.js";
 import { initScrollFX } from "./js/scroll-fx.js";
 import { initGalleryPreview } from "./js/gallery.js";
 import { fetchConfig, injectConfig } from "./js/config.js";
@@ -94,6 +95,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initGuestbook();
   initScrollFX();
   initGarden();
+  initScrollFeel();
   initGalleryPreview();
   initHearts();
   initIcsButton();

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bloomProgress } from "../../src/js/garden.js";
+import { bloomProgress, gateLayer } from "../../src/js/garden.js";
+import { springStep } from "../../src/js/scroll-feel.js";
 
 describe("bloomProgress", () => {
   const at = (d) => bloomProgress("2027-02-28", new Date(d));
@@ -13,5 +14,36 @@ describe("bloomProgress", () => {
 
   it("shows the open flower when the sheet's date is unreadable", () => {
     expect(bloomProgress("soon")).toBe(1);
+  });
+});
+
+describe("gateLayer", () => {
+  it("grows as the eye nears an arch, and is gone once passed", () => {
+    expect(gateLayer(2, 1).scale).toBeGreaterThan(gateLayer(2, 0).scale);
+    expect(gateLayer(2, 1).opacity).toBe(1);
+    expect(gateLayer(2, 2).opacity).toBe(0);
+    expect(gateLayer(2, 9).scale).toBeGreaterThan(0); // never flips or hits infinity
+  });
+  it("keeps the words hidden until they are big enough to read", () => {
+    expect(gateLayer(4.3, 0, true).opacity).toBe(0);
+    expect(gateLayer(4.3, 3.3, true).opacity).toBe(1);
+  });
+});
+
+describe("springStep — the weight of the page", () => {
+  it("follows a push, then swings back once and settles at rest", () => {
+    const s = { x: 0, v: 0 };
+    for (let i = 0; i < 30; i++) springStep(s, 1, 1 / 60);
+    expect(s.x).toBeGreaterThan(0.5);
+    let low = 0;
+    for (let i = 0; i < 240; i++) low = Math.min(low, springStep(s, 0, 1 / 60).x);
+    expect(low).toBeLessThan(0); // a soft overshoot…
+    expect(low).toBeGreaterThan(-0.5);
+    expect(Math.abs(s.x)).toBeLessThan(0.005); // …then still
+  });
+  it("stays stable on the slowest frame it is given", () => {
+    const s = { x: 0, v: 0 };
+    for (let i = 0; i < 300; i++) springStep(s, 1, 0.034);
+    expect(s.x).toBeCloseTo(1, 1);
   });
 });

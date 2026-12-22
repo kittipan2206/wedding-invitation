@@ -12,14 +12,28 @@ export function pickHeroPhoto(cfg, photos) {
   return (pre || visible[0])?.url || null;
 }
 
+// ชั่วคราว: until the real pre-wedding shoot, the couple by the flower mirror.
+// Setting hero_photo_url in the sheet replaces it (no code change); then this
+// block can go.
+const TEMP = {
+  url: "https://lh3.googleusercontent.com/pw/AP1GczM7F68XVNc2lC3QaM4HPJwA4UZ4VCBtwpLNXHr0doI70LX0I-h1xZfYNTKsqmWJX2L8dBqq5chawjoYEyPWhY3ngcmLo6210enG8_Ybj7506MnZxI1z",
+  focus: "52% 66%",
+  zoom: 2,
+};
+
 export function setHeroPhoto(photos) {
   const wrap = document.querySelector(".hero-photo");
   const img = document.getElementById("hero-photo-img");
   const hero = document.getElementById("hero");
   if (!wrap || !img || !hero) return;
 
-  const url = pickHeroPhoto(window.__weddingConfig, photos);
+  const own = window.__weddingConfig?.hero_photo_url;
+  const url = own || (photos?.length ? TEMP.url : null);
   if (!url) return;
+  if (!own) {
+    img.style.objectPosition = img.style.transformOrigin = TEMP.focus;
+    img.style.transform = `scale(${TEMP.zoom})`;
+  }
 
   img.addEventListener(
     "load",
@@ -29,5 +43,5 @@ export function setHeroPhoto(photos) {
     },
     { once: true },
   );
-  img.src = getSizedUrl(url, 480);
+  img.src = getSizedUrl(url, own ? 640 : 1280);
 }

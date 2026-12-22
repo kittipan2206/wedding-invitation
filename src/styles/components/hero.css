@@ -55,7 +55,7 @@
   margin-bottom: clamp(16px, 3vw, 28px);
 }
 
-.hero-photo img {
+.hero-arch-pic {
   /* capped by height too: a wide-but-short laptop window (~800px tall)
      otherwise pushed the date into the scroll hint */
   width: min(clamp(124px, 30vw, 168px), 19svh);
@@ -74,7 +74,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-photo img {
+  .hero-arch-pic {
     animation: none;
   }
 }

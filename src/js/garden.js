@@ -72,6 +72,44 @@ function initBloom(scroller, still) {
   });
 }
 
+// Walking through the arches: each layer hangs at its own distance (data-z)
+// and scrolling moves the eye forward, so size = 1 / distance — the same
+// maths as a real camera. Layers fade out just before they pass the eye.
+const PASS = 0.34;
+export function gateLayer(z, eye, isText) {
+  const d = z - eye;
+  if (d <= PASS * 0.6) return { scale: 1 / (PASS * 0.6), opacity: 0 };
+  return {
+    scale: 1 / d,
+    // near: dissolves past the eye · far: paler, through the garden haze
+    // (words wait until they are big enough to read)
+    opacity: Math.min(1, (d - PASS * 0.6) / PASS) * (isText ? gsap.utils.clamp(0, 1, 2.6 - d) : gsap.utils.clamp(0.25, 1, 1.35 - d * 0.32)),
+  };
+}
+
+function initGate() {
+  const gate = document.getElementById("gate");
+  if (!gate) return;
+  const layers = [...gate.querySelectorAll(".gate-layer")].map((el) => ({
+    el,
+    z: +el.dataset.z,
+    isText: !el.querySelector("img"),
+  }));
+  const eye = { at: -1.2 };
+  const draw = () =>
+    layers.forEach(({ el, z, isText }) => {
+      const { scale, opacity } = gateLayer(z, eye.at, isText);
+      gsap.set(el, { scale, autoAlpha: opacity });
+    });
+  draw();
+  gsap.to(eye, {
+    at: 3.3,
+    ease: "none",
+    onUpdate: draw,
+    scrollTrigger: { trigger: gate, start: "top 30%", end: "bottom bottom", scrub: GLIDE },
+  });
+}
+
 export function initGarden() {
   const scroller = document.querySelector(".snap-wrap");
   if (!scroller) return;
@@ -91,12 +129,13 @@ export function initGarden() {
     });
   });
 
-  // the music button must not sit on the reply form's fields on a phone
+  // on a phone the music button steps aside while there are cards to read
   const music = document.getElementById("music-btn");
   if (music)
     ScrollTrigger.create({
-      trigger: "#rsvp",
-      start: "top 50%",
+      trigger: "#details",
+      endTrigger: "#gallery",
+      start: "top 70%",
       end: "bottom 60%",
       toggleClass: { targets: music, className: "music-btn--tucked" },
     });
@@ -109,6 +148,21 @@ export function initGarden() {
   }).observe(document.getElementById("guestbook-feed") || scroller);
 
   if (still) return;
+
+  initGate();
+
+  // vines grow up the edge of a card as it arrives
+  document.querySelectorAll(".vine").forEach((el) =>
+    gsap.fromTo(
+      el,
+      { clipPath: "inset(100% -20% 0% -20%)" },
+      {
+        clipPath: "inset(0% -20% 0% -20%)",
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top 100%", end: "bottom 72%", scrub: GLIDE },
+      },
+    ),
+  );
 
   // data-move="y%,x%,scale": where a layer has drifted to once its section has
   // left. On the hero you walk INTO the garden — the bouquets part and grow.
