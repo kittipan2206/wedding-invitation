@@ -218,14 +218,6 @@ export function injectConfig(cfg) {
     `;
   }
 
-  // Embossed monogram crest (footer letterhead): the couple's initials
-  const crest = document.querySelector(".monogram-crest-letters");
-  if (crest) {
-    const seg = new Intl.Segmenter("th", { granularity: "grapheme" });
-    const initial = (n) => seg.segment(String(n)).containing(0)?.segment ?? "";
-    crest.textContent = `${initial(c.groom_name)}♡${initial(c.bride_name)}`;
-  }
-
   // Footer names + date
   const footerNames = document.getElementById("footer-names");
   if (footerNames)

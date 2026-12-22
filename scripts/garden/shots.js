@@ -1,0 +1,88 @@
+// What to photograph. Each shot returns { scene, w, h, view } — view = world
+// height of the frame; a big rose is about 1 unit in radius.
+export const PAL = {
+  blush: ["#f0949f", "#f9c3c8", "#fde4e0"], rose: ["#d4627f", "#ec94a9", "#f9cad2"], peach: ["#ee8f6e", "#fab999", "#fde0cc"], cream: ["#f0cf95", "#fbebcb", "#fffaf0"],
+  lilac: ["#9d84cf", "#c5b1ea", "#e6dbf8"], sky: ["#7fa6e0", "#aecbf3", "#dbe9fb"], butter: ["#eeb042", "#fad67c", "#fdeebb"], mint: ["#7dbf9d", "#b4dfc6", "#e2f5e8"], white: ["#eadfce", "#fdf8f1", "#ffffff"],
+};
+export const LEAF = { sage: ["#7d9b7c", "#9db795", "#bfd0ae"], deep: ["#4f7a5c", "#6b9670", "#92b586"], silver: ["#8faea2", "#b2cabb", "#d3e0d2"], olive: ["#8c9a5c", "#aab878", "#cfd6a0"] };
+
+const kit = (F, T, mat) => {
+  const scene = new T.Scene(), Y = new T.Vector3(0, 1, 0), V = (x, y, z = 0) => new T.Vector3(x, y, z);
+  // face: direction the flower looks; spin: turn about its own axis
+  const put = (g, x, y, z, s, face = [0, 0.2, 1], spin = 0) => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.scale.setScalar(s); m.quaternion.setFromUnitVectors(Y, V(...face).normalize()).multiply(new T.Quaternion().setFromAxisAngle(Y, spin)); m.position.set(x, y, z); scene.add(m); return m; };
+  const lay = (g, x, y, z, s, rot) => { const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.scale.setScalar(s); m.rotation.z = rot; m.position.set(x, y, z); scene.add(m); };
+  const sprig = (kind, seed, col, bend = 0.4, o = {}) => F.stem([V(0, 0), V(bend * 0.4, 1, 0.15), V(bend, 2, 0.05)], { kind, seed, colors: LEAF[col], n: 9, size: 0.5, ...o });
+  const greens = [sprig("euca", 1, "silver", 0.35), sprig("euca", 2, "sage", -0.4), sprig("sprig", 3, "deep", 0.5, { size: 0.6 }), sprig("sprig", 4, "sage", -0.5, { size: 0.55 }), sprig("fern", 5, "olive", 0.7, { n: 16, size: 0.5 }), sprig("fern", 6, "deep", -0.6, { n: 16, size: 0.48 }), F.gyp({ seed: 7 }), F.gyp({ seed: 8 })];
+  return { scene, V, put, lay, greens, sprig };
+};
+const blooms = (F, tone) => {
+  const [a, b, c, d] = tone;
+  return {
+    big: [F.rose({ seed: 3, colors: PAL[a] }), F.rose({ seed: 8, colors: PAL[b], n: 60, ruffle: 0.05, W: 0.46 }), F.rose({ seed: 21, colors: PAL[c], n: 58, ruffle: 0.06, W: 0.48 }), F.rose({ seed: 14, colors: PAL.cream, n: 40 })],
+    mid: [F.cloudbloom({ seed: 7, palette: [PAL[d], PAL.lilac, PAL.white] }), F.anemone({ seed: 5, colors: PAL.white }), F.cosmos({ seed: 4, colors: PAL[d] }), F.rose({ seed: 31, colors: PAL[b], n: 34, open: 0.72 }), F.cosmos({ seed: 9, colors: PAL[a] }), F.rose({ seed: 33, colors: PAL.cream, n: 34, open: 0.66 })],
+    small: [F.blossom({ seed: 2, colors: PAL[a] }), F.blossom({ seed: 6, colors: PAL.white }), F.rose({ seed: 41, colors: PAL[c], n: 26, open: 0.42 }), F.blossom({ seed: 12, colors: PAL[d] }), F.cosmos({ seed: 17, colors: PAL.white })],
+  };
+};
+// a bouquet hugging the bottom-left corner, thinning along both edges
+function corner(F, T, mat, { seed, tone, reachX = 7.4, reachY = 6.4, thick = 2.5, w = 1300, h = 1150 }) {
+  const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), view = 8, vw = (view * w) / h, ox = -vw / 2, oy = -view / 2, done = [];
+  const spine = (t) => t < 0 ? [0.55 * (1 - Math.abs(t)) + 0.15, -t * reachY] : [t * reachX, 0.55 * (1 - t) + 0.15];
+  for (let i = 0; i < 900; i++) {
+    const t = r() * 2 - 1, a = Math.abs(t), [sx, sy] = spine(t), th = thick * Math.pow(1 - a, 0.75) + 0.12, q = Math.pow(r(), 0.8) * th, x = sx + (t < 0 ? q : q * 0.25), y = sy + (t < 0 ? q * 0.25 : q);
+    const kind = i < 90 ? "big" : i < 380 ? "mid" : "small", s = (kind === "big" ? 1.12 : kind === "mid" ? 0.72 : 0.4) * (0.85 + r() * 0.3) * (1 - a * 0.42);
+    if (kind === "big" && a > 0.5) continue; if (a > 0.86 && kind !== "small") continue;
+    if (done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + s) * 0.74)) continue;
+    done.push({ x, y, s, kind, t });
+  }
+  for (const d of done) { const set = B[d.kind], lean = Math.hypot(d.x, d.y) / 9; k.put(set[Math.floor(r() * set.length)], ox + d.x, oy + d.y, (d.kind === "big" ? 0 : d.kind === "mid" ? 0.35 : 0.6) + r() * 0.25, d.s, [0.12 + lean * 0.7 + (r() - 0.5) * 0.5, 0.18 + lean * 0.55 + (r() - 0.5) * 0.5, 1], r() * 6); }
+  for (let i = 0; i < 78; i++) { const t = (i / 77) * 2 - 1, a = Math.abs(t), [sx, sy] = spine(t * 0.97), th = thick * Math.pow(1 - a, 0.75), q = th * (0.35 + r() * 0.6);
+    const out = t < 0 ? lerpA(-1.15, 0.35, a) : lerpA(-0.6, -1.95, a); k.lay(k.greens[Math.floor(r() * 8)], ox + sx + (t < 0 ? q * 0.85 : q * 0.2), oy + sy + (t < 0 ? q * 0.2 : q * 0.85), -0.9 - r() * 0.6, (0.62 + r() * 0.42) * (1 - a * 0.25), out + (r() - 0.5) * 0.9); }
+  return { scene: k.scene, w, h, view };
+}
+const lerpA = (a, b, t) => a + (b - a) * t;
+// greenery hanging in from the top-left corner with a few small blooms
+function hang(F, T, mat, { seed, tone, w = 1000, h = 900 }) {
+  const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), view = 7, vw = (view * w) / h, ox = -vw / 2, oy = view / 2;
+  for (let i = 0; i < 46; i++) { const t = r(), l = 1 - t, x = t * vw * 0.74 * (0.5 + r() * 0.5), y = -Math.pow(r(), 1.6) * 3.4 * l; k.lay(k.greens[Math.floor(r() * 6)], ox + x, oy + y + 0.35, -0.5 - r() * 0.8, 0.8 + r() * 0.55, Math.PI + 0.75 - t * 0.55 + (r() - 0.5) * 0.8); }
+  const done = []; for (let i = 0; i < 260 && done.length < 17; i++) { const x = Math.pow(r(), 1.3) * vw * 0.7, y = Math.pow(r(), 1.3) * 3.6 * (1 - x / (vw * 0.78)), s = (0.62 - x * 0.05) * (0.6 + r() * 0.5); if (s < 0.2 || done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + s) * 0.82)) continue; done.push({ x, y, s }); const set = s > 0.5 ? B.mid : B.small; k.put(set[Math.floor(r() * set.length)], ox + x, oy - y, 0.2 + r() * 0.4, s, [0.3 + (r() - 0.5) * 0.5, -0.25 + (r() - 0.5) * 0.4, 1], r() * 6); }
+  return { scene: k.scene, w, h, view };
+}
+function meadow(F, T, mat, { seed, tone, n = 230, w = 2400, h = 760, tall = 3.3, view = 5 }) {
+  const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), vw = (view * w) / h, b = -view / 2;
+  const heads = [B.mid[2], B.mid[4], B.mid[1], B.small[0], B.small[1], B.small[3], B.small[4], F.cosmos({ seed: 23, colors: PAL.butter }), B.small[2], B.big[0], B.big[1], B.mid[0]], heads0 = [];
+  for (let i = 0; i < n; i++) {
+    const near = i / n, x = (r() - 0.5) * (vw + 1), wave = 0.78 + 0.22 * Math.sin(x * 0.8 + seed), y = b + tall * wave * (1.08 - near * 0.72) * (0.72 + r() * 0.42), z = -3 + near * 5, bend = (r() - 0.5) * 0.7, j = near > 0.72 && r() > 0.4 ? 9 + Math.floor(r() * 3) : Math.floor(r() * 9);
+    const sz = (j > 8 ? 0.62 : 0.4) * (0.75 + r() * 0.5); if (heads0.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + sz) * 0.8 && Math.abs(d.z - z) < 0.9)) continue; heads0.push({ x, y, z, s: sz });
+    const st = new T.Mesh(F.tube([k.V(x - bend, b - 0.6, z), k.V(x - bend * 0.3, (b + y) / 2, z), k.V(x, y, z)], 0.022, near > 0.5 ? "#8aa777" : "#a5bc93"), mat); st.castShadow = st.receiveShadow = true; k.scene.add(st);
+    k.put(heads[j], x, y, z + 0.04, sz, [(r() - 0.5) * 0.9, 0.35 + r() * 0.75, 1], r() * 6);
+    if (i % 2) k.lay(k.greens[Math.floor(r() * 8)], x + (r() - 0.5), b - 0.4, z - 0.2, 0.75 + r() * 0.7, (r() - 0.5) * 0.7);
+    for (let g = 0; g < 2; g++) { const hh = 1.1 + r() * 1.7 * wave; const l = F.leaf({ L: hh, W: 0.045 + r() * 0.03, tilt: 0.02 + r() * 0.16, bend: 0.3 + r() * 0.5, seed: i + g, colors: LEAF[["sage", "olive", "deep", "silver"][Math.floor(r() * 4)]], nu: 10, nv: 4 }); k.lay(l.rotateY(r() * 6), x + (r() - 0.5) * 1.4, b - 0.3, z + (r() - 0.5) * 0.5, 1, (r() - 0.5) * 0.25); }
+  }
+  return { scene: k.scene, w, h, view };
+}
+const single = (make, face = [0.16, 0.4, 1], w = 420) => (F, T, mat) => { const k = kit(F, T, mat); k.put(make(F), 0, 0, 0, 1, face, 0.4); return { scene: k.scene, w, h: w, view: 2.5 }; };
+const loose = (col, seed) => (F, T, mat) => { const k = kit(F, T, mat); k.put(F.petal({ L: 1, W: 0.42, k: 1.7, e: 0.5, tilt: 1.2, bend: 0.35, curl: 0.5, cup: 0.6, ruffle: 0.05, notch: 0.05, seed, colors: PAL[col], nu: 30, nv: 24 }).translate(0, 0, -0.45), 0, 0, 0, 1, [0.35, 0.4, 1], seed); return { scene: k.scene, w: 120, h: 120, view: 1.35 }; };
+
+export const BLOOM_FRAMES = 28;
+export const SHOTS = {
+  "corner-a": (F, T, m) => corner(F, T, m, { seed: 11, tone: ["blush", "peach", "rose", "lilac"] }),
+  "corner-b": (F, T, m) => corner(F, T, m, { seed: 29, tone: ["rose", "blush", "peach", "sky"], reachX: 6.4, reachY: 7.2 }),
+  "corner-c": (F, T, m) => corner(F, T, m, { seed: 47, tone: ["lilac", "blush", "cream", "sky"], reachX: 6.6, reachY: 6, thick: 2.1 }),
+  "hang-a": (F, T, m) => hang(F, T, m, { seed: 5, tone: ["blush", "cream", "rose", "lilac"] }),
+  "hang-b": (F, T, m) => hang(F, T, m, { seed: 17, tone: ["peach", "blush", "rose", "sky"] }),
+  "meadow-front": (F, T, m) => meadow(F, T, m, { seed: 13, tone: ["blush", "peach", "rose", "lilac"] }),
+  "meadow-back": (F, T, m) => meadow(F, T, m, { seed: 37, tone: ["lilac", "blush", "cream", "sky"], n: 290, tall: 4, h: 700, view: 6 }),
+  "one-pink": single((F) => F.rose({ seed: 3, colors: PAL.blush })), "one-lilac": single((F) => F.cosmos({ seed: 4, colors: PAL.lilac })), "one-sky": single((F) => F.cloudbloom({ seed: 7, palette: [PAL.sky, PAL.sky, PAL.white] })), "one-mint": single((F) => F.rose({ seed: 51, n: 54, W: 0.44, colors: PAL.mint })), "one-butter": single((F) => F.rose({ seed: 14, n: 40, colors: PAL.butter })),
+  "petal-1": loose("blush", 1), "petal-2": loose("peach", 4), "petal-3": loose("rose", 7),
+};
+// the countdown flower: one stem, bud → full
+export function bloomShot(F, T, mat, f) {
+  const k = kit(F, T, mat), o = f / (BLOOM_FRAMES - 1), face = [0.12, 0.95 - o * 0.42, 1], s = 0.92 + o * 0.16, g = LEAF.sage;
+  k.put(F.rose({ seed: 3, open: o, colors: PAL.blush, n: 46, nu: 26, nv: 20 }), 0, 1.15, 0, s, face, 0.4);
+  k.put(mergeSepals(F, o), 0, 1.13, -0.02, s, face, 0.2);
+  k.scene.add(shadow(new T.Mesh(F.tube([k.V(0.12, -4, -0.6), k.V(-0.12, -1.4, -0.4), k.V(0, 1.1, -0.1)], 0.05, "#8fab7d"), mat)));
+  for (const [y, rot, sz, sd] of [[-1.5, 1.05, 1.25, 1], [-0.75, -0.95, 1.05, 2], [-2.3, -1.2, 1.2, 3]]) k.lay(F.leaf({ L: 1.35, W: 0.34, tilt: 0.1, bend: 0.55, fold: 0.35, seed: sd, colors: sd % 2 ? LEAF.deep : g, nu: 24, nv: 14 }).rotateY(sd % 2 ? 0.5 : -0.5), -0.06, y, -0.35, sz, rot);
+  return { scene: k.scene, w: 640, h: 860, view: 5 };
+}
+const shadow = (m) => ((m.castShadow = m.receiveShadow = true), m);
+const mergeSepals = (F, o) => F.merge([0, 1, 2, 3, 4].map((i) => F.leaf({ L: 0.62, W: 0.15, tilt: 0.35 + o * 1.35, bend: 0.4 + o * 0.5, r0: 0.16, y0: -0.12, seed: i, colors: LEAF.deep, nu: 12, nv: 8 }).rotateY((i / 5) * 6.283)));

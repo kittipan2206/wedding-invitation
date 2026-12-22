@@ -32,7 +32,7 @@ export function isInAppBrowser(ua = navigator.userAgent) {
   );
 }
 
-// Real-3D (WebGL2) envelope scenes — the opening and the closing letter.
+// Real-3D (WebGL2) envelope scene (the opening).
 // E2E runners drive the CSS versions; a dedicated test opts into 3D.
 // (probed once per page: creating even a throwaway WebGL context is one of
 // the costliest things the page does on load)

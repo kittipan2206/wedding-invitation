@@ -519,30 +519,50 @@ test.describe("Stationery touches", () => {
     await expect(page.locator("#cd-secs")).toHaveText(/^\d\d$/);
   });
 
-  test("the page closes by sealing the letter back in its envelope", async ({
+  test("the garden scrolls freely and petals stay behind the text", async ({
     page,
   }) => {
     await mockGAS(page);
-    await page.goto("/?goto=gallery&to=สมชาย");
-    await page.waitForTimeout(800);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const rest = await page.evaluate(async () => {
+      const w = document.querySelector(".snap-wrap");
+      w.scrollTo({ top: 300, behavior: "instant" });
+      await new Promise((d) => setTimeout(d, 700));
+      return w.scrollTop; // a snapping page would have moved on by itself
+    });
+    expect(Math.abs(rest - 300)).toBeLessThan(2);
+    await expect(page.locator(".petal-rain-particle").first()).toHaveCSS("z-index", "-1");
+    // today's rose is painted once the guest reaches the countdown
+    await page.locator("#bloom").scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const c = document.getElementById("bloom");
+          return c.getContext("2d").getImageData(200, 200, 40, 200).data.some((v) => v > 0);
+        }),
+      )
+      .toBe(true);
+  });
+
+  test("the page ends in a plain footer, one scroll past the gallery", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=gallery");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
     await page.evaluate(() => {
       const w = document.querySelector(".snap-wrap");
-      w.scrollTo({ top: w.scrollHeight });
+      w.scrollTo({ top: w.scrollHeight, behavior: "instant" });
     });
-    await expect(page.locator("#footer-env .env-to")).toHaveText(
-      "ถึง คุณสมชาย",
-    );
-    // mock event date is 2099-08-01
-    await expect(page.locator("#footer-farewell")).toHaveText(
-      "แล้วพบกันวันที่ 1 ส.ค. ♡",
-      { timeout: 8_000 },
-    );
-    // the sealed envelope reopens the invitation from the top
-    await page.click("#footer-env");
-    await expect(page).not.toHaveURL(/goto=/);
-    await expect(page.locator("#envelope-overlay")).toBeVisible({
-      timeout: 10_000,
+    await expect(page.locator("#footer-names")).toBeInViewport();
+    await expect(page.locator("#share-btn")).toBeInViewport();
+    // no extra scroll runway between the gallery and the footer
+    const gap = await page.evaluate(() => {
+      const g = document.getElementById("gallery");
+      return document.querySelector("footer").offsetTop - (g.offsetTop + g.offsetHeight);
     });
+    expect(gap).toBeLessThan(2);
   });
 
   test("choosing attendance stamps the reply paper", async ({ page }) => {
@@ -566,34 +586,6 @@ test.describe("Stationery touches", () => {
     const nav = await page.locator("#map-navigate-btn").getAttribute("href");
     await expect(card).toHaveAttribute("href", nav);
     await expect(card).toContainText("ไม่ตามมาตราส่วน");
-  });
-
-  test("3D finale: the letter folds into the envelope and seals on scroll, and reopens back up", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => (window.__ENVELOPE_MODE = "3d"));
-    await mockGAS(page);
-    await page.goto("/?goto=gallery");
-    const finale = page.locator("#finale");
-    await expect(finale).toHaveClass(/finale--3d/, { timeout: 10_000 });
-    const scrollTo = (screens) =>
-      page.evaluate((k) => {
-        const w = document.querySelector(".snap-wrap");
-        const f = document.getElementById("finale");
-        w.scrollTo({ top: f.offsetTop + innerHeight * k, behavior: "instant" });
-      }, screens);
-    await scrollTo(0);
-    // the drawn sheet (same canvas as the WebGL sheet) stands in for the text
-    await expect(page.locator("#finale-letter")).toHaveClass(
-      /finale-letter--drawn/,
-      { timeout: 15_000 },
-    );
-    await expect(finale.locator("canvas")).toHaveCount(1);
-    await scrollTo(2);
-    await expect(finale).toHaveClass(/finale--sealed/, { timeout: 10_000 });
-    await expect(page.locator("#footer-farewell")).toHaveText(/แล้วพบกันวันที่/);
-    await scrollTo(0);
-    await expect(finale).not.toHaveClass(/finale--sealed/, { timeout: 10_000 });
   });
 
   test("iPhone: the tilt pill asks for motion access and never opens the envelope", async ({

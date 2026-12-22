@@ -6,6 +6,7 @@
     "build": "vite build",
     "postbuild": "if [ -n \"$VERCEL\" ]; then rm dist/index.html; fi",
     "preview": "vite preview",
+    "garden": "node scripts/garden/render.mjs public/garden",
     "og:capture": "node scripts/og-capture.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

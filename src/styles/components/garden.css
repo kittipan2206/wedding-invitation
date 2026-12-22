@@ -1,0 +1,348 @@
+/* ══════════════════════════════
+   GARDEN — pastel garden the page walks through (imported last)
+   Flowers are pre-rendered images in public/garden; garden.js moves them.
+   ══════════════════════════════ */
+
+:root {
+  --color-plum: #54384f;
+  --color-rose: #a84f6d;
+  --color-text: #43303f;
+  --color-muted: #786470;
+  --color-ivory: #fffcf8;
+  --hairline: rgba(120, 70, 90, 0.16);
+  --shadow-paper: 0 2px 6px rgba(140, 80, 100, 0.06), 0 24px 60px rgba(140, 80, 100, 0.14);
+}
+
+::selection {
+  background: #f3b9c8;
+  color: #43303f;
+}
+
+/* ── Sky: morning blush → honey → mint → lilac → dusk ── */
+.bg-gradient,
+.sky {
+  background: linear-gradient(180deg, #fbdfe0 0%, #fdeee6 46%, #fff8ee 100%);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.sky[data-sky="countdown"] { background: linear-gradient(180deg, #fff3dc 0%, #fdeee4 55%, #fbe4e2 100%); }
+.sky[data-sky="rsvp"] { background: linear-gradient(180deg, #e3f1e8 0%, #f2f5ea 50%, #fdf3e6 100%); }
+.sky[data-sky="guestbook"] { background: linear-gradient(180deg, #eadff5 0%, #f7e6f0 55%, #fdeee6 100%); }
+.sky[data-sky="footer"] { background: linear-gradient(180deg, #cfc6ee 0%, #f3cfd9 48%, #ffe0c4 100%); }
+
+.bg-gradient::after {
+  opacity: 0.28;
+}
+
+/* petals fall in front of the flowers but behind every word and form */
+.petal-rain-particle { z-index: -1; }
+
+/* ── Layers ── */
+.garden {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.garden--front {
+  z-index: 2;
+}
+
+.g {
+  position: absolute;
+  will-change: transform;
+}
+
+.g img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+/* right-hand bouquets are the same pictures, mirrored */
+.g-tr img,
+.g-br img,
+.g-side-r img {
+  transform: scaleX(-1);
+}
+
+/* a breath of wind (translate/rotate properties stay clear of GSAP's transform) */
+@media (prefers-reduced-motion: no-preference) {
+  .g-hang,
+  .garden--front .g {
+    animation: breeze 8s ease-in-out infinite alternate;
+  }
+  .g-tr,
+  .g-br {
+    animation-delay: -4s !important;
+  }
+}
+
+@keyframes breeze {
+  from { rotate: -0.7deg; }
+  to { rotate: 0.9deg; }
+}
+
+.g-tl { left: -4vw; top: -14px; transform-origin: 0 0; }
+.g-tr { right: -4vw; top: -14px; transform-origin: 100% 0; }
+.g-bl { left: -10px; bottom: 0; transform-origin: 0 100%; }
+.g-br { right: -10px; bottom: 0; transform-origin: 100% 100%; }
+/* inner edge hidden past the screen by more than the drift can pull it back */
+.g-side-l { left: calc(var(--side) * -0.07); }
+.g-side-r { right: calc(var(--side) * -0.07); }
+.g-side-l,
+.g-side-r { --side: clamp(270px, 36vw, 600px); width: var(--side); }
+.g-at-top { top: -140px; }
+@media (min-width: 900px) {
+  .g-at-top { top: -70px; }
+  #hero { padding-bottom: 21svh; }
+  #hero .g-meadow img { height: 35svh; }
+  .garden--footer .g-meadow img { height: 45svh !important; }
+}
+.g-at-mid { top: 44%; }
+.g-at-low { bottom: 30px; }
+
+.g-hang { width: clamp(230px, 34vw, 560px); }
+.g-bl,
+.g-br { width: clamp(300px, 46vw, 760px); }
+
+/* cut stems dissolve into morning mist instead of ending in a line */
+.g-bl img,
+.g-br img,
+.g-side-l img,
+.g-side-r img,
+#hero .g-meadow img,
+.garden--footer .g-far img {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 26%);
+  mask-image: linear-gradient(to top, transparent 0, #000 26%);
+}
+
+.g-soft { opacity: 0.9; }
+
+.g-meadow {
+  left: -4vw;
+  right: -4vw;
+  bottom: 0;
+}
+
+.g-meadow img {
+  height: clamp(200px, 30svh, 380px);
+  object-fit: cover;
+  /* crop the stems, never the flower heads */
+  object-position: 50% 0;
+}
+
+/* ── Type ── */
+.countdown-heading,
+.details-heading,
+.rsvp-heading,
+.guestbook-heading,
+.gallery-heading {
+  font-size: clamp(33px, 6vw, 56px);
+  font-weight: 400;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.reveal {
+  transform: translateY(26px);
+  transition:
+    opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Hero ── */
+#hero {
+  max-width: none;
+  padding: 40px 24px 25svh;
+}
+
+#hero::before { display: none; }
+
+/* light pooled behind the words so they never fight the flowers */
+#hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 44%;
+  width: min(130vw, 980px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 252, 247, 0.96) 0%, rgba(255, 250, 244, 0.8) 42%, transparent 100%);
+  pointer-events: none;
+}
+
+.hero-photo { margin-bottom: clamp(14px, 2.2svh, 26px); }
+
+.hero-photo img {
+  width: min(46vw, 25svh, 260px);
+  border-width: 7px;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(140, 80, 100, 0.1), 0 26px 50px rgba(140, 80, 100, 0.24);
+}
+
+.hero-badge { margin-bottom: 10px; color: var(--color-muted); }
+.guest-greeting { color: var(--color-text); font-size: clamp(19px, 2.6vw, 25px); margin-bottom: 8px; }
+
+.hero-names {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 22px);
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: min(clamp(64px, 9.4vw, 128px), 13svh);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.hero-name.foil,
+.footer-names.foil {
+  background-image: linear-gradient(100deg, #8a4a50 0%, #a9626a 41%, #dba39c 50%, #a9626a 59%, #8a4a50 100%);
+}
+.hero-name.foil { margin-block: 0; }
+.ampersand-wrap { width: auto; margin: 0; }
+.ampersand-rule,
+.hero-date-rule { display: none; }
+.hero-names .ampersand { font-size: 0.62em; }
+.hero-date-frame { margin-top: clamp(4px, 1.4svh, 18px); }
+.hero-date { font-size: clamp(19px, 2.4vw, 28px); opacity: 1; }
+.hero-scroll-hint { bottom: 22svh; gap: 4px; }
+.hero-scroll-hint span { font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 1; }
+.scroll-line { height: 26px; }
+
+/* ── Countdown: the flower that opens with the days ── */
+#countdown { padding: 90px 20px 70px; }
+.countdown-heading { margin-bottom: 0; }
+
+.bloom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+}
+
+#bloom {
+  width: min(78vw, 40svh, 400px);
+  min-width: 270px;
+  height: auto;
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+  mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+}
+
+.bloom-note {
+  order: -1;
+  font-size: 16px;
+  color: var(--color-muted);
+  margin: 6px 0 -6px;
+}
+
+.countdown-grid { gap: clamp(8px, 2vw, 20px); position: relative; max-width: 620px; margin: -104px auto 0; }
+
+.flap,
+.flap-leaf { border-radius: 14px; background: var(--color-ivory); }
+.flap {
+  --flap-pad: 12px 8px 10px;
+  border: 0;
+  box-shadow: var(--shadow-paper);
+}
+.flap::after { background: rgba(120, 70, 90, 0.1); }
+.countdown-label { font-size: 15px; color: var(--color-text); }
+
+/* ── Cards ── */
+.details-cards,
+.travel-items,
+.rsvp-form,
+.map-card {
+  background: var(--color-ivory);
+  border: 0;
+  outline: none;
+  border-radius: 22px;
+  box-shadow: var(--shadow-paper);
+}
+
+#details,
+#rsvp,
+#guestbook,
+#gallery { min-height: 0; padding: 110px 24px; }
+
+.details-heading { margin-bottom: 34px; }
+.details-cards { padding: 22px clamp(20px, 6vw, 56px); }
+.detail-card { padding: 24px 0; }
+.detail-card h3 { font-size: 15px; margin-bottom: 4px; }
+.detail-card p { font-size: clamp(21px, 5vw, 27px); line-height: 1.5; }
+
+.dress-palette { gap: clamp(4px, 1.6vw, 14px); margin-top: 16px; }
+.dress-bloom {
+  width: clamp(48px, 13.5vw, 70px);
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(140, 80, 100, 0.2));
+}
+
+.map-card { max-width: 560px; padding: 18px 18px 14px; margin-top: 28px; }
+.map-card-note { font-size: 13px; }
+.map-btn { border-radius: 999px; min-height: 52px; padding-inline: 28px; }
+.cal-alt-link { font-size: 15px; min-height: 44px; }
+.travel-info-heading { font-family: var(--font-serif); font-size: 26px; font-style: italic; color: var(--color-text); }
+.travel-item { padding: 22px 0; }
+.travel-item-text span { font-size: 16px; }
+
+.rsvp-sub { font-size: 16px; opacity: 1; margin-bottom: 34px; }
+.form-label { font-size: 16px; }
+.btn-submit { border-radius: 999px; }
+
+/* ── Gallery: photos laid on the grass instead of a table ── */
+.gb-slot,
+.gb-entry { border-radius: 16px; }
+.gallery-view-all-btn,
+.footer-share-btn { border-radius: 999px; }
+
+.gallery-grid.polaroid-strip {
+  background: none;
+  box-shadow: none;
+  gap: 22px;
+}
+.polaroid { width: clamp(190px, 52vw, 250px); border: 0; border-radius: 6px; }
+@media (min-width: 900px) {
+  #gallery { max-width: 1120px; }
+}
+
+.g-one { width: clamp(84px, 15vw, 190px); }
+.g-one img { filter: drop-shadow(0 14px 16px rgba(140, 80, 100, 0.2)); }
+.g-one--1 { left: -26px; top: 14%; }
+.g-one--2 { right: -30px; top: 8%; width: clamp(96px, 13vw, 170px); }
+.g-one--3 { right: 4%; bottom: 4%; width: clamp(76px, 11vw, 140px); }
+
+/* ── Footer: the whole garden at dusk ── */
+footer {
+  max-width: none;
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding: 11svh 24px 0;
+  overflow: hidden;
+  overflow: clip;
+}
+.garden--footer .g-meadow img { height: clamp(260px, 38svh, 460px); }
+.garden--footer .g-far { bottom: 8svh; }
+.footer-text { font-size: clamp(26px, 4vw, 40px); font-weight: 400; letter-spacing: 0; }
+.footer-names { display: block; font-size: clamp(54px, 10vw, 112px); line-height: 1.3; font-style: normal; }
+.footer-sub { color: var(--color-text); font-size: 15px; }
+
+/* phones: tuck the music button to the edge while the reply form is on screen */
+@media (max-width: 640px) {
+  #music-btn { transition: translate 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  #music-btn.music-btn--tucked { translate: 62% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; transition: none; }
+}

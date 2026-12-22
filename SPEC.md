@@ -139,8 +139,7 @@
 
 - Couple names are displayed prominently, pressed in rose-gold foil that
   catches a moving glint of light as the page scrolls (like tilting a real
-  card under a lamp); the section labels ("นับถอยหลังสู่วันพิเศษ" …) are the
-  same foil. Browsers without scroll-driven animations show still foil;
+  card under a lamp). Browsers without scroll-driven animations show still foil;
   reduced-motion preference keeps it still
 - Tapping the names scatters them into petals that swirl and reassemble
   into the names (repeatable; ignored while already animating; disabled
@@ -149,11 +148,15 @@
   (config `hero_photo_url`, else the first visible pre-wedding photo); without
   a photo the floral illustration shows instead
 - The event date appears as a typewriter animation after envelope opens
-- Floating petals/decorations animate in the background
-- While scrolling, decorative elements drift at slightly different speeds
-  (parallax depth): countdown digits, detail-card icons, gallery tiles, and
-  divider ornaments each move on their own layer; disabled entirely under
-  reduced-motion preference
+- The whole page is a walk through a pastel flower garden: the names stand
+  inside a frame of roses, cosmos and hydrangeas; scrolling away parts and
+  enlarges the bouquets, as if walking in between them
+- Scrolling is free — the page never snaps to or holds on a section — and
+  flower layers glide at their own pace, coming to rest just after the finger
+- The sky melts from blush to honey, mint, lilac and dusk as the guest scrolls,
+  and loose petals fall behind the text (never over words or form fields)
+- Reduced-motion: flowers stay in place, no falling petals; the sky still
+  changes colour
 
 ### Countdown
 
@@ -162,6 +165,9 @@
 - Each number sits on an ivory split-flap card: when it changes, the top
   half folds down and the new bottom half drops into place, like an old
   station departure board (reduced-motion: the number simply changes)
+- A rose above the numbers opens with the calendar: a bud 150 days out, in
+  full bloom on the wedding day. Scrolling to it opens it from bud to today's
+  stage (reduced-motion: shown at today's stage straight away)
 - The heading reads "อีก N วัน เราจะได้เจอกัน" (or "อีกไม่กี่ชั่วโมงแล้ว!" under one day)
 - On the wedding day itself (Asia/Bangkok), the countdown is replaced by a
   "วันนี้แล้ว!" banner with the ceremony time and a navigate-to-venue button
@@ -299,31 +305,6 @@
 
 ### Footer
 
-- The page closes the way it opened. Its last screen is a letter sheet —
-  a blind-embossed monogram crest with the couple's initials, a handwritten
-  "ขอบคุณที่อ่านจดหมายของเราจนจบนะ", "With love, {groom} & {bride}" in foil
-  and the date
-- With 3D available (same rules as the opening envelope), scrolling on folds
-  the sheet in thirds (the outer thirds fold back, so "With love, …" stays
-  facing the guest), it floats over the SAME 3D envelope as the opening,
-  slides into the pocket, the flap shuts and the wax seal presses down
-  (haptic tick); then "แล้วพบกันวันที่ {day} {month} ♡" is handwritten below.
-  Once sealed, the envelope leans gently (about half the opening's angle)
-  with the phone's tilt — or the pointer on desktop — the light moving
-  across foil and wax; it eases back level before the letter unfolds
-  and a hint reads "เลื่อนขึ้นเพื่อเปิดซองอีกครั้ง ↑". The motion follows the
-  scroll both ways — scrolling back up cracks the seal, opens the flap and
-  unfolds the sheet. Three snap stops: the sheet, folded over the open
-  envelope, sealed. The 3D scene loads only as the guest nears the end and
-  draws frames only while something moves
-- Without 3D (no WebGL, reduced motion): a CSS envelope below the sheet
-  plays the same story once when it scrolls into view — letter slides in,
-  flap folds shut, seal stamps, farewell is handwritten ("แล้วพบกันวันนี้นะ ♡"
-  on the day, "ขอบคุณที่มาร่วมงานของเรา ♡" after it); reduced-motion shows it
-  already sealed
-- With `?to=NAME` the envelope is addressed to the guest
-- Tapping the sealed envelope (or Enter/Space) replays the opening envelope,
-  same as "เปิดซองอีกครั้ง"
 - Couple names and date are displayed
 - Social share buttons work (if present)
 
@@ -484,13 +465,6 @@ flips to a keepsake album with no redeploy:
 - No page crashes or shows a blank screen due to a network failure
 
 ### Visual Polish (motion & loading)
-
-- **Blind-embossed dividers**: each section opens with a small botanical
-  ornament pressed into the paper (same colour as the paper, visible only
-  by its light and shadow edges); it presses in as it comes into view
-- **Ink headings**: section headings soak into the paper like ink when they
-  come into view — blurry, spreading blots that settle into crisp text
-  (reduced-motion: plain fade)
 
 - **RSVP success confetti**: submitting the RSVP fires a celebratory confetti
   burst (center pop + two side cannons + heart accents) in the wedding palette.

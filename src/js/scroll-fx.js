@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger);
 // couple photo drifts up and zooms slightly slower than the page — a layered
 // parallax that adds depth.
 //
-// The site scrolls inside the scroll-snap container (.snap-wrap), not the
+// The site scrolls inside its own container (.snap-wrap), not the
 // window, so ScrollTrigger is pointed at that element as its scroller. The
 // effect is skipped entirely for users who prefer reduced motion.
 export function initScrollFX() {
