@@ -15,7 +15,6 @@
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { letterContent } from "./letter.js";
-import { playChime, playCrack, playFlap, playPen, playSlide, preloadSfx } from "./sfx.js";
 import { autoplayMusic } from "./music.js";
 import { letterPaper, canvasURL, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
@@ -194,9 +193,6 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       { opacity: 0, duration: 0.35, onComplete: () => (pill.hidden = true) },
     );
   }
-
-  // Decode the foley while the guest looks at the envelope
-  preloadSfx();
 
   // ── Letter sheet: smooth wedding card. The DOM letter and the WebGL
   // card draw the SAME generated canvases (paper.js), so the hand-off and
@@ -428,7 +424,6 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1)
       // your name is written onto the paper in front of you, pen on paper
       .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.05)
-      .call(() => playPen(), null, 0.05)
       // the message itself fades in as one readable block
       .to(bodyEl, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, ">")
       // ...and it is signed by hand
@@ -529,16 +524,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
 
     // Haptic tick on the seal crack (Android)
     if (navigator.vibrate) navigator.vibrate(10);
-    // Sound: crack, then paper as the flap opens and the card slides out.
-    // This tap is the user gesture iOS needs — music starts here and
-    // swells in as the letter opens
-    // (scheduled on the audio clock: iOS only unlocks audio synchronously
-    // inside the tap, never from a setTimeout)
-    playCrack(reduceMotion ? 0 : 0.16);
     if (!reduceMotion) {
-      playFlap(0.45);
-      playSlide(1.15);
-      playChime(0.85);
       // petals kept inside with the letter puff out as the flap goes over,
       // and the garden leans back to make room for the letter
       gsap.delayedCall(0.8, () => {
@@ -547,7 +533,9 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       });
       gsap.to(lowFlowers, { yPercent: 22, duration: 1.6, delay: 2.1, ease: "power2.inOut" });
     }
-    autoplayMusic({ delay: reduceMotion ? 0 : 2.3 });
+    // This tap is the user gesture iOS needs, so music must start here,
+    // synchronously; it swells in while the seal breaks
+    autoplayMusic({ duration: 3000 });
 
     if (reduceMotion) {
       // No theatrics — jump straight to the readable letter

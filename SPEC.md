@@ -87,17 +87,12 @@
   then the SAME card expands (hero transition) into the readable personal
   letter — no cut, one continuous object (in 3D the card flies out and
   lands exactly where the letter paper sits, with no visible jump)
-- The tap is audible and warm: a firm wax crack, thick paper opening, a few
-  soft bells as real petals puff out of the envelope, the card sliding out,
-  and a quiet pen while the name is written (mixed from CC0 recordings by
-  `scripts/sfx/build.py` into `public/sfx/`, decoded ahead of time; a missing
-  file is silent, never a fake tone)
 - The envelope stands in the same garden as the page behind it: the flowers
   round it lean aside while the letter is read, come back as it closes and
   stay in place while the letter melts away. The flap is lined with
   printed flowers, and the envelope is drawn as large as a phone allows
-- The same tap starts the background music quietly; it swells in as the
-  letter opens — unless the guest muted the music on a previous visit
+- The envelope has no sound effects. The tap itself starts the background
+  music, which swells in over three seconds while the seal breaks — unless the guest muted the music on a previous visit
 - The envelope can also be opened with Enter or Space when focused (keyboard)
 - A "ข้ามไปที่การ์ด" skip button appears after a moment; skipping goes straight
   to the invitation without the letter interstitial
