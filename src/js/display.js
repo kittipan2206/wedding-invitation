@@ -22,6 +22,8 @@ let PAGE_SIZE = getPageSize();
 let allEntries = [];
 let knownKeys = new Set();
 let polled = false; // has the first list arrived?
+const NEW_FOR_MS = 60_000;
+const newUntil = new Map(); // entry key → when it stops being marked "ใหม่"
 let currentPage = 0;
 let pageTimer = null;
 let transitioning = false;
@@ -67,11 +69,24 @@ async function fetchEntries() {
 const flowerImg = (e) =>
   `<img class="display-flower" src="/garden/stem-${kindOf(e)}.webp" alt="" />`;
 
+const isNew = (key) => (newUntil.get(key) ?? 0) > Date.now();
+
+// Rises in with a "ใหม่" badge; whichever page shows it, for one minute in all
+function markNew(card, cls) {
+  if (!isNew(card.dataset.key)) return;
+  card.classList.add(cls);
+  card.insertAdjacentHTML("beforeend", '<span class="card-badge">ใหม่</span>');
+  setTimeout(() => {
+    card.classList.remove(cls);
+    card.querySelector(".card-badge")?.remove();
+  }, newUntil.get(card.dataset.key) - Date.now());
+}
+
 // ── Featured card builder (pinned top) ──────────────────────────────────────────────
 
-function buildFeaturedCard(e, isNew) {
+function buildFeaturedCard(e) {
   const card = document.createElement("div");
-  card.className = "featured-card" + (isNew ? " featured-card--new" : "");
+  card.className = "featured-card";
   card.dataset.key = entryKey(e);
   card.innerHTML = `
     ${flowerImg(e)}
@@ -79,13 +94,11 @@ function buildFeaturedCard(e, isNew) {
       <p class="featured-msg">${escHtml(e.message)}</p>
       <p class="featured-name">จาก ${escHtml(e.name)}</p>
     </div>`;
-  if (isNew) {
-    setTimeout(() => card.classList.remove("featured-card--new"), 60_000);
-  }
+  markNew(card, "featured-card--new");
   return card;
 }
 
-function renderFeatured(newKeys = new Set()) {
+function renderFeatured() {
   const el = document.getElementById("display-featured");
   if (!el) return;
 
@@ -98,10 +111,10 @@ function renderFeatured(newKeys = new Set()) {
 
   const entry = allEntries[0];
   const key = entryKey(entry);
-  if (key === featuredKey && !newKeys.has(key)) return; // unchanged
+  if (key === featuredKey) return; // unchanged
 
   featuredKey = key;
-  el.replaceChildren(buildFeaturedCard(entry, newKeys.has(key)));
+  el.replaceChildren(buildFeaturedCard(entry));
 }
 
 // ── QR Code ────────────────────────────────────────────────────────────────────────
@@ -121,32 +134,25 @@ function initQrCode() {
 
 // ── Card builder ──────────────────────────────────────────────────────────────
 
-function buildCard(e, isNew) {
+function buildCard(e) {
   const card = document.createElement("div");
-  card.className = "display-card" + (isNew ? " display-card--new" : "");
+  card.className = "display-card";
   card.dataset.key = entryKey(e);
   card.innerHTML = `
-    ${isNew ? '<span class="card-badge">ใหม่</span>' : ""}
     ${flowerImg(e)}
     <div class="display-card-body">
       <p class="display-card-msg">${escHtml(e.message)}</p>
       <p class="display-card-name">จาก ${escHtml(e.name)}</p>
     </div>`;
 
-  if (isNew) {
-    // Remove badge + glow after 60 s
-    setTimeout(() => {
-      card.classList.remove("display-card--new");
-      card.querySelector(".card-badge")?.remove();
-    }, 60_000);
-  }
+  markNew(card, "display-card--new");
   return card;
 }
 
 // ── Render current page ───────────────────────────────────────────────────────
 // Reuses existing DOM nodes for unchanged cards → no flicker / re-animation
 
-function renderPage(newKeys = new Set()) {
+function renderPage() {
   const feed = document.getElementById("display-feed");
   if (!feed) return;
 
@@ -172,11 +178,11 @@ function renderPage(newKeys = new Set()) {
 
   const children = visible.map((e) => {
     const k = entryKey(e);
-    if (!newKeys.has(k) && existingCards.has(k)) {
+    if (existingCards.has(k)) {
       // Reuse unchanged node — no animation triggered
       return existingCards.get(k);
     }
-    return buildCard(e, newKeys.has(k));
+    return buildCard(e);
   });
 
   feed.replaceChildren(...children);
@@ -262,26 +268,29 @@ async function poll() {
 
   // Find new entries
   // (what is already there when the screen starts is not news)
-  const newKeys = new Set();
+  let news = 0;
   const first = !polled;
   polled = true;
   entries.forEach((e) => {
     const k = entryKey(e);
-    if (!first && !knownKeys.has(k)) newKeys.add(k);
+    if (!first && !knownKeys.has(k)) {
+      newUntil.set(k, Date.now() + NEW_FOR_MS);
+      news++;
+    }
     knownKeys.add(k);
   });
 
-  const changed = first || newKeys.size > 0 || entries.length !== allEntries.length;
+  const changed = first || news > 0 || entries.length !== allEntries.length;
   if (!changed) return; // nothing new → no DOM update, no flicker
 
   allEntries = entries;
 
   // If new entries arrived and we're not on page 0, jump there to show them
-  if (newKeys.size > 0 && currentPage !== 0 && !transitioning) {
+  if (news > 0 && currentPage !== 0 && !transitioning) {
     await transitionToPage(0);
   } else {
-    renderFeatured(newKeys);
-    renderPage(newKeys);
+    renderFeatured();
+    renderPage();
   }
 
   updatePageDots();
@@ -295,7 +304,7 @@ async function poll() {
 function toHiRes(url) {
   if (!url || !url.includes("googleusercontent.com")) return url;
   // Strip any existing size param (=wXXX, =sXXX, =hXXX) then append ours
-  const share = window.innerWidth > 1024 ? 0.5 : 1;
+  const share = matchMedia("(orientation: landscape)").matches ? 0.5 : 1;
   const w = Math.ceil(window.innerWidth * window.devicePixelRatio * share);
   return `${url.replace(/=[wsh]\d+$/, "")}=w${w}`;
 }
@@ -370,7 +379,8 @@ function initSlideshow() {
   }
 
   fetchPhotos().then(async (photos) => {
-    if (!photos.length) return;
+    // none yet, or the list did not arrive: ask again in a while
+    if (!photos.length) return setTimeout(initSlideshow, 60_000);
 
     // Shuffle so repeat visits feel fresh (Fisher-Yates)
     for (let i = photos.length - 1; i > 0; i--) {
@@ -378,46 +388,34 @@ function initSlideshow() {
       [photos[i], photos[j]] = [photos[j], photos[i]];
     }
 
-    // Preload first image before revealing — no gray flash on first slide
-    const firstLoaded = await preloadImage(photos[0].url);
-    if (!firstLoaded) return; // network issue — blessings keep the full width
-
-    document.body.classList.add("has-photos");
-    applyPageSize();
-
-    let idx = 0;
-    let useA = true;
-    let paused = false;
-
-    show(layerA, layerB, photos[0].url);
-    // Prefetch second image early
-    if (photos.length > 1) prefetch(photos[1].url);
-
-    // Pause slideshow when tab is hidden (saves battery / avoids drift)
-    document.addEventListener("visibilitychange", () => {
-      paused = document.hidden;
-    });
+    let idx = -1;
+    let front = layerB;
+    let busy = false;
 
     async function advance() {
-      if (paused) return; // skip tick while tab hidden
-
-      const nextIdx = (idx + 1) % photos.length;
-      const url = photos[nextIdx].url;
-      const nextLayer = useA ? layerB : layerA;
-      const prevLayer = useA ? layerA : layerB;
-
-      // Wait for image to be ready before transitioning
-      await preloadImage(url);
-      await show(nextLayer, prevLayer, url);
-
-      idx = nextIdx;
-      useA = !useA;
-
-      // Prefetch the one after next while current is showing
-      const afterNext = (idx + 1) % photos.length;
-      prefetch(photos[afterNext].url);
+      const started = document.body.classList.contains("has-photos");
+      // hidden tab, a slow photo still on its way, or nothing to change to
+      if (busy || (started && (document.hidden || photos.length === 1))) return;
+      busy = true;
+      // a deleted photo or a slow line: skip it, a few per turn at most
+      for (let tries = 0; tries < 5; tries++) {
+        idx = (idx + 1) % photos.length;
+        const { url } = photos[idx];
+        if (!(await preloadImage(url))) continue;
+        if (!started) {
+          document.body.classList.add("has-photos");
+          applyPageSize();
+        }
+        const back = front;
+        front = front === layerA ? layerB : layerA;
+        await show(front, back, url);
+        prefetch(photos[(idx + 1) % photos.length].url);
+        break;
+      }
+      busy = false;
     }
 
+    advance();
     setInterval(advance, SLIDE_INTERVAL);
   });
 }

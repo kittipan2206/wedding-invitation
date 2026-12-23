@@ -108,7 +108,10 @@ export function renderPage(html, cfg, live = null, to = "") {
   );
   // Evergreen image, but version the URL so crawlers re-scrape when the couple
   // changes any shared detail (date/venue/names/deadline → new hash → new URL).
-  const baseImage = cfg.og_image || DEFAULTS.og_image;
+  // (the sheet may override the picture, also with a bare "/path"; a value that
+  // is no address at all must not take the page down)
+  const site = DEFAULTS.og_image;
+  const baseImage = URL.canParse(cfg.og_image, site) ? new URL(cfg.og_image, site).href : site;
   const ver = shortHash(
     [
       couple,
@@ -120,9 +123,9 @@ export function renderPage(html, cfg, live = null, to = "") {
     ].join("|"),
   );
   const image = guest
-    ? `${new URL(baseImage).origin}/api/og-image?to=${encodeURIComponent(guest)}`
+    ? `${new URL(site).origin}/api/og-image?to=${encodeURIComponent(guest)}`
     : postEvent
-      ? `${new URL(baseImage).origin}/og-album.jpg`
+      ? `${new URL(site).origin}/og-album.jpg`
       : baseImage;
   const sep = image.includes("?") ? "&" : "?";
   const ogImage = escAttr(`${image}${sep}v=${ver}`);

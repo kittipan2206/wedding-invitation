@@ -71,6 +71,18 @@ describe("api/og — preview addressed to a ?to= guest", () => {
     expect(out).toContain('og:image" content="https://siriwan.kittipan.net/og-album.jpg?v=');
   });
 
+  it("survives an og_image that is a bare path or not an address", () => {
+    const image = (og_image, extra) =>
+      renderPage(html, { ...cfg, og_image, ...extra }, null, "").match(/og:image" content="([^"?]*)/)[1];
+    expect(image("/x.jpg")).toBe("https://siriwan.kittipan.net/x.jpg");
+    expect(image("https://")).toBe("https://siriwan.kittipan.net/og-cover.jpg");
+    expect(image("/x.jpg", { event_date_iso: "2020-01-01" })).toBe("https://siriwan.kittipan.net/og-album.jpg");
+    // our own endpoint, wherever the overriding picture is hosted
+    expect(renderPage(html, { ...cfg, og_image: "https://cdn.test/a.jpg" }, null, "ต้น")).toContain(
+      "https://siriwan.kittipan.net/api/og-image?to=",
+    );
+  });
+
   it("does not stack คุณ and escapes the name", () => {
     expect(renderPage(html, cfg, null, "คุณสมชาย")).toContain("<title>ถึง คุณสมชาย —");
     const out = renderPage(html, cfg, null, '"><script>x</script>');

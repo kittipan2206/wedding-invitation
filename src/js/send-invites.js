@@ -41,7 +41,10 @@ const loadFlowers = () =>
     ["hang-a", "hang-b", "corner-a", "corner-b", "one-pink"].map((n) =>
       loadImage(`/garden/${n}.webp`),
     ),
-  ));
+  ).catch((err) => {
+    flowers = null; // a dropped connection must not be remembered
+    throw err;
+  }));
 
 export async function drawInviteCard(c, guestName) {
   const to = salutation(guestName);
@@ -151,7 +154,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("line-preview-domain").textContent = window.location.host;
 
-  let card = null; // latest drawn image card
+  // the drawn image card and whose it is; null while a new name is being drawn,
+  // so the download can never hand out the previous guest's card
+  let card = null;
+  const dlBtn = $("download-card-btn");
+  const DL_LABEL = dlBtn.textContent.trim();
+  dlBtn.dataset.label = DL_LABEL;
 
   // wired before the config wait — they don't need it, and a tap during
   // a slow GAS answer must not fall on the floor
@@ -161,11 +169,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     flash(btn, ok ? "คัดลอกแล้ว ✓" : "คัดลอกไม่สำเร็จ");
   });
 
-  $("download-card-btn").addEventListener("click", async (e) => {
+  dlBtn.addEventListener("click", async (e) => {
     const btn = e.currentTarget;
-    if (!card) return;
-    const name = clipName(input.value);
-    const blob = await new Promise((ok) => card.toBlob(ok, "image/png"));
+    if (!card) return drawCard(); // the last try failed
+    const { canvas, name } = card;
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/png"));
     if (!blob) return flash(btn, "สร้างรูปไม่สำเร็จ");
     const file = new File([blob], name ? `การ์ดเชิญ-${name}.png` : "การ์ดเชิญ.png", {
       type: "image/png",
@@ -193,6 +201,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   let drawToken = 0;
   let slow = 0;
 
+  async function drawCard() {
+    const token = ++drawToken;
+    const name = clipName(input.value);
+    card = null;
+    dlBtn.disabled = true;
+    dlBtn.textContent = "กำลังวาดการ์ด…";
+    const canvas = await drawInviteCard(cfg(), name).catch(() => null);
+    if (token !== drawToken) return; // a newer name is being drawn
+    dlBtn.disabled = false;
+    dlBtn.textContent = canvas ? DL_LABEL : "วาดการ์ดไม่สำเร็จ แตะเพื่อลองใหม่";
+    if (!canvas) return;
+    card = { canvas, name };
+    thumb.src = canvas.toDataURL("image/png");
+    thumb.classList.remove("is-stale");
+  }
+
   function update() {
     const name = clipName(input.value);
     const link = inviteLink(ORIGIN, name);
@@ -209,15 +233,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // images wait for a typing pause (each name is a new og-image render)
     clearTimeout(slow);
-    slow = setTimeout(async () => {
+    drawToken++; // whatever is being drawn now is for the old name
+    card = null;
+    dlBtn.disabled = true;
+    thumb.classList.add("is-stale");
+    slow = setTimeout(() => {
       previewImg.src = name
         ? `/api/og-image?to=${encodeURIComponent(name)}`
         : COVER;
-      const token = ++drawToken;
-      const canvas = await drawInviteCard(cfg(), name);
-      if (token !== drawToken) return; // a newer name is being drawn
-      card = canvas;
-      thumb.src = canvas.toDataURL("image/png");
+      drawCard();
     }, 450);
   }
 

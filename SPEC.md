@@ -389,7 +389,9 @@ as well as `/card.html` (same for gallery, display and admin).
   a portrait card with paper flowers in its corners — the couple's drawn
   names, "ถึง คุณNAME" handwritten, date, times, venue, dress code, RSVP
   deadline and a QR code to the guest's own link. A live thumbnail shows it;
-  "ดาวน์โหลดการ์ดรูปภาพ" shares it (iPhone share sheet) or downloads it
+  "ดาวน์โหลดการ์ดรูปภาพ" shares it (iPhone share sheet) or downloads it. The
+  button is off while a new name's card is being drawn, so it can never hand out
+  the previous guest's card; if drawing fails it says so and a tap tries again
 - Nothing on the page is fetched from a third party (no html2canvas CDN, QR
   generated locally), so it works inside LINE's in-app browser
 - The page is not indexed by search engines
@@ -399,7 +401,8 @@ as well as `/card.html` (same for gallery, display and admin).
 ## Persona: Display — Venue Screen (`/display.html`)
 
 - Photos cycle automatically, one printed photo at a time (beside the blessings
-  on a wide screen, above them on a narrow one)
+  on a landscape screen, above them on an upright one). A photo that
+  cannot be loaded is skipped, never shown as an empty frame
 - The couple's names and the event date (live config) stay at the top
 - Every blessing is a paper card with the flower it planted in the guests'
   garden; the newest is the large one, the rest turn page by page. A blessing
