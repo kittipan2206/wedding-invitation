@@ -49,8 +49,9 @@ import { INK_PEN } from "./letter.js";
 
 const W = 280;
 const H = 200;
-// drawn larger than its 280px tap target, as far as the screen allows
-const ZOOM = () => Math.min(1.22, (innerWidth - 40) / W);
+// drawn larger than its tap target (`w` px wide), as far as the screen allows
+const zoom = (w) => Math.min((1.22 * w) / W, (innerWidth - 40) / W);
+const TO_Y = 174; // baseline of the guest's name, clear of the wax seal
 const FOLD = 0.58; // flap tip / pocket V depth, as a fraction of H
 const CORNER = 5; // die-cut corner radius
 const FOV = 30;
@@ -65,7 +66,7 @@ const PAPER = "#f7f2ec"; // warm ivory cotton stock
 const INK = "#2e2a28";
 const MUTED = "#8a7f7a";
 const WAX = 0x9c4862; // dusty raspberry
-const NAMES = `"Charmonman", "Trirong", serif`; // the couple, as on every page
+const NAMES = `"Pinyon Script", cursive`; // the couple, as on every page
 const SANS = `"DM Sans", "IBM Plex Sans Thai Looped", sans-serif`;
 const SCRIPT = `"Charm", "Trirong", serif`; // handwritten address (letter hand)
 
@@ -354,7 +355,7 @@ export async function createEnvelopeScene(overlay) {
   // (after the async web-font stylesheet has declared them)
   await window.__fontsCss;
   await Promise.all([
-    document.fonts.load(`700 19px ${NAMES}`, coupleText),
+    document.fonts.load(`400 27px ${NAMES}`, coupleText),
     document.fonts.load(`400 16px ${SCRIPT}`, toText || "ถึง"),
     document.fonts.ready,
   ]).catch(() => {});
@@ -429,7 +430,7 @@ export async function createEnvelopeScene(overlay) {
     ctx.fillRect(0, 0, CARD_W, CARD_H);
     ctx.textAlign = "center";
     ctx.fillStyle = INK;
-    ctx.font = `700 20px ${NAMES}`;
+    ctx.font = `400 31px ${NAMES}`;
     ctx.fillText(cardNames, CARD_W / 2, CARD_H / 2 - 4);
     ctx.fillStyle = "rgba(156,72,98,0.4)";
     ctx.fillRect(CARD_W / 2 - 18, CARD_H / 2 + 6, 36, 0.75);
@@ -515,35 +516,36 @@ export async function createEnvelopeScene(overlay) {
     pbr.ctx.fillStyle = "rgb(0,235,0)";
     pbr.ctx.fillRect(0, 0, W, H);
 
-    // with a recipient: handwritten "ถึง คุณ…" under the seal, foil names
-    // below it
-    // (the names' tails rise a full line, so they need the room)
-    const T = { to: 17, toY: 159, names: toText ? 14 : 18, namesY: toText ? 187 : 178 };
-    const textY = T.namesY;
+    // addressed to a guest: only their name, by hand and as large as it fits.
+    // Otherwise the couple's names in foil.
     ctx.textAlign = pbr.ctx.textAlign = b.textAlign = "center";
     if (toText) {
       // pen ink: slightly transparent so the paper tooth shows
       ctx.fillStyle = INK_PEN;
-      ctx.font = `400 ${T.to}px ${SCRIPT}`;
-      ctx.fillText(toText, W / 2, T.toY, W - 40);
+      ctx.font = `400 27px ${SCRIPT}`;
+      const size = Math.max(16, Math.min(27, (27 * (W - 40)) / ctx.measureText(toText).width));
+      ctx.font = `400 ${size}px ${SCRIPT}`;
+      ctx.fillText(toText, W / 2, TO_Y, W - 40);
       b.fillStyle = "rgba(0,0,0,0.2)";
       b.font = ctx.font;
-      b.fillText(toText, W / 2, T.toY, W - 40);
+      b.fillText(toText, W / 2, TO_Y, W - 40);
+    } else {
+      const fs = 28;
+      const textY = 178;
+      const font = `400 ${fs}px ${NAMES}`;
+      ctx.font = pbr.ctx.font = b.font = font;
+      // foil: warm rose-gold; env reflections do the rest
+      const fg = ctx.createLinearGradient(0, textY - fs, 0, textY + 2);
+      fg.addColorStop(0, "#e8c3b6");
+      fg.addColorStop(0.5, "#c98f80");
+      fg.addColorStop(1, "#a86f63");
+      ctx.fillStyle = fg;
+      ctx.fillText(coupleText, W / 2, textY, W - 40);
+      pbr.ctx.fillStyle = "rgb(0,70,255)";
+      pbr.ctx.fillText(coupleText, W / 2, textY, W - 40);
+      b.fillStyle = "rgba(0,0,0,0.5)"; // foil is pressed into the paper
+      b.fillText(coupleText, W / 2, textY, W - 40);
     }
-    const fs = T.names;
-    const font = `700 ${fs}px ${NAMES}`;
-    ctx.font = pbr.ctx.font = b.font = font;
-    // foil: warm rose-gold; env reflections do the rest
-    const fg = ctx.createLinearGradient(0, textY - fs, 0, textY + 2);
-    fg.addColorStop(0, "#e8c3b6");
-    fg.addColorStop(0.5, "#c98f80");
-    fg.addColorStop(1, "#a86f63");
-    ctx.fillStyle = fg;
-    ctx.fillText(coupleText, W / 2, textY, W - 40);
-    pbr.ctx.fillStyle = "rgb(0,70,255)";
-    pbr.ctx.fillText(coupleText, W / 2, textY, W - 40);
-    b.fillStyle = "rgba(0,0,0,0.5)"; // foil is pressed into the paper
-    b.fillText(coupleText, W / 2, textY, W - 40);
 
     const shape = roundedShape(
       [L(0, 0), L(W / 2, H * FOLD), L(W, 0), L(W, H), L(0, H)],
@@ -927,7 +929,7 @@ export async function createEnvelopeScene(overlay) {
     home.y = vh / 2 - (r.top + r.height / 2);
     bg.scale.set(vw, vh, 1);
     [cardU, bgU].forEach((u) => u.uView.value.set(vw, vh));
-    env.scale.setScalar(ZOOM());
+    env.scale.setScalar(zoom(r.width));
   }
   layout();
   addEventListener("resize", layout);
@@ -1022,7 +1024,7 @@ export async function createEnvelopeScene(overlay) {
   function open(target) {
     idle = false;
     return new Promise((resolve) => {
-      const tl = gsap.timeline({ onComplete: resolve });
+      const tl = gsap.timeline({ onComplete: resolve }).timeScale(1.2);
       const [lh, rh] = sealHalves;
       tl.to(tilt, { tx: 0, ty: 0, duration: 0.3 }, 0)
         .to(idleLift, { v: 0, duration: 0.4 }, 0)
@@ -1104,7 +1106,7 @@ export async function createEnvelopeScene(overlay) {
     renderer.clear();
   }
 
-  // Dissolve radius over time — shared with the petal names
+  // Dissolve radius over time
   let dissolveInfo = null;
   function growRadius(t) {
     if (!dissolveInfo) return t * 600;
@@ -1180,5 +1182,5 @@ export async function createEnvelopeScene(overlay) {
     renderer.initTexture(s);
   }
 
-  return { setTilt, open, handOff, dissolve, growRadius, dispose, setLetterPaper };
+  return { setTilt, open, handOff, dissolve, dispose, setLetterPaper };
 }

@@ -1,5 +1,5 @@
 import { qrDataUrl } from "./qr.js";
-import { fetchConfig, injectConfig } from "./config.js";
+import { fetchConfig, injectConfig, scriptNames } from "./config.js";
 import { kindOf } from "./guest-garden.js";
 
 const SHEET_URL =
@@ -450,8 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
   fetchConfig().then((cfg) => {
     injectConfig(cfg);
     const c = window.__weddingConfig;
-    document.getElementById("display-couple").textContent =
-      `${c.groom_name} & ${c.bride_name}`;
+    document.getElementById("display-couple").textContent = scriptNames(c);
   });
 
   // Only start slideshow if enabled

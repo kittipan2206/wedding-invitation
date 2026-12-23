@@ -112,10 +112,12 @@ function heart(F, T, mat) {
   k.put(F.rose({ seed: 3, colors: PAL.rose }), -0.06, 0.12, 0.62, 0.4, [-0.1, 0.25, 1], 0.4);
   return { scene: k.scene, w: 520, h: 520, view: 2.75 };
 }
+// a leaf starts inside its stem, wherever the stem's curve is at that height
+const onStem = (T, pts) => { const line = new T.CatmullRomCurve3(pts).getPoints(400); return (y) => line.find((p) => p.y >= y); };
 // one long-stemmed flower: a guest's place in the last meadow
 const stemmed = (make, seed, s = 1) => (F, T, mat) => {
-  const k = kit(F, T, mat), r = F.rng(seed), b = (r() - 0.5) * 0.7, top = 5.15, st = new T.Mesh(F.tube([k.V(b, -7, 0), k.V(b * 0.4 + 0.12, -0.5, 0), k.V(0, top, 0)], 0.055, "#8aa777"), mat); st.castShadow = st.receiveShadow = true; k.scene.add(st);
-  [[2.1, 1], [0.7, -1], [-1.1, 1], [-3, -1]].forEach(([y, side], i) => k.lay(F.leaf({ L: 1.25 + i * 0.2, W: 0.24, tilt: 0.3, bend: 0.5, seed: seed + i, colors: LEAF[["sage", "deep", "olive", "sage"][i]], nu: 14, nv: 8 }), b * 0.4, y, 0.05, 1, -side * (0.75 + r() * 0.3)));
+  const k = kit(F, T, mat), r = F.rng(seed), b = (r() - 0.5) * 0.7, top = 5.15, pts = [k.V(b, -7, 0), k.V(b * 0.4 + 0.12, -0.5, 0), k.V(0, top, 0)], st = new T.Mesh(F.tube(pts, 0.055, "#8aa777"), mat), at = onStem(T, pts); st.castShadow = st.receiveShadow = true; k.scene.add(st);
+  [[2.1, 1], [0.7, -1], [-1.1, 1], [-3, -1]].forEach(([y, side], i) => k.lay(F.leaf({ L: 1.25 + i * 0.2, W: 0.24, tilt: 0.3, bend: 0.5, seed: seed + i, colors: LEAF[["sage", "deep", "olive", "sage"][i]], nu: 14, nv: 8 }), at(y).x, y, at(y).z, 1, -side * (0.75 + r() * 0.3)));
   k.put(make(F), 0, top, 0.12, s, [0.14 * (seed % 2 ? 1 : -1), 0.42, 1], seed);
   return { scene: k.scene, w: 300, h: 1300, view: 13 };
 };
@@ -154,8 +156,9 @@ export function bloomShot(F, T, mat, f) {
   const k = kit(F, T, mat), o = f / (BLOOM_FRAMES - 1), face = [0.12, 0.95 - o * 0.42, 1], s = 0.92 + o * 0.16, g = LEAF.sage;
   k.put(F.rose({ seed: 3, open: o, colors: PAL.blush, n: 46, nu: 26, nv: 20 }), 0, 1.15, 0, s, face, 0.4);
   k.put(mergeSepals(F, o), 0, 1.13, -0.02, s, face, 0.2);
-  k.scene.add(shadow(new T.Mesh(F.tube([k.V(0.12, -4, -0.6), k.V(-0.12, -1.4, -0.4), k.V(0, 1.1, -0.1)], 0.05, "#8fab7d"), mat)));
-  for (const [y, rot, sz, sd] of [[-1.5, 1.05, 1.25, 1], [-0.75, -0.95, 1.05, 2], [-2.3, -1.2, 1.2, 3]]) k.lay(F.leaf({ L: 1.35, W: 0.34, tilt: 0.1, bend: 0.55, fold: 0.35, seed: sd, colors: sd % 2 ? LEAF.deep : g, nu: 24, nv: 14 }).rotateY(sd % 2 ? 0.5 : -0.5), -0.06, y, -0.35, sz, rot);
+  const pts = [k.V(0.12, -4, -0.6), k.V(-0.12, -1.4, -0.4), k.V(0, 1.1, -0.1)], at = onStem(T, pts);
+  k.scene.add(shadow(new T.Mesh(F.tube(pts, 0.05, "#8fab7d"), mat)));
+  for (const [y, rot, sz, sd] of [[-1.5, 1.05, 1.25, 1], [-0.75, -0.95, 1.05, 2], [-2.3, -1.2, 1.2, 3]]) k.lay(F.leaf({ L: 1.35, W: 0.34, tilt: 0.1, bend: 0.55, fold: 0.35, seed: sd, colors: sd % 2 ? LEAF.deep : g, nu: 24, nv: 14 }).rotateY(sd % 2 ? 0.5 : -0.5), at(y).x, y, at(y).z, sz, rot);
   return { scene: k.scene, w: 640, h: 860, view: 5 };
 }
 const shadow = (m) => ((m.castShadow = m.receiveShadow = true), m);

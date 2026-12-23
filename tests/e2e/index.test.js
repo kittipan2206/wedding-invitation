@@ -62,7 +62,9 @@ test.describe("Homepage — URL parameters", () => {
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
     const greeting = page.locator(".guest-greeting");
     await expect(greeting).toBeVisible();
-    await expect(greeting).toContainText("สมชาย");
+    await expect(greeting).toHaveText("ถึง คุณสมชาย"); // as in the letter
+    // on the envelope: only the guest's name
+    await expect(page.locator("#envelope-overlay .env-couple")).toBeHidden();
   });
 
   test("?to= (empty) does not show guest greeting", async ({ page }) => {
@@ -133,6 +135,20 @@ test.describe("Homepage — envelope", () => {
       timeout: 4_000,
     });
     await expect(page.locator(".hero-names")).toBeVisible();
+  });
+
+  test("the letter's button works on the first tap while the pen is still writing", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?to=" + encodeURIComponent("สมชาย"));
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await page.click(".envelope-body");
+    await expect(page.locator(".env-letter--open")).toBeVisible({ timeout: 8_000 });
+    const button = page.locator(".letter-continue");
+    await expect(button).toHaveCSS("opacity", "1", { timeout: 3_000 });
+    await button.click();
+    await expect(page.locator("#envelope-overlay")).toBeHidden({ timeout: 4_000 });
   });
 
   test("skip button goes straight to the card without the letter", async ({
@@ -478,9 +494,9 @@ test.describe("Homepage — 3D envelope & petal names", () => {
     });
     // scene disposed with the overlay
     await expect(page.locator(".env3d-canvas")).toHaveCount(0);
-    await expect(page.locator(".hero-names")).toHaveCSS("opacity", "1", {
-      timeout: 6_000,
-    });
+    // the pen writes both names, then leaves the real text behind
+    await expect(page.locator(".hero-names canvas")).toHaveCount(0, { timeout: 6_000 });
+    await expect(page.locator(".hero-names .hero-name--second")).toHaveCSS("color", "rgb(109, 44, 68)");
   });
 
   test("tapping the names scatters them into petals that reassemble", async ({
@@ -566,18 +582,115 @@ test.describe("Stationery touches", () => {
         for (let i = 3; i < d.length; i += 400) if (d[i]) n++;
         return n;
       });
-    await jump(0);
-    await expect.poll(painted).toBeGreaterThan(50);
-    await jump(0.92); // under every arch: the words, but not the date yet
+    await jump(-0.3); // at the entrance: the words, the date far behind
+    await expect.poll(painted).toBeGreaterThan(20);
     await expect(page.locator(".gate-line")).toHaveCSS("visibility", "visible");
-    await expect(page.locator("#day")).toHaveCSS("visibility", "hidden");
+    await expect(page.locator("#day")).toHaveCSS("visibility", "visible");
+    const wide = async () => (await page.locator("#day-num").boundingBox()).width;
+    const far = await wide();
     await jump(1.35); // the walk ends at the date, the words are gone
     await expect(page.locator("#day-num")).toBeInViewport();
+    await expect.poll(wide).toBeGreaterThan(far * 4);
     await expect(page.locator("#day")).toHaveCSS("opacity", "1");
     await expect(page.locator("#day-num")).toHaveText("1");
     await expect(page.locator(".gate-line")).toHaveCSS("visibility", "hidden");
     // arches wider than the phone must not let the page slide sideways
     await expect(page.locator(".snap-wrap")).toHaveCSS("overflow-x", "hidden");
+  });
+
+  test("sections are sheets of plain paper that hide the falling petals", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=rsvp");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator(".sheet")).toHaveCount(6);
+    const paper = await page.evaluate(() =>
+      [...document.querySelectorAll(".sheet")].map((el) => {
+        const s = getComputedStyle(el), r = el.getBoundingClientRect();
+        return [s.backgroundImage, s.backgroundColor.startsWith("rgb("), Math.round(r.width) >= document.body.clientWidth];
+      }),
+    );
+    for (const p of paper) expect(p).toEqual(["none", true, true]);
+    // the writing sheet still opens above every one of them
+    await page.locator("#gb-composer-trigger").click();
+    await expect(page.locator("#gb-composer")).toHaveClass(/open/);
+    await expect
+      .poll(() => page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight * 0.3)?.closest("#gb-composer")))
+      .toBe(true);
+  });
+
+  test("sheets share one quiet cut, and the one underneath sinks as the next slides over", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=details");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const cuts = await page.locator(".sheet > .cut path").evaluateAll((ps) => ps.map((p) => p.getAttribute("d")));
+    expect(cuts).toHaveLength(6);
+    expect(new Set(cuts).size).toBe(1);
+    const sunk = (share) =>
+      page.evaluate(async (y) => {
+        const w = document.querySelector(".snap-wrap"), d = document.getElementById("details");
+        w.scrollTo({ top: d.offsetTop + d.offsetHeight - innerHeight * y, behavior: "instant" });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return parseFloat(getComputedStyle(d).translate.split(" ")[1]) || 0;
+      }, share);
+    test.skip(!(await page.evaluate(() => CSS.supports("animation-timeline: view()"))), "no scroll-driven animation");
+    expect(await sunk(1)).toBe(0); // still being read
+    expect(await sunk(0.2)).toBeGreaterThan(20);
+  });
+
+  test("shortcuts under the date glide to the map and the reply form", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    for (const [name, target] of [["แผนที่", "#map-card"], ["ตอบรับ", "#rsvp"]]) {
+      await page.locator(".snap-wrap").evaluate((w) => w.scrollTo({ top: 0, behavior: "instant" }));
+      const link = page.locator(".hero-links").getByRole("link", { name });
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await link.click();
+      await expect
+        .poll(() => page.locator(target).evaluate((e) => Math.abs(e.getBoundingClientRect().top) < innerHeight * 0.3))
+        .toBe(true);
+    }
+    expect(new URL(page.url()).hash).toBe(""); // the address stays shareable
+  });
+
+  test("polaroids develop once seen; a photo that cannot load is taken away", async ({
+    page,
+  }) => {
+    await mockGAS(page, {
+      photos: ["good", "bad"].map((n, i) => ({ url: `https://photos.test/${n}.png`, caption: n, category: "wedding", visible: true, order: i })),
+    });
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+    let asked = 0;
+    await page.route("**/photos.test/good.png", (r) => r.fulfill({ contentType: "image/png", body: png }));
+    await page.route("**/photos.test/bad.png", (r) => (asked++, r.fulfill({ status: 429, body: "" })));
+    await page.goto("/?goto=gallery");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await page.locator(".polaroid").first().scrollIntoViewIfNeeded();
+    await expect(page.locator(".polaroid").first()).toHaveClass(/is-developed/);
+    await expect(page.locator(".polaroid")).toHaveCount(1, { timeout: 10_000 });
+    expect(asked).toBeLessThanOrEqual(4); // hero and strip: one retry each, never a loop
+  });
+
+  test("the date is one line of ink, and phones have no dots beside the headings", async ({
+    page,
+  }, info) => {
+    await mockGAS(page);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator(".hero-date")).toHaveText("01 . 08 . 2099"); // complete at once
+    await expect(page.locator(".hero-date")).toHaveCSS("opacity", "1");
+    const dots = page.locator(".scroll-nav");
+    if (info.project.name === "mobile") await expect(dots).toBeHidden();
+    else await expect(dots).toBeVisible();
+    // the four countdown cards stand in one row
+    const tops = await page.locator(".countdown-unit").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
   });
 
   test("each tap on the heart opens another flower", async ({ page }) => {

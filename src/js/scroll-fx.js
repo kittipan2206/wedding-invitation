@@ -33,44 +33,6 @@ export function initScrollFX() {
     })
     .to(photo, { y: -64, scale: 1.06, ease: "none" }, 0);
 
-  // ── Section parallax: decorative elements drift on their own layers ──
-  // IMPORTANT: never target `.reveal` elements — their entrance uses a CSS
-  // transform transition, and a GSAP inline transform would fight it. Only
-  // wrappers and children of reveals are safe.
-  //
-  // `mag` is half the total travel: the element starts `mag` px low and
-  // ends `mag` px high as its section crosses the viewport.
-  function drift(el, mag) {
-    if (!el) return;
-    const section = el.closest("section");
-    if (!section) return;
-    gsap.fromTo(
-      el,
-      { y: mag },
-      {
-        y: -mag,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      },
-    );
-  }
-
-  // Countdown digits float at alternating depths
-  gsap.utils
-    .toArray(".countdown-grid .countdown-unit")
-    .forEach((el, i) => drift(el, 10 + (i % 2) * 8));
-
-  // Details insert drifts as one sheet
-  drift(document.querySelector(".details-cards"), 16);
-
-  // Guestbook feed rises slightly faster than the page
-  drift(document.getElementById("guestbook-feed"), 14);
-
   // Gallery polaroids lie flat on the linen table and stand up one after
   // another as the section scrolls in (the resting tilt matches the CSS
   // nth-child tilt). gallery.js replaces the grid's children once real

@@ -5,10 +5,10 @@
 /* ── Scroll-triggered reveal ── */
 .reveal {
   opacity: 0;
-  transform: translateY(36px);
+  transform: translateY(16px);
   transition:
-    opacity 0.85s var(--transition-ease),
-    transform 0.85s var(--transition-ease);
+    opacity 0.4s var(--transition-ease),
+    transform 0.4s var(--transition-ease);
 }
 
 .reveal.visible {
@@ -16,21 +16,10 @@
   transform: translateY(0);
 }
 
-.reveal-delay-1 {
-  transition-delay: 0.1s;
-}
-.reveal-delay-2 {
-  transition-delay: 0.22s;
-}
-.reveal-delay-3 {
-  transition-delay: 0.36s;
-}
-.reveal-delay-4 {
-  transition-delay: 0.5s;
-}
-.reveal-delay-5 {
-  transition-delay: 0.64s;
-}
+/* words are there almost as soon as the guest is: a short ripple, no waiting */
+.reveal-delay-2 { transition-delay: 0.05s; }
+.reveal-delay-3,
+.reveal-delay-4 { transition-delay: 0.1s; }
 
 /* ── Fade keyframes ── */
 @keyframes fadeInDown {

@@ -54,6 +54,11 @@ function probe3D() {
   }
 }
 
+// Resolves when the loader lifts. Pictures of the inner page wait for it, so
+// they never compete with the envelope for a phone's connection.
+export let raiseCurtain;
+export const curtainUp = new Promise((r) => (raiseCurtain = r));
+
 // index.html loads the web-font CSS without blocking first paint and
 // exposes window.__fontsCss. Until it lands, document.fonts.ready resolves
 // at once (no faces declared yet) — so wait for the stylesheet first.

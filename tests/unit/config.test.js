@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { CONFIG_DEFAULTS, CONFIG_WAIT_MS, injectConfig, fetchConfig, splitDate } from "../../src/js/config.js";
+import { CONFIG_DEFAULTS, CONFIG_WAIT_MS, injectConfig, fetchConfig, shortDate, splitDate } from "../../src/js/config.js";
 
 // ─── injectConfig ────────────────────────────────────────────────────────────
 
@@ -44,12 +44,14 @@ describe("injectConfig — footer", () => {
 
   it("sets footer names to 'Groom & Bride'", () => {
     injectConfig({ groom_name: "นนท์", bride_name: "เมย์" });
-    expect(document.getElementById("footer-names").textContent).toBe("นนท์ & เมย์");
+    expect(document.getElementById("footer-names").textContent).toBe("Non & May นนท์ & เมย์");
   });
 
-  it("formats footer date as DD · MM · YYYY from event_date_iso", () => {
-    injectConfig({ event_date_iso: "2026-03-15" });
-    expect(document.getElementById("footer-date").textContent).toBe("15 · 03 · 2026");
+  it("shows the footer date in figures, as in the hero", () => {
+    injectConfig({ event_date_iso: "2027-02-28" });
+    expect(document.getElementById("footer-date").textContent).toBe("28 . 02 . 2027");
+    // an unreadable date falls back to the words in the sheet
+    expect(shortDate("soon")).toBe("");
   });
 });
 

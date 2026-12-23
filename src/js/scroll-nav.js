@@ -22,6 +22,16 @@ export function initScrollNav() {
 
   document.body.appendChild(nav);
 
+  // the hero's shortcuts glide there and leave the address (and any link
+  // shared from it) as it was
+  document.querySelectorAll(".hero-links a").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.querySelector(a.hash)?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    }),
+  );
+
   const els = sections.map((id) => document.getElementById(id)).filter(Boolean);
 
   const observer = new IntersectionObserver(

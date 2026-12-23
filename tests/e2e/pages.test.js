@@ -80,7 +80,7 @@ test.describe("Send invites (/card.html)", () => {
   test("a flower that fails to load can be tried again", async ({ page }) => {
     await mockGAS(page);
     let offline = true;
-    await page.route("**/garden/one-pink.webp", (r) => (offline ? r.abort() : r.continue()));
+    await page.route("**/garden/hang-a.webp", (r) => (offline ? r.abort() : r.continue()));
     await page.goto("/card.html");
     const button = page.locator("#download-card-btn");
     await expect(button).toHaveText("วาดการ์ดไม่สำเร็จ แตะเพื่อลองใหม่", { timeout: 15_000 });
@@ -141,9 +141,7 @@ test.describe("Display page (/display.html)", () => {
   test("shows couple names as an overlay", async ({ page }) => {
     await mockGAS(page);
     await page.goto("/display.html");
-    // The display page should show names somewhere
-    const bodyText = await page.locator("body").textContent();
-    expect(bodyText).toMatch(/นนท์|เมย์/);
+    await expect(page.locator("#display-couple")).toHaveText("Non & May");
   });
 
   test("shows each blessing with its flower, and marks only later ones as new", async ({

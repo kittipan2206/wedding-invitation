@@ -3,7 +3,7 @@
 //    /api/og-image + the same title api/og.js serves)
 //  - the guest's link, sent via LINE's share sheet or copied
 //  - an image card with the site's flowers, drawn on canvas (no html2canvas)
-import { fetchConfig, injectConfig, nameLockup } from "./config.js";
+import { fetchConfig, injectConfig, nameLockup, scriptNames } from "./config.js";
 import { qrDataUrl } from "./qr.js";
 import { copyText } from "./smart-calendar.js";
 import {
@@ -38,7 +38,7 @@ async function loadImage(src) {
 let flowers; // loaded once, reused for every name
 const loadFlowers = () =>
   (flowers ??= Promise.all(
-    ["hang-a", "hang-b", "corner-a", "corner-b", "one-pink"].map((n) =>
+    ["hang-a", "hang-b", "corner-a", "corner-b"].map((n) =>
       loadImage(`/garden/${n}.webp`),
     ),
   ).catch((err) => {
@@ -51,17 +51,17 @@ export async function drawInviteCard(c, guestName) {
   await Promise.all(
     [
       `italic 400 50px "Cormorant Garamond"`,
-      `700 50px "Charmonman"`,
+      `400 50px "Pinyon Script"`,
       `500 20px ${SERIF}`,
       `400 15px ${SANS}`,
       `400 26px ${SCRIPT}`,
     ].map((f) =>
-      document.fonts.load(f, `${c.groom_name}&${c.bride_name}${to}กขค`),
+      document.fonts.load(f, `${scriptNames(c)}${c.groom_name}${c.bride_name}${to}กขค`),
     ),
   ).catch(() => {});
   // big source: the code snaps to whole pixels per module — a long Thai
   // ?to= makes it dense, and a small canvas shrinks it
-  const [qrSrc, [hangA, hangB, cornerA, cornerB, rose]] = await Promise.all([
+  const [qrSrc, [hangA, hangB, cornerA, cornerB]] = await Promise.all([
     qrDataUrl(inviteLink(ORIGIN, guestName), 640),
     loadFlowers(),
   ]);
@@ -101,7 +101,7 @@ export async function drawInviteCard(c, guestName) {
   };
 
   if (to) line(to, 62, `400 26px ${SCRIPT}`, INK_PEN, 236);
-  drawNames(ctx, c, CW / 2, to ? 70 : 54, to ? 100 : 108, rose);
+  drawNames(ctx, c, CW / 2, to ? 94 : 62, to ? 95 : 112);
 
   line("ขอเรียนเชิญร่วมงานแต่งงาน", 344, `500 19px ${SERIF}`, INK);
   line(c.event_date_display, 378, `500 21px ${SERIF}`, ROSE);

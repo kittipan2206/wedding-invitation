@@ -5,8 +5,9 @@ import Lenis from "lenis";
 //  1. Mouse wheel / trackpad: Lenis glides between wheel notches. Touch is
 //     left alone — a phone's own momentum already feels right, and nothing
 //     here ever holds or redirects a finger.
-//  2. Everything on the page has mass: scroll speed pushes a damped spring,
-//     so flowers trail behind the page, then swing and settle.
+//  2. Flowers have mass: scroll speed pushes a damped spring, so they trail
+//     behind the page, then swing and settle. Anything a guest reads or
+//     fills in stays still.
 const STIFFNESS = 58;
 const DAMPING = 7.5; // under-damped: one soft overshoot, not a wobble
 const FULL_SPEED = 2600; // px/s that pushes the spring all the way
@@ -22,11 +23,9 @@ export function springStep(s, target, dt) {
 const MASS = [
   [".snap-wrap .g-tl", (x) => ({ rotate: `${x * 6}deg` })],
   [".snap-wrap .g-tr", (x) => ({ rotate: `${x * -6}deg` })],
+  [".vine", (x) => ({ rotate: `${x * 3}deg` })],
   [".snap-wrap .g-side-l, .snap-wrap .g-bl", (x) => ({ translate: `0 ${x * 26}px`, rotate: `${x * 2.2}deg` })],
   [".snap-wrap .g-side-r, .snap-wrap .g-br", (x) => ({ translate: `0 ${x * 26}px`, rotate: `${x * -2.2}deg` })],
-  [".g-one, .g-near", (x) => ({ translate: `0 ${x * 40}px`, rotate: `${x * 24}deg` })],
-  [".vine", (x) => ({ rotate: `${x * 3}deg` })],
-  [".details-cards, .map-card, .rsvp-form, .gb-entry", (x) => ({ translate: `0 ${x * 12}px` })],
 ];
 
 export function initScrollFeel() {
@@ -39,7 +38,7 @@ export function initScrollFeel() {
       content: wrap,
       naiveDimensions: true, // the page grows as photos and wishes arrive
       allowNestedScroll: true, // text boxes and the photo strip keep their own
-      lerp: 0.085,
+      lerp: 0.13,
     });
     gsap.ticker.add((t) => lenis.raf(t * 1000));
   }
@@ -50,17 +49,12 @@ export function initScrollFeel() {
     (es) => es.forEach((e) => (bodies.get(e.target).on = e.isIntersecting)),
     { root: wrap, rootMargin: "25% 0px" },
   );
-  const adopt = () =>
-    MASS.forEach(([sel, move]) =>
-      document.querySelectorAll(sel).forEach((el) => {
-        if (bodies.has(el)) return;
-        bodies.set(el, { move, on: false });
-        seen.observe(el);
-      }),
-    );
-  adopt();
-  const feed = document.getElementById("guestbook-feed");
-  if (feed) new MutationObserver(adopt).observe(feed, { childList: true });
+  MASS.forEach(([sel, move]) =>
+    document.querySelectorAll(sel).forEach((el) => {
+      bodies.set(el, { move, on: false });
+      seen.observe(el);
+    }),
+  );
 
   const petals = () => document.querySelectorAll(".petal-rain-particle");
   const s = { x: 0, v: 0 };

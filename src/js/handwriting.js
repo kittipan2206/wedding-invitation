@@ -89,7 +89,8 @@ export function trace(skel, w, h) {
   return strokes;
 }
 
-export function writeTween(el, text, { color } = {}) {
+// `real`: ink exactly over the DOM text, which takes over once it is written
+export function writeTween(el, text, { color, real = false } = {}) {
   el.textContent = text;
   const cs = getComputedStyle(el);
   const ink = color || cs.color;
@@ -114,7 +115,10 @@ export function writeTween(el, text, { color } = {}) {
   actx.textBaseline = "alphabetic";
   const m = actx.measureText(text);
   const fit = Math.min(1, box.width / Math.max(1, m.width)); // never overflow
-  const baseline = pad + (box.height + (m.actualBoundingBoxAscent || fontPx * 0.7) - (m.actualBoundingBoxDescent || 0)) / 2;
+  const [up, down] = real
+    ? [m.fontBoundingBoxAscent, m.fontBoundingBoxDescent]
+    : [m.actualBoundingBoxAscent || fontPx * 0.7, m.actualBoundingBoxDescent || 0];
+  const baseline = pad + (box.height + up - down) / 2;
   const x0 = align === "right" ? pad + box.width - m.width * fit : pad;
   const drawText = (ctx) => {
     ctx.save();
@@ -133,7 +137,8 @@ export function writeTween(el, text, { color } = {}) {
   const strokes = trace(thin(bin, W, H), W, H);
   const skelLen = strokes.reduce((s, p) => s + p.length, 0) || 1;
   // brush a little wider than the average stroke so it uncovers it fully
-  const brush = Math.max(1.4, (inkPx / skelLen) * 0.62 + 0.8);
+  // (copperplate swells to three times its average)
+  const brush = Math.max(1.4, (inkPx / skelLen) * (real ? 1.5 : 0.62) + 0.8);
 
   // timeline in "pen distance": strokes + lifts between them
   const plan = [];
@@ -198,6 +203,18 @@ export function writeTween(el, text, { color } = {}) {
     duration: total / PEN_SPEED,
     ease: "none",
     onUpdate: () => render(proxy.p),
-    onComplete: () => render(1),
+    onComplete: () => {
+      render(1);
+      if (real) (view.remove(), (el.style.color = ""));
+    },
   });
+}
+
+// The couple's names in the hero, one after the other; then the small things
+export function writeNames(delay = 0) {
+  const names = [...document.querySelectorAll(".hero-names .hero-name")];
+  if (!names.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const tl = gsap.timeline({ delay });
+  names.forEach((el) => tl.add(writeTween(el, el.textContent, { real: true }).duration(1.1), ">-0.05"));
+  tl.from(".hero-names .ampersand, .hero-names .names-th", { autoAlpha: 0, duration: 0.8 }, "-=0.5");
 }

@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { burstBloom } from "./bloom.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONFIG_DEFAULTS } from "./config.js";
+import { curtainUp } from "./platform.js";
 
 // The garden: photographed 3D flowers (scripts/garden → public/garden) on
 // layers that drift at their own pace. Scrolling only moves finished images —
@@ -45,9 +46,10 @@ function initBloom(scroller, still) {
   };
 
   new IntersectionObserver(
-    (es, io) => {
+    async (es, io) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      await curtainUp;
       for (let i = 0; i <= last; i++) {
         frames[i] = new Image();
         frames[i].onload = () => draw();
@@ -77,14 +79,13 @@ function initBloom(scroller, still) {
 // and scrolling moves the eye forward, so size = 1 / distance — the same
 // maths as a real camera. Layers fade out just before they pass the eye.
 const PASS = 0.34;
-export function gateLayer(z, eye, isText) {
+export function gateLayer(z, eye) {
   const d = z - eye;
   if (d <= PASS * 0.6) return { scale: 1 / (PASS * 0.6), opacity: 0 };
   return {
     scale: 1 / d,
     // near: dissolves past the eye · far: paler, through the garden haze
-    // (words wait until they are big enough to read)
-    opacity: Math.min(1, (d - PASS * 0.6) / PASS) * (isText ? gsap.utils.clamp(0, 1, 2.6 - d) : gsap.utils.clamp(0.25, 1, 1.35 - d * 0.32)),
+    opacity: Math.min(1, (d - PASS * 0.6) / PASS) * gsap.utils.clamp(0.25, 1, 1.35 - d * 0.32),
   };
 }
 
@@ -92,8 +93,7 @@ export function gateLayer(z, eye, isText) {
 // layers they outgrew the graphics memory on big Retina screens, and the
 // browser dropped pieces of them (straight cuts, then a flash as they returned).
 const ARCHES = [3.3, 2, 1]; // far → near
-const LINE_Z = 4.3;
-const DAY_Z = 5.6; // the date stands past the last arch…
+const DAY_Z = 4.9; // the date stands past the last arch, in sight all the way…
 const EYE_END = DAY_Z - 1; // …and the walk ends one step in front of it
 
 // Petals shaken loose by the last arch: each flies in from outside the screen
@@ -119,6 +119,23 @@ export function petalAt(p, q, w, h) {
   };
 }
 
+const loadPicture = (src) =>
+  new Promise((done, fail) => {
+    const img = Object.assign(new Image(), { onload: () => done(img), onerror: fail });
+    img.src = src;
+  });
+
+// What stands on the ground, far → near: a row of grass and flowers on either
+// side of the runner every few steps, one of them right at the feet of each
+// arch. Those past CLEARING stand round the date, not in front of it: they come
+// out of the haze once the date is in front of this canvas
+const CLEARING = 4.5;
+const FEET = 0.43; // the ground lies this far under the eye (in arch heights)
+const ROWS = [6.7, 6, 5.4, 4.8, 4.2, 3.75, 3.28, 2.85, 2.42, 1.98, 1.65, 1.32, 0.98, 0.6, 0.25, -0.1, -0.5];
+const STAND = [...ARCHES.map((z) => ({ z, arch: true })), ...ROWS.map((z, i) => ({ z, i }))].sort((a, b) => b.z - a.z);
+// petals strewn on the runner: [distance, −1…1 across it, turn, kind]
+const STREWN = PETALS.slice(0, 60).map((p, i) => [4.6 - i * 0.085, p.off, p.turn, p.kind]);
+
 function initGate(scroller, still) {
   const gate = document.getElementById("gate");
   const cv = document.getElementById("gate-arches");
@@ -129,16 +146,16 @@ function initGate(scroller, still) {
   const front = gate.querySelector(".day-flowers--front");
   const eye = { at: still ? EYE_END : -1.2 };
   let arch = null;
+  let bed = null;
   let petals = [];
 
   const draw = () => {
-    const l = gateLayer(LINE_Z, eye.at, true);
-    // the words are gone before the date begins to show: never both at once
     const d = DAY_Z - eye.at;
-    gsap.set(line, { scale: l.scale, autoAlpha: l.opacity * gsap.utils.clamp(0, 1, (d - 1.8) / 0.35) });
-    gsap.set(day, { scale: 1 / d, autoAlpha: gsap.utils.clamp(0, 1, (1.75 - d) / 0.4) });
-    // its near flowers arrive last, from closer to the eye
-    gsap.set(front, { scale: 1 + (d - 1) * 0.7, rotation: (d - 1) * -16 });
+    // the invitation hangs over the first arch and is gone before that reaches it
+    gsap.set(line, { autoAlpha: still ? 0 : gsap.utils.clamp(0, 1, (-0.5 - eye.at) / 0.35) });
+    // the date: small and hazy through the arches, in front once they are passed
+    gsap.set(day, { scale: 1 / d, autoAlpha: gsap.utils.clamp(0, 1, 1.45 - d * 0.13), zIndex: eye.at < ARCHES[0] ? 0 : 2 });
+    gsap.set(front, { rotation: (Math.min(d, 3) - 1) * -9 });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -146,10 +163,33 @@ function initGate(scroller, still) {
     const { width: w, height: h } = cv;
     const tall = Math.min(1.18 * h, 1.58 * w); // of an arch one step away
     const wide = (tall * arch.width) / arch.height;
-    ARCHES.forEach((z) => {
+    const crumb = tall * 0.022;
+    STREWN.forEach(([z, across, turn, kind]) => {
+      const { scale, opacity } = gateLayer(z, eye.at);
+      const img = petals[kind];
+      if (!opacity || !img?.naturalWidth) return;
+      ctx.globalAlpha = opacity * 0.85;
+      // lying flat: squashed by the slant of the view
+      ctx.setTransform(scale, 0, 0, scale * 0.45, w / 2 + across * wide * 0.115 * scale, h / 2 + FEET * tall * scale);
+      ctx.rotate(turn);
+      ctx.drawImage(img, -crumb / 2, -crumb / 2, crumb, crumb);
+    });
+    STAND.forEach(({ z, i, arch: isArch }) => {
       const { scale, opacity } = gateLayer(z, eye.at);
       if (!opacity) return;
       ctx.globalAlpha = opacity;
+      if (!isArch) {
+        if (!bed) return;
+        const round = z > CLEARING;
+        if (round) ctx.globalAlpha *= gsap.utils.clamp(0, 1, (eye.at - ARCHES[0]) / 0.4);
+        const long = wide * 2.3 * (1 + (i % 3) * 0.08);
+        const high = (long * bed.height) / bed.width;
+        [1, -1].forEach((side) => {
+          ctx.setTransform(side * scale, 0, 0, scale, w / 2, h / 2);
+          ctx.drawImage(bed, wide * (round ? 0.3 : 0.105), (FEET + 0.035) * tall - high, long, high);
+        });
+        return;
+      }
       ctx.setTransform(z === 2 ? -scale : scale, 0, 0, scale, w / 2, h / 2);
       ctx.drawImage(arch, -wide / 2, -tall * 0.45, wide, tall);
     });
@@ -175,19 +215,20 @@ function initGate(scroller, still) {
   new ResizeObserver(fit).observe(cv);
 
   new IntersectionObserver(
-    (es, io) => {
+    async (es, io) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      await curtainUp;
       petals = [1, 2, 3].map((n) => Object.assign(new Image(), { onload: draw, src: `/garden/petal-${n}.webp` }));
       const img = new Image();
       img.onload = () => {
-        // the feet melt into the ground
+        // the feet melt into the grass
         const c = document.createElement("canvas");
         c.width = img.naturalWidth;
         c.height = img.naturalHeight;
         const x = c.getContext("2d");
         x.drawImage(img, 0, 0);
-        const g = x.createLinearGradient(0, c.height * 0.99, 0, c.height * 0.83);
+        const g = x.createLinearGradient(0, c.height * 0.93, 0, c.height * 0.86);
         g.addColorStop(0, "transparent");
         g.addColorStop(1, "#000");
         x.globalCompositeOperation = "destination-in";
@@ -197,6 +238,28 @@ function initGate(scroller, still) {
         draw();
       };
       img.src = "/garden/gate.webp";
+      // one strip of flower bed, its lower edge melting into the lawn
+      const [grass, stems] = await Promise.all(["grass", "meadow-back"].map((n) => loadPicture(`/garden/${n}.webp`)));
+      const c = document.createElement("canvas");
+      c.width = 1800;
+      c.height = 250;
+      const x = c.getContext("2d");
+      x.drawImage(stems, 0, 10, 900, 262);
+      x.drawImage(stems, 880, 0, 920, 268);
+      x.drawImage(grass, 0, 95, 1800, 155);
+      const g = x.createLinearGradient(0, 250, 0, 175);
+      g.addColorStop(0, "transparent");
+      g.addColorStop(1, "#000");
+      x.globalCompositeOperation = "destination-in";
+      x.fillStyle = g;
+      x.fillRect(0, 0, 1800, 250);
+      const side = x.createLinearGradient(0, 0, 70, 0); // …and into the runner
+      side.addColorStop(0, "transparent");
+      side.addColorStop(1, "#000");
+      x.fillStyle = side;
+      x.fillRect(0, 0, 1800, 250);
+      bed = c;
+      draw();
     },
     { root: scroller, rootMargin: "200% 0px" },
   ).observe(gate);
@@ -237,25 +300,31 @@ function initMap() {
     }, null, 1.25);
 }
 
+// Sections as sheets of paper laid over the garden, every one cut with the same
+// long quiet curve (garden.css turns every other one round)
+const SHEETS = ["#countdown", "#details", "#rsvp", "#guestbook", "#gallery", "footer"];
+const CUT = '<svg class="cut" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M-40 90V74C300 20 760 14 1240 60V90Z"/></svg>';
+function layPaper() {
+  SHEETS.forEach((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const sheet = document.createElement("div");
+    sheet.className = "sheet";
+    sheet.setAttribute("aria-hidden", "true");
+    // the countdown's sheet ends before the arches, so it is cut there too
+    sheet.innerHTML = CUT + (sel === "#countdown" ? `<div class="sheet-foot">${CUT}</div>` : "");
+    el.prepend(sheet);
+  });
+}
+
 export function initGarden() {
+  layPaper();
   const scroller = document.querySelector(".snap-wrap");
   if (!scroller) return;
   gsap.registerPlugin(ScrollTrigger);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   ScrollTrigger.defaults({ scroller });
   initBloom(scroller, still);
-
-  // the light of the day: one sky melts into the next as its section arrives
-  document.querySelectorAll(".sky").forEach((sky) => {
-    const section = document.querySelector(`#${sky.dataset.sky}, ${sky.dataset.sky}`);
-    if (!section) return;
-    // (autoAlpha: a sky not in use is hidden and costs no graphics memory)
-    gsap.fromTo(sky, { autoAlpha: 0 }, {
-      autoAlpha: 1,
-      ease: "none",
-      scrollTrigger: { trigger: section, start: "top 95%", end: "top 15%", scrub: still ? true : GLIDE },
-    });
-  });
 
   // on a phone the music button steps aside while there are cards to read
   const music = document.getElementById("music-btn");
@@ -275,11 +344,15 @@ export function initGarden() {
     t = setTimeout(() => ScrollTrigger.refresh(), 200);
   }).observe(document.getElementById("guestbook-feed") || scroller);
 
+  // sheets sink as the next one slides over them (garden.css); measure without it
+  ScrollTrigger.addEventListener("refreshInit", () => scroller.classList.add("is-measuring"));
+  ScrollTrigger.addEventListener("refresh", () => scroller.classList.remove("is-measuring"));
+
   initGate(scroller, still);
   if (still) return;
   initMap();
 
-  // vines grow up the edge of a card as it arrives
+  // a vine grows up the edge of a card as it arrives
   document.querySelectorAll(".vine").forEach((el) =>
     gsap.fromTo(
       el,
