@@ -24,7 +24,7 @@ const MASS = [
   [".snap-wrap .g-tr", (x) => ({ rotate: `${x * -6}deg` })],
   [".snap-wrap .g-side-l, .snap-wrap .g-bl", (x) => ({ translate: `0 ${x * 26}px`, rotate: `${x * 2.2}deg` })],
   [".snap-wrap .g-side-r, .snap-wrap .g-br", (x) => ({ translate: `0 ${x * 26}px`, rotate: `${x * -2.2}deg` })],
-  [".g-one", (x) => ({ translate: `0 ${x * 40}px`, rotate: `${x * 24}deg` })],
+  [".g-one, .g-near", (x) => ({ translate: `0 ${x * 40}px`, rotate: `${x * 24}deg` })],
   [".vine", (x) => ({ rotate: `${x * 3}deg` })],
   [".details-cards, .travel-items, .map-card, .rsvp-form, .gb-entry", (x) => ({ translate: `0 ${x * 12}px` })],
 ];

@@ -492,7 +492,7 @@ test.describe("Homepage — 3D envelope & petal names", () => {
     });
     await page.goto("/");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
-    await page.locator(".hero-name--first").click();
+    await page.locator(".hero-names .hero-name--first").click();
     await expect(page.locator(".petal-names-canvas")).toBeVisible();
     await expect(page.locator(".hero-names")).toHaveCSS("opacity", "0");
     // petals settle back into the real text
@@ -568,10 +568,14 @@ test.describe("Stationery touches", () => {
       });
     await jump(0);
     await expect.poll(painted).toBeGreaterThan(50);
-    await jump(0.85);
-    await expect.poll(painted).toBe(0); // passed under every arch
-    await expect(page.locator(".gate-line")).toBeInViewport();
+    await jump(0.92); // under every arch: the words, but not the date yet
     await expect(page.locator(".gate-line")).toHaveCSS("visibility", "visible");
+    await expect(page.locator("#day")).toHaveCSS("visibility", "hidden");
+    await jump(1.35); // the walk ends at the date, the words are gone
+    await expect(page.locator("#day-num")).toBeInViewport();
+    await expect(page.locator("#day")).toHaveCSS("opacity", "1");
+    await expect(page.locator("#day-num")).toHaveText("1");
+    await expect(page.locator(".gate-line")).toHaveCSS("visibility", "hidden");
     // arches wider than the phone must not let the page slide sideways
     await expect(page.locator(".snap-wrap")).toHaveCSS("overflow-x", "hidden");
   });
@@ -599,6 +603,7 @@ test.describe("Stationery touches", () => {
     });
     await expect(page.locator("#footer-names")).toBeInViewport();
     await expect(page.locator("#share-btn")).toBeInViewport();
+    await expect(page.locator(".fireflies.is-out i").first()).toBeAttached();
     // no extra scroll runway between the gallery and the footer
     const gap = await page.evaluate(() => {
       const g = document.getElementById("gallery");
@@ -628,6 +633,10 @@ test.describe("Stationery touches", () => {
     const nav = await page.locator("#map-navigate-btn").getAttribute("href");
     await expect(card).toHaveAttribute("href", nav);
     await expect(card).toContainText("ไม่ตามมาตราส่วน");
+    // the road and its flowers are finished once the card has been scrolled by
+    await page.locator("#map-actions-alt").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await expect(card.locator(".map-route-mask")).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
+    await expect(card.locator(".map-flower").last()).toBeVisible();
   });
 
   test("iPhone: the tilt pill asks for motion access and never opens the envelope", async ({

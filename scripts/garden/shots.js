@@ -78,6 +78,8 @@ function garland(F, T, mat, { seed, tone, pts, thick, size = 0.7, tries = 1500, 
 }
 // an arch outline: up the left post, over the top, down the right one
 const archPath = (a, h, foot = 0) => { const p = []; if (foot) p.push([-a + foot, -h / 2]); p.push([-a, -h / 2], [-a, h / 2 - a]); for (let i = 1; i < 40; i++) { const t = Math.PI * (1 - i / 40); p.push([Math.cos(t) * a, h / 2 - a + Math.sin(t) * a]); } p.push([a, h / 2 - a], [a, -h / 2]); if (foot) p.push([a - foot, -h / 2]); return p; };
+// part of an ellipse, degrees anticlockwise from 3 o'clock
+const arcPath = (rx, ry, from, to) => Array.from({ length: 50 }, (_, i) => { const t = ((from + ((to - from) * i) / 49) * Math.PI) / 180; return [Math.cos(t) * rx, Math.sin(t) * ry]; });
 const bump = (s, c, wd) => Math.exp(-(((s - c) / wd) ** 2));
 // printed-tissue pattern for inside the envelope flap: heads strewn edge to edge
 function strewn(F, T, mat, { seed, tone, w, h, view }) {
@@ -102,6 +104,10 @@ export const SHOTS = {
   // round the couple's photo (3:4 arch): leaves behind it, flowers in front
   "frame-back": (F, T, m) => garland(F, T, m, { seed: 71, tone: ["blush", "cream", "rose", "sky"], pts: archPath(2.8, 7.7), thick: (s) => 0.5 + 0.5 * bump(s, 0.1, 0.14) + 0.4 * bump(s, 0.62, 0.12), greens: 230, leafy: 0.9, heads: false, w: 1000, h: 1180, view: 12 }),
   "frame-front": (F, T, m) => garland(F, T, m, { seed: 83, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 8.1, 3), thick: (s) => 0.98 * bump(s, 0.12, 0.1) + 0.5 * bump(s, 0.93, 0.06) + 0.56 * bump(s, 0.63, 0.075), bare: 0.2, floor: -4.75, size: 0.66, tries: 3600, greens: 70, leafy: 0.62, w: 1000, h: 1180, view: 12 }),
+  // the big wedding date stands between these two: an open wreath, its upper
+  // arm behind the numerals and its lower arm across their feet
+  "day-back": (F, T, m) => garland(F, T, m, { seed: 41, tone: ["blush", "cream", "peach", "lilac"], pts: arcPath(4.5, 4.1, -28, 152), thick: (s) => 0.12 + 0.95 * bump(s, 0.3, 0.17) + 0.35 * bump(s, 0.7, 0.12), size: 0.72, tries: 3000, greens: 170, leafy: 0.85, w: 1400, h: 1400, view: 12.4 }),
+  "day-front": (F, T, m) => garland(F, T, m, { seed: 58, tone: ["rose", "peach", "blush", "lilac"], pts: arcPath(4.5, 3.1, 158, 345), thick: (s) => 0.14 + 1.15 * bump(s, 0.3, 0.17) + 0.6 * bump(s, 0.78, 0.13), size: 0.78, tries: 3600, greens: 170, leafy: 0.8, w: 1400, h: 1400, view: 12.4 }),
   // climbs the edge of a card: full at the foot, a leafy tendril at the tip
   vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
   liner: (F, T, m) => strewn(F, T, m, { seed: 7, tone: ["blush", "lilac", "cream", "sky"], w: 1120, h: 520, view: 5.2 }),

@@ -211,142 +211,32 @@
   box-shadow: inset 0 0 0 1px rgba(46, 42, 40, 0.12);
 }
 
-/* ── Illustrated map card (hand-inked, not to scale) ── */
+/* ── Garden map card (not to scale; garden.js draws the road on scroll) ── */
 .map-card {
   display: block;
-  max-width: 440px;
-  margin: 36px auto 0;
-  padding: 14px 14px 10px;
-  background: var(--paper-cotton, none) 0 0 / var(--paper-tile, 256px)
-    var(--color-ivory);
-  border: 1px solid var(--hairline);
-  border-radius: 4px;
-  box-shadow: var(--shadow-paper);
+  margin: 28px auto 0;
   text-decoration: none;
   color: inherit;
 }
-
-.map-card svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.map-card text {
-  font-family: var(--font-sans);
-}
-
-.map-sea {
-  fill: rgba(184, 216, 248, 0.22);
-}
-
-.map-coast,
-.map-waves path,
-.map-ink path,
-.map-ink circle {
-  fill: none;
-  stroke: #6a5a66;
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.map-coast {
-  stroke-width: 1.4;
-}
-
-.map-waves path {
-  stroke: #8fb3cf;
-}
-
-.map-sea-label {
-  font-size: 9px;
-  fill: #7d9bb3;
-}
-
-.map-label {
-  font-size: 10px;
-  fill: var(--color-plum);
-  text-anchor: middle;
-}
-
-.map-label--muted {
-  font-size: 9px;
-  fill: var(--color-muted);
-  text-anchor: end;
-}
-
-.map-label--venue {
-  font-size: 11px;
-  font-weight: 500;
-  fill: var(--color-rose);
-}
-
-.map-dotted {
-  fill: none;
-  stroke: var(--color-muted);
-  stroke-width: 1;
-  stroke-dasharray: 1 4;
-  stroke-linecap: round;
-}
-
-/* the road: dashed ink, revealed by a solid stroke drawn in the mask */
-.map-route {
-  fill: none;
-  stroke: var(--color-plum);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-  stroke-linecap: round;
-}
-
-.map-route-mask {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 8;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-
-.map-pin-wax {
-  fill: #9c4862;
-}
-
-.map-pin-heart {
-  fill: #fff;
-  opacity: 0.95;
-}
-
-.map-pin-shadow {
-  fill: rgba(60, 40, 50, 0.18);
-}
-
-.map-card-note {
-  display: block;
-  margin-top: 6px;
-  font-size: 11px;
-  color: var(--color-muted);
-  text-align: center;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .map-card.reveal .map-route-mask {
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1.8s cubic-bezier(0.45, 0, 0.3, 1) 0.5s;
-  }
-  .map-card.reveal.visible .map-route-mask {
-    stroke-dashoffset: 0;
-  }
-  .map-card.reveal .map-pin {
-    opacity: 0;
-    transform: translateY(-14px);
-    transform-box: fill-box;
-    transition:
-      opacity 0.3s ease 2.1s,
-      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.1s;
-  }
-  .map-card.reveal.visible .map-pin {
-    opacity: 1;
-    transform: none;
-  }
-}
+.map-card svg { display: block; width: 100%; height: auto; border-radius: 14px; }
+.map-card text { font-family: var(--font-sans); }
+.map-sea { fill: url(#map-sea-fill); }
+.map-foam { fill: #fffdf8; }
+.map-waves path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
+.map-hill { fill: #cfe2c6; }
+.map-hill--far { fill: #dcebd3; }
+.map-town path { fill: #fffaf3; stroke: #b98a97; stroke-width: 1.2; stroke-linejoin: round; }
+.map-road { fill: none; stroke: #fffaf0; stroke-width: 9; stroke-linecap: round; }
+.map-route { fill: none; stroke: var(--color-rose); stroke-width: 2.6; stroke-dasharray: 1 6; stroke-linecap: round; }
+.map-route-mask { fill: none; stroke: #fff; stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.map-dotted { fill: none; stroke: #a8909c; stroke-width: 1.4; stroke-dasharray: 1 5; stroke-linecap: round; }
+/* a halo keeps the words clear of whatever grows behind them */
+.map-label,
+.map-sea-label { font-size: 13px; fill: var(--color-text); text-anchor: middle; paint-order: stroke; stroke: rgba(255, 253, 248, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+.map-sea-label { font-size: 12px; fill: #4d7391; stroke: none; }
+.map-label--muted { font-size: 12px; fill: var(--color-muted); text-anchor: end; }
+.map-label--venue { font-size: 14px; font-weight: 500; fill: var(--color-rose); }
+.map-pin-glow { fill: rgba(255, 240, 236, 0.85); }
+.map-pin-wax { fill: #a84f6d; }
+.map-pin-heart { fill: #fff; }
+.map-card-note { display: block; margin-top: 10px; color: var(--color-muted); text-align: center; }

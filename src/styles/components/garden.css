@@ -34,7 +34,7 @@
 .sky[data-sky="countdown"] { background: linear-gradient(180deg, #fff3dc 0%, #fdeee4 55%, #fbe4e2 100%); }
 .sky[data-sky="rsvp"] { background: linear-gradient(180deg, #e3f1e8 0%, #f2f5ea 50%, #fdf3e6 100%); }
 .sky[data-sky="guestbook"] { background: linear-gradient(180deg, #eadff5 0%, #f7e6f0 55%, #fdeee6 100%); }
-.sky[data-sky="footer"] { background: linear-gradient(180deg, #cfc6ee 0%, #f3cfd9 48%, #ffe0c4 100%); }
+.sky[data-sky="footer"] { background: linear-gradient(180deg, #c3b5e6 0%, #f0c0cf 44%, #ffd3a6 76%, #ffe6c2 100%); }
 
 .bg-gradient::after {
   opacity: 0.28;
@@ -215,29 +215,91 @@
 .hero-badge { margin-bottom: 10px; color: var(--color-muted); }
 .guest-greeting { color: var(--color-text); font-size: clamp(19px, 2.6vw, 25px); margin-bottom: 8px; }
 
-.hero-names {
-  flex-direction: row;
+/* The couple's names, drawn as one piece: handwriting on two lines over a
+   pale "&". The long tail of the first ์ is a stem with a rose at its tip. */
+.name-lockup {
+  --s: min(21.5vw, 11.5svh, 132px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(8px, 1.6vw, 22px);
-  flex-wrap: wrap;
-  justify-content: center;
-  font-size: min(clamp(64px, 9.4vw, 128px), 13svh);
-  font-weight: 400;
-  line-height: 1.1;
+  gap: 0;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 0.62em; /* both lines step outwards; keep them inside the box */
+  font-size: var(--s);
+  line-height: 1;
 }
-
-.hero-name.foil,
-.footer-names.foil {
-  background-image: linear-gradient(100deg, #8a4a50 0%, #a9626a 41%, #dba39c 50%, #a9626a 59%, #8a4a50 100%);
+.name-lockup .hero-name {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  /* the tail reaches far up and to the right of the letters */
+  padding: 0.62em 0.95em 0.22em 0.15em;
+  font-family: "Charmonman", "Trirong", serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.92em;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background-image: linear-gradient(180deg, #b0506f 10%, #7a3049 90%);
+  background-size: 100% 100%;
+  filter: none;
 }
-.hero-name.foil { margin-block: 0; }
-.ampersand-wrap { width: auto; margin: 0; }
-.ampersand-rule,
+.name-lockup .hero-name--first { left: -0.3em; }
+.name-lockup .hero-name--second { left: 0.62em; margin-top: -0.78em; }
+.name-lockup .hero-name--first::after {
+  content: "";
+  position: absolute;
+  right: -0.08em;
+  top: -0.06em;
+  width: 0.36em;
+  height: 0.36em;
+  background: url("/garden/one-pink.webp") center / contain no-repeat;
+}
+.name-lockup .ampersand-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.name-lockup .ampersand {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 2em;
+  line-height: 1;
+  color: #e6adb0;
+  opacity: 0.55;
+  transform: none;
+}
+/* written from left to right, then the rose opens */
+@keyframes write-in {
+  from { clip-path: inset(-20% 110% -20% -10%); }
+  to { clip-path: inset(-20% -20% -20% -10%); }
+}
+@keyframes rose-open {
+  from { transform: scale(0) rotate(-140deg); }
+}
+.name-lockup .hero-name.foil { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-names .hero-name--first.foil { animation: write-in 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.2s both; }
+  .hero-names .hero-name--second.foil { animation: write-in 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.85s both; }
+  .hero-names .hero-name--first::after { animation: rose-open 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 1.2s both; }
+}
+@media (max-width: 640px) {
+  .hero-arch-pic { width: min(41vw, 25svh); }
+  .hero-names + .hero-date-frame { margin-top: -18px; }
+}
+@media (max-height: 640px) {
+  .hero-arch-pic { width: min(41vw, 19svh); }
+}
 .hero-date-rule { display: none; }
-.hero-names .ampersand { font-size: 0.62em; }
 .hero-date-frame { margin-top: clamp(4px, 1.4svh, 18px); }
 .hero-date { font-size: clamp(19px, 2.4vw, 28px); opacity: 1; }
-.hero-scroll-hint { bottom: 22svh; gap: 4px; }
+.hero-scroll-hint { bottom: 17svh; gap: 4px; }
 .hero-scroll-hint span { font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 1; }
 .scroll-line { height: 26px; }
 
@@ -359,7 +421,6 @@ footer {
 .garden--footer .g-meadow img { height: clamp(260px, 38svh, 460px); }
 .garden--footer .g-far { bottom: 8svh; }
 .footer-text { font-size: clamp(26px, 4vw, 40px); font-weight: 400; letter-spacing: 0; }
-.footer-names { display: block; font-size: clamp(54px, 10vw, 112px); line-height: 1.3; font-style: normal; }
 .footer-sub { color: var(--color-text); font-size: 15px; }
 
 /* phones: tuck the music button to the edge while the reply form is on screen */
@@ -373,7 +434,7 @@ footer {
 }
 
 /* ── Gate: arches you walk through ── */
-#gate { position: relative; height: 185svh; }
+#gate { position: relative; height: 235svh; }
 .gate-view {
   position: sticky;
   top: 0;
@@ -399,8 +460,116 @@ footer {
   text-align: center;
   color: var(--color-text);
 }
-/* the day is waiting right behind the last arch */
-#details { margin-top: -34svh; }
+
+/* ── The date: numerals as large as the screen allows, flowers behind and in front ── */
+#day {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--color-text);
+  --stage: min(112vw, 78svh, 860px);
+}
+.day-stage {
+  position: relative;
+  width: var(--stage);
+  height: calc(var(--stage) * 0.8);
+  display: grid;
+  place-items: center;
+}
+.day-flowers {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  max-width: none;
+  margin-top: -50%;
+}
+.day-num {
+  position: relative;
+  font-family: "Trirong", "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: calc(var(--stage) * 0.56);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding: 0 0.04em;
+  background-image: linear-gradient(100deg, #8a4a50 0%, #a9626a 41%, #dba39c 50%, #a9626a 59%, #8a4a50 100%);
+}
+.day-week,
+.day-month {
+  position: relative;
+  z-index: 1;
+  font-family: "Charmonman", "Trirong", serif;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.day-week { font-size: clamp(26px, 4.4vw, 42px); }
+.day-month { font-size: clamp(30px, 5.2vw, 52px); }
+
+/* details: one column on a phone; on a wide screen the map steps down and to
+   the right of the card instead of repeating the centred stack */
+.details-cards,
+.map-card { width: 100%; }
+@media (min-width: 900px) {
+  #details { max-width: 1160px; }
+  .day-grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(40px, 5vw, 76px);
+    align-items: start;
+  }
+  .day-grid .details-heading { text-align: left; margin-bottom: 20px; }
+  .day-grid .map-card { max-width: none; margin-top: 190px; }
+}
+.detail-times { margin-top: 6px; }
+.detail-card p { text-wrap: balance; }
+.detail-card p.detail-times { font-size: clamp(18px, 4.4vw, 22px); }
+
+/* ── Close to the lens: big, out of focus, half off the screen ── */
+.g-near { width: clamp(190px, 27vw, 420px); opacity: 0.92; }
+.g-near--1 { left: clamp(-190px, -13vw, -112px); top: 30%; }
+.g-near--2 { right: clamp(-200px, -14vw, -118px); top: 78%; }
+.g-near--3 { right: clamp(-190px, -13vw, -112px); top: 40%; }
+
+/* ── Golden hour ── */
+.dusk-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 12svh;
+  width: min(120vw, 900px);
+  aspect-ratio: 1;
+  margin-left: calc(min(120vw, 900px) / -2);
+  background: radial-gradient(closest-side, rgba(255, 250, 224, 0.95) 0%, rgba(255, 229, 178, 0.62) 26%, rgba(255, 205, 160, 0.24) 58%, transparent 100%);
+}
+.fireflies { position: absolute; inset: 0; }
+.fireflies i {
+  position: absolute;
+  width: calc(var(--s) * 4);
+  height: calc(var(--s) * 4);
+  background: radial-gradient(closest-side, #fffdf0 0 22%, rgba(255, 226, 130, 0.75) 34%, rgba(255, 210, 110, 0) 100%);
+  opacity: 0;
+}
+.fireflies.is-out i { animation: firefly 8s ease-in-out infinite; }
+@keyframes firefly {
+  0%, 100% { opacity: 0; transform: none; }
+  25% { opacity: 1; }
+  50% { opacity: 0.25; transform: translate(var(--x), var(--y)); }
+  72% { opacity: 1; }
+}
+/* the light travels across the names (garden.js moves --lit) */
+#footer-names {
+  -webkit-mask: linear-gradient(100deg, #000 40%, rgba(0, 0, 0, 0.16) 60%) var(--lit, 0%) 0 / 260% 100%;
+  mask: linear-gradient(100deg, #000 40%, rgba(0, 0, 0, 0.16) 60%) var(--lit, 0%) 0 / 260% 100%;
+}
+
+/* ── Rhythm: sections that belong together sit closer ── */
+#details { padding-top: 70px; }
+#guestbook { padding-top: 70px; padding-bottom: 60px; }
+#gallery { padding-top: 60px; padding-bottom: 90px; }
+.travel-info { margin-top: 56px; }
 
 /* ── Vines up the cards ── */
 .details-cards,
@@ -481,5 +650,4 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   #gate { height: 100svh; }
-  #details { margin-top: 0; }
 }

@@ -138,10 +138,10 @@
 
 ### Hero Section
 
-- Couple names are displayed prominently, pressed in rose-gold foil that
-  catches a moving glint of light as the page scrolls (like tilting a real
-  card under a lamp). Browsers without scroll-driven animations show still foil;
-  reduced-motion preference keeps it still
+- Couple names are one drawn piece: handwriting on two stepped lines over a
+  large pale "&", the long tail of the first ์ ending in a rose. They are
+  written in from left to right, then the rose opens (reduced-motion: already
+  written). The footer closes with the same piece
 - Tapping the names scatters them into petals that swirl and reassemble
   into the names (repeatable; ignored while already animating; disabled
   under reduced-motion preference)
@@ -159,15 +159,18 @@
   and loose petals fall behind the text (never over words or form fields)
 - Between the countdown and the details the guest walks through flower
   arches: each grows toward them as they scroll until they pass under it, and
-  the details are on the other side. It follows the scroll both ways and
-  never holds the page
+  the wedding date is on the other side: the day number nearly as wide as the
+  phone, flowers behind and in front of it, while petals drift in and settle
+  round it. "เชิญเข้ามาในวันของเรา" is gone before the date shows. It follows
+  the scroll both ways and never holds the page
+- A few very large blooms, out of focus, slide past close to the lens
 - Scrolling has weight: flowers, cards and loose petals lag behind a fast
   scroll, swing once and settle. A mouse wheel or trackpad glides; touch
   scrolling is the phone's own, untouched
 - Vines grow up the edges of the cards as they arrive
 - On a phone the music button tucks to the side from the details to the gallery
-- Reduced-motion: flowers stay in place, no falling petals, a single still
-  arch, native wheel scrolling; the sky still changes colour
+- Reduced-motion: flowers stay in place, no falling petals, the date already
+  standing in its flowers, native wheel scrolling; the sky still changes colour
 
 ### Countdown
 
@@ -186,14 +189,14 @@
 
 ### Event Details
 
-- Date card shows the full Thai date format
-- Time card shows ceremony time and lunch time
+- The date row shows the full Thai date format
+- Under it, the same row shows ceremony time and lunch time
 - Venue card shows the location name
 - Dress code card shows the required attire
-- An illustrated map card (drawn like a hand-inked stationery map, not to
-  scale — it says so) shows the sea, the town ("ตัวเมืองสตูล"), the way to
-  Hat Yai airport and a wax-seal pin on the venue; the route inks itself in
-  when the card comes into view (reduced-motion: already drawn). Tapping the
+- An illustrated map card (not to scale — it says so) shows the sea, the town
+  ("ตัวเมืองสตูล"), the way to Hat Yai airport and the venue. Scrolling draws
+  the road; flowers open where it has passed and the venue's rose opens when
+  it arrives (reduced-motion: already drawn). Tapping the
   card opens the venue in Google Maps, same as "นำทางเลย"
 - A "Navigate" button opens Google Maps with the venue coordinates
 - A single smart "บันทึกปฏิทิน" button adapts to the guest's device:
@@ -321,6 +324,9 @@
 ### Footer
 
 - Couple names and date are displayed
+- Golden hour: the sun sinks behind a meadow that grows up as the guest
+  arrives, light travels across the names and fireflies come out
+  (reduced-motion: the finished scene, no fireflies)
 - Social share buttons work (if present)
 
 ---

@@ -92,6 +92,31 @@ export function gateLayer(z, eye, isText) {
 // browser dropped pieces of them (straight cuts, then a flash as they returned).
 const ARCHES = [3.3, 2, 1]; // far → near
 const LINE_Z = 4.3;
+const DAY_Z = 5.6; // the date stands past the last arch…
+const EYE_END = DAY_Z - 1; // …and the walk ends one step in front of it
+
+// Petals shaken loose by the last arch: each flies in from outside the screen
+// and settles on an oval round the date. Fixed numbers, so scrolling back
+// lifts them off again along the same path.
+const PETALS = Array.from({ length: 84 }, (_, i) => {
+  const r = (k) => (Math.sin(i * 127.1 + k * 311.7) * 43758.5453) % 1; // −1…1
+  return { a: i * 2.39996, far: 0.75 + Math.abs(r(1)) * 0.5, late: Math.abs(r(2)), off: r(3), size: 0.7 + Math.abs(r(4)) * 0.7, turn: r(5) * 7, kind: i % 3 };
+});
+export function petalAt(p, q, w, h) {
+  const t = gsap.utils.clamp(0, 1, q * 1.6 - p.late * 0.6);
+  const k = 1 - (1 - t) ** 3;
+  const mix = (a, b) => a + (b - a) * k;
+  const swirl = p.a - 1.5 * (1 - k);
+  const far = Math.max(w, h) * p.far;
+  const rx = Math.min(w * 0.46, h * 0.74) * (1 + p.off * 0.1);
+  const ry = h * 0.44 * (1 + p.off * 0.12);
+  return {
+    x: w / 2 + Math.cos(swirl) * mix(far, rx),
+    y: h * 0.49 + Math.sin(swirl) * mix(far, ry),
+    turn: p.a + p.turn * (1 - k),
+    alpha: Math.min(1, t * 5),
+  };
+}
 
 function initGate(scroller, still) {
   const gate = document.getElementById("gate");
@@ -99,26 +124,44 @@ function initGate(scroller, still) {
   const ctx = cv?.getContext("2d");
   if (!ctx) return;
   const line = gate.querySelector(".gate-line");
-  const eye = { at: still ? 0 : -1.2 };
+  const day = document.getElementById("day");
+  const front = gate.querySelector(".day-flowers--front");
+  const eye = { at: still ? EYE_END : -1.2 };
   let arch = null;
+  let petals = [];
 
   const draw = () => {
-    if (!still) {
-      const t = gateLayer(LINE_Z, eye.at, true);
-      gsap.set(line, { scale: t.scale, autoAlpha: t.opacity });
-    }
+    const l = gateLayer(LINE_Z, eye.at, true);
+    // the words are gone before the date begins to show: never both at once
+    const d = DAY_Z - eye.at;
+    gsap.set(line, { scale: l.scale, autoAlpha: l.opacity * gsap.utils.clamp(0, 1, (d - 1.8) / 0.35) });
+    gsap.set(day, { scale: 1 / d, autoAlpha: gsap.utils.clamp(0, 1, (1.75 - d) / 0.4) });
+    // its near flowers arrive last, from closer to the eye
+    gsap.set(front, { scale: 1 + (d - 1) * 0.7, rotation: (d - 1) * -16 });
+
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     if (!arch) return;
     const { width: w, height: h } = cv;
     const tall = Math.min(1.18 * h, 1.58 * w); // of an arch one step away
     const wide = (tall * arch.width) / arch.height;
-    (still ? [1] : ARCHES).forEach((z) => {
+    ARCHES.forEach((z) => {
       const { scale, opacity } = gateLayer(z, eye.at);
       if (!opacity) return;
       ctx.globalAlpha = opacity;
       ctx.setTransform(z === 2 ? -scale : scale, 0, 0, scale, w / 2, h / 2);
       ctx.drawImage(arch, -wide / 2, -tall * 0.45, wide, tall);
+    });
+    const q = (eye.at - 2.8) / (EYE_END - 2.8);
+    if (q <= 0) return;
+    const unit = Math.min(w, h) * 0.034;
+    PETALS.forEach((p) => {
+      const img = petals[p.kind];
+      const { x, y, turn, alpha } = petalAt(p, q, w, h);
+      if (!alpha || !img.naturalWidth) return;
+      ctx.globalAlpha = alpha;
+      ctx.setTransform(Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn), x, y);
+      ctx.drawImage(img, (-unit * p.size) / 2, (-unit * p.size) / 2, unit * p.size, unit * p.size);
     });
   };
 
@@ -134,6 +177,7 @@ function initGate(scroller, still) {
     (es, io) => {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
+      petals = [1, 2, 3].map((n) => Object.assign(new Image(), { onload: draw, src: `/garden/petal-${n}.webp` }));
       const img = new Image();
       img.onload = () => {
         // the feet melt into the ground
@@ -158,11 +202,57 @@ function initGate(scroller, still) {
 
   if (still) return;
   gsap.to(eye, {
-    at: 3.3,
+    at: EYE_END,
     ease: "none",
     onUpdate: draw,
     scrollTrigger: { trigger: gate, start: "top 30%", end: "bottom bottom", scrub: GLIDE },
   });
+}
+
+// The road to the venue is drawn by the scroll; flowers open where it passes
+// and the venue's rose opens when it gets there.
+function initMap() {
+  const card = document.getElementById("map-card");
+  const mask = card?.querySelector(".map-route-mask");
+  if (!mask) return;
+  const bloom = { scale: 1, rotation: 0, duration: 0.22, ease: "back.out(1.8)" };
+  const bud = { scale: 0, rotation: -120, transformOrigin: "50% 50%" };
+  const tl = gsap
+    .timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: card, start: "top 78%", end: "bottom 78%", scrub: GLIDE },
+    })
+    .fromTo(card.querySelector("svg"), { rotationX: 26, transformPerspective: 900, transformOrigin: "50% 100%" }, { rotationX: 0, duration: 0.7 }, 0)
+    .fromTo(mask, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
+  card.querySelectorAll(".map-flower").forEach((f) => tl.fromTo(f, bud, bloom, +f.dataset.at));
+  tl.fromTo(card.querySelector(".map-pin"), bud, { ...bloom, duration: 0.3 }, 0.95)
+    .fromTo(card.querySelector(".map-label--venue"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 1.1);
+}
+
+// Last scene, golden hour: the sun sinks behind a meadow that grows up to meet
+// the guest, the names catch the light, fireflies come out.
+function initDusk(scroller) {
+  const footer = document.querySelector("footer");
+  const flies = footer?.querySelector(".fireflies");
+  if (!flies) return;
+  const rnd = gsap.utils.random;
+  flies.innerHTML = Array.from({ length: 18 }, () =>
+    `<i style="left:${rnd(3, 97, 1)}%;top:${rnd(38, 94, 1)}%;--s:${rnd(5, 10, 1)}px;--x:${rnd(-60, 60, 1)}px;--y:${rnd(-90, -20, 1)}px;animation-duration:${rnd(5, 11, 0.1)}s;animation-delay:${rnd(-10, 0, 0.1)}s"></i>`,
+  ).join("");
+  new IntersectionObserver(
+    ([e]) => flies.classList.toggle("is-out", e.isIntersecting),
+    { root: scroller, threshold: 0.35 },
+  ).observe(footer);
+
+  gsap
+    .timeline({
+      defaults: { ease: "none" },
+      scrollTrigger: { trigger: footer, start: "top 75%", end: "bottom bottom", scrub: GLIDE },
+    })
+    .fromTo(".dusk-sun", { yPercent: -46, scale: 0.8, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 1 }, 0)
+    .fromTo(".garden--footer .g-far", { yPercent: 70 }, { yPercent: 0, duration: 0.8, ease: "power2.out" }, 0.1)
+    .fromTo(".garden--footer .g-close", { yPercent: 105 }, { yPercent: 0, duration: 0.8, ease: "power2.out" }, 0.2)
+    .fromTo("#footer-names", { "--lit": "100%" }, { "--lit": "0%", duration: 0.55 }, 0.45);
 }
 
 export function initGarden() {
@@ -205,6 +295,8 @@ export function initGarden() {
 
   initGate(scroller, still);
   if (still) return;
+  initMap();
+  initDusk(scroller);
 
   // vines grow up the edge of a card as it arrives
   document.querySelectorAll(".vine").forEach((el) =>

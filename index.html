@@ -302,7 +302,7 @@
             class="hero-badge-line"
           ></span>
         </p>
-        <h1 class="hero-names">
+        <h1 class="hero-names name-lockup">
           <span class="hero-name hero-name--first foil">นนท์</span>
           <span class="ampersand-wrap" aria-hidden="true">
             <span class="ampersand-rule"></span>
@@ -398,6 +398,16 @@
         <div class="gate-view">
           <canvas id="gate-arches" aria-hidden="true"></canvas>
           <p class="gate-line">เชิญเข้ามา<br />ในวันของเรา</p>
+          <!-- the date, waiting past the last arch (config.js fills it in) -->
+          <div id="day">
+            <p class="day-week" id="day-week">วันอาทิตย์ที่</p>
+            <div class="day-stage">
+              <img class="day-flowers" src="/garden/day-back.webp" alt="" loading="lazy" decoding="async" />
+              <span class="day-num foil" id="day-num">28</span>
+              <img class="day-flowers day-flowers--front" src="/garden/day-front.webp" alt="" loading="lazy" decoding="async" />
+            </div>
+            <p class="day-month" id="day-month">กุมภาพันธ์ พ.ศ. 2570</p>
+          </div>
         </div>
       </div>
 
@@ -407,17 +417,21 @@
           <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
           <div class="g g-side-l g-at-mid" data-move="-14,-4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
+        <!-- out-of-focus blooms close to the lens, sliding past quickly -->
+        <div class="garden garden--front" aria-hidden="true">
+          <div class="g g-near g-near--1" data-move="-170,0,1"><img src="/garden/near-pink.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-near g-near--2" data-move="-210,0,1"><img src="/garden/near-lilac.webp" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <div class="day-grid">
+        <div>
         <h2 class="details-heading ink reveal reveal-delay-1">วันและสถานที่</h2>
         <div class="details-cards">
           <img class="vine vine--l" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <img class="vine vine--r vine--down" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <div class="detail-card reveal reveal-delay-1">
-            <h3>วันที่</h3>
+            <h3>วันและเวลา</h3>
             <p id="dc-date">วันเสาร์ที่ 15 มีนาคม พ.ศ. 2569</p>
-          </div>
-          <div class="detail-card reveal reveal-delay-2">
-            <h3>เวลา</h3>
-            <p id="dc-time">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
+            <p id="dc-time" class="detail-times">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
           </div>
           <div class="detail-card reveal reveal-delay-3">
             <h3>สถานที่</h3>
@@ -436,8 +450,9 @@
           </div>
         </div>
 
-        <!-- Hand-inked stationery map (not to scale); the route draws itself
-             when the card is revealed. Tap = Google Maps (config.js sets href) -->
+        </div>
+        <!-- Garden map (not to scale): the road is drawn and flowers open along
+             it as you scroll. Tap = Google Maps (config.js sets href) -->
         <a
           id="map-card"
           class="map-card reveal"
@@ -446,79 +461,68 @@
           rel="noopener"
           aria-label="แผนที่ไปสถานที่จัดงาน — แตะเพื่อเปิดใน Google Maps"
         >
-          <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+          <svg viewBox="0 0 320 250" role="img" aria-hidden="true">
             <defs>
+              <linearGradient id="map-land-fill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#eaf3e2" />
+                <stop offset="1" stop-color="#fdf0e2" />
+              </linearGradient>
+              <linearGradient id="map-sea-fill" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#bcd7ee" />
+                <stop offset="1" stop-color="#deedf6" />
+              </linearGradient>
               <mask id="map-route-reveal">
-                <path
-                  class="map-route-mask"
-                  pathLength="1"
-                  d="M128 160C140 140 150 128 168 120S200 104 206 86S226 62 238 56"
-                />
+                <path class="map-route-mask" pathLength="1" d="M92 206C122 178 100 156 138 146S196 150 200 118S214 84 246 80" />
               </mask>
             </defs>
-            <!-- sea + coast -->
-            <path
-              class="map-sea"
-              d="M0 0H58C52 22 66 40 58 62C50 86 70 104 62 128C56 146 74 164 88 176C100 186 96 196 104 200H0Z"
-            />
-            <path
-              class="map-coast"
-              d="M58 0C52 22 66 40 58 62C50 86 70 104 62 128C56 146 74 164 88 176C100 186 96 196 104 200"
-            />
+            <rect width="320" height="250" fill="url(#map-land-fill)" />
+            <!-- sea + foam along the coast -->
+            <path class="map-foam" d="M52 0C44 28 64 48 54 78C46 106 68 126 58 156C52 182 76 200 82 222C86 236 84 244 88 250H0V0Z" />
+            <path class="map-sea" d="M46 0C38 28 58 48 48 78C40 106 62 126 52 156C46 182 70 200 76 222C80 236 78 244 82 250H0V0Z" />
             <g class="map-waves">
-              <path d="M6 36q4-4 8 0t8 0" />
-              <path d="M6 92q4-4 8 0t8 0" />
-              <path d="M6 150q4-4 8 0t8 0" />
-              <path d="M30 184q4-4 8 0t8 0" />
+              <path d="M10 34q4-4 8 0t8 0" />
+              <path d="M8 196q4-4 8 0t8 0" />
+              <path d="M34 232q4-4 8 0t8 0" />
             </g>
-            <text class="map-sea-label" transform="translate(40 122) rotate(-90)">
-              ทะเลอันดามัน
-            </text>
-            <!-- hills + trees -->
-            <g class="map-ink">
-              <path d="M250 152l12-18 12 18M268 156l10-14 10 14M158 72l9-13 9 13" />
-              <path d="M190 150v7M204 160v7M146 98v7M226 170v7" />
-              <circle cx="190" cy="146" r="4" />
-              <circle cx="204" cy="156" r="4" />
-              <circle cx="146" cy="94" r="4" />
-              <circle cx="226" cy="166" r="4" />
-            </g>
-            <!-- town -->
-            <g class="map-ink">
-              <path d="M114 170v-7l5-5 5 5v7zM126 170v-9l6-6 6 6v9zM140 170v-6l4-4 4 4v6z" />
-            </g>
-            <text class="map-label" x="130" y="188">ตัวเมืองสตูล</text>
+            <text class="map-sea-label" transform="translate(30 146) rotate(-90)">ทะเลอันดามัน</text>
+            <!-- hills -->
+            <path class="map-hill map-hill--far" d="M214 250C222 214 240 196 256 212C268 178 290 172 304 200C312 196 318 200 320 206V250Z" />
+            <path class="map-hill" d="M164 250C176 226 196 218 210 234C226 212 250 214 262 236C278 222 300 226 320 238V250Z" />
+            <path class="map-hill map-hill--far" d="M92 0C98 20 112 30 126 22C138 40 158 38 168 18C176 20 182 10 184 0Z" />
             <!-- the way to Hat Yai (airport) -->
-            <path class="map-dotted" d="M210 90C236 96 268 94 300 98" />
-            <text class="map-label map-label--muted" x="314" y="112" text-anchor="end">
-              ไปหาดใหญ่ / สนามบิน →
-            </text>
-            <!-- route, inked in through the mask -->
-            <path
-              class="map-route"
-              mask="url(#map-route-reveal)"
-              d="M128 160C140 140 150 128 168 120S200 104 206 86S226 62 238 56"
-            />
-            <!-- compass -->
-            <g class="map-ink map-compass">
-              <path d="M292 190v-16m-4 5 4-5 4 5" />
+            <path class="map-dotted" d="M203 124C236 132 276 126 320 134" />
+            <text class="map-label map-label--muted" x="312" y="153">ไปหาดใหญ่ / สนามบิน →</text>
+            <!-- the road, and the dashes drawn along it as you scroll -->
+            <path class="map-road" d="M92 206C122 178 100 156 138 146S196 150 200 118S214 84 246 80" />
+            <path class="map-route" mask="url(#map-route-reveal)" d="M92 206C122 178 100 156 138 146S196 150 200 118S214 84 246 80" />
+            <!-- town -->
+            <g class="map-town">
+              <path d="M74 214v-9l7-7 7 7v9zM90 214v-12l8-8 8 8v12zM108 214v-8l6-6 6 6v8z" />
             </g>
-            <text class="map-label map-label--muted" x="300" y="186">N</text>
-            <!-- wax-seal pin on the venue -->
+            <text class="map-label" x="112" y="233">ตัวเมืองสตูล</text>
+            <g>
+              <image class="map-flower" data-at="0.1" href="/garden/one-pink.webp" x="81" y="171" width="22" height="22" />
+              <image class="map-flower" data-at="0.2" href="/garden/one-butter.webp" x="119" y="164" width="17" height="17" />
+              <image class="map-flower" data-at="0.3" href="/garden/one-lilac.webp" x="110" y="128" width="19" height="19" />
+              <image class="map-flower" data-at="0.4" href="/garden/one-mint.webp" x="139" y="148" width="22" height="22" />
+              <image class="map-flower" data-at="0.5" href="/garden/one-pink.webp" x="160" y="117" width="18" height="18" />
+              <image class="map-flower" data-at="0.6" href="/garden/one-sky.webp" x="190" y="139" width="20" height="20" />
+              <image class="map-flower" data-at="0.7" href="/garden/one-butter.webp" x="177" y="107" width="17" height="17" />
+              <image class="map-flower" data-at="0.8" href="/garden/one-pink.webp" x="209" y="93" width="20" height="20" />
+              <image class="map-flower" data-at="0.9" href="/garden/one-lilac.webp" x="211" y="60" width="18" height="18" />
+            </g>
+            <!-- the venue: the rose at the end of the road -->
             <g class="map-pin">
-              <ellipse cx="240" cy="60" rx="8" ry="2.5" class="map-pin-shadow" />
-              <circle cx="240" cy="46" r="11" class="map-pin-wax" />
-              <path
-                class="map-pin-heart"
-                d="M240 52.5l-.9-.8c-3.1-2.8-5.1-4.6-5.1-6.9 0-1.8 1.4-3.2 3.2-3.2 1 0 2 .5 2.8 1.2.7-.7 1.8-1.2 2.8-1.2 1.8 0 3.2 1.4 3.2 3.2 0 2.3-2 4.1-5.1 6.9z"
-              />
+              <circle class="map-pin-glow" cx="254" cy="72" r="34" />
+              <image href="/garden/one-pink.webp" x="230" y="48" width="48" height="48" />
+              <circle cx="254" cy="72" r="9.5" class="map-pin-wax" />
+              <path class="map-pin-heart" transform="translate(14 26)" d="M240 52.5l-.9-.8c-3.1-2.8-5.1-4.6-5.1-6.9 0-1.8 1.4-3.2 3.2-3.2 1 0 2 .5 2.8 1.2.7-.7 1.8-1.2 2.8-1.2 1.8 0 3.2 1.4 3.2 3.2 0 2.3-2 4.1-5.1 6.9z" />
             </g>
-            <text class="map-label map-label--venue" x="240" y="26">
-              สถานที่จัดงาน ♡
-            </text>
+            <text class="map-label map-label--venue" x="254" y="38">สถานที่จัดงาน</text>
           </svg>
           <span class="map-card-note">แผนที่ประกอบ ไม่ตามมาตราส่วน · แตะเพื่อเปิดใน Google Maps</span>
         </a>
+        </div>
         <div class="map-actions reveal">
           <a
             id="map-navigate-btn"
@@ -1185,13 +1189,15 @@
       <!-- FOOTER -->
       <footer>
         <div class="garden garden--footer" aria-hidden="true">
-          <div class="g g-meadow g-far" data-move="-16,0,1"><img src="/garden/meadow-back.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-meadow" data-move="0,0,1"><img src="/garden/meadow-front.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="dusk-sun"></div>
+          <div class="g g-meadow g-far"><img src="/garden/meadow-back.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-meadow g-close"><img src="/garden/meadow-front.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="fireflies"></div>
         </div>
         <div class="footer-inner reveal">
         <p class="footer-text">
           With love,
-          <span id="footer-names" class="footer-names foil">นนท์ &amp; เมย์</span>
+          <span id="footer-names" class="footer-names name-lockup"></span>
         </p>
         <p id="footer-date" class="footer-sub">15 · 03 · 2569</p>
         <button id="share-btn" class="footer-share-btn">

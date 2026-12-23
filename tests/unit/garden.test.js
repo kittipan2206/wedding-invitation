@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bloomProgress, gateLayer } from "../../src/js/garden.js";
+import { bloomProgress, gateLayer, petalAt } from "../../src/js/garden.js";
 import { springStep } from "../../src/js/scroll-feel.js";
 
 describe("bloomProgress", () => {
@@ -45,5 +45,17 @@ describe("springStep — the weight of the page", () => {
     const s = { x: 0, v: 0 };
     for (let i = 0; i < 300; i++) springStep(s, 1, 0.034);
     expect(s.x).toBeCloseTo(1, 1);
+  });
+});
+
+describe("petalAt", () => {
+  const p = { a: 1, far: 0.8, late: 0.5, off: 0, turn: 3 };
+  it("starts outside the screen, unseen, and settles inside it", () => {
+    const from = petalAt(p, 0, 400, 800);
+    expect(from.alpha).toBe(0);
+    expect(Math.hypot(from.x - 200, from.y - 400)).toBeGreaterThan(500);
+    const to = petalAt(p, 1, 400, 800);
+    expect(to.alpha).toBe(1);
+    expect(to.x > 0 && to.x < 400 && to.y > 0 && to.y < 800).toBe(true);
   });
 });
