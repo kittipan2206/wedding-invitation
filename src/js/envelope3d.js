@@ -376,8 +376,10 @@ export async function createEnvelopeScene(overlay) {
   canvas.className = "env3d-canvas";
   canvas.setAttribute("aria-hidden", "true");
   // below the DOM letter (z 9) and skip button (z 10)
+  // 100%, not 100vh: with the browser's bars showing, 100vh is taller than the
+  // screen (innerHeight) and stretched the envelope
   canvas.style.cssText =
-    "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:8;";
+    "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;";
 
   const scene = new Scene();
   // near plane far from the eye: depth precision for layers ~1px apart
@@ -916,23 +918,26 @@ export async function createEnvelopeScene(overlay) {
   // DOM tap target ──
   let vw = 0;
   let vh = 0;
+  let top = 0; // of the overlay, in the window (above it when edge to edge)
   const home = { x: 0, y: 0 };
   function layout() {
-    vw = innerWidth;
-    vh = innerHeight;
+    vw = overlay.clientWidth;
+    vh = overlay.clientHeight;
+    top = overlay.getBoundingClientRect().top;
     renderer.setSize(vw, vh, false);
     camera.aspect = vw / vh;
     camera.position.set(0, 0, vh / 2 / Math.tan(((FOV / 2) * Math.PI) / 180));
     camera.updateProjectionMatrix();
     const r = body.getBoundingClientRect();
     home.x = r.left + r.width / 2 - vw / 2;
-    home.y = vh / 2 - (r.top + r.height / 2);
+    home.y = vh / 2 - (r.top - top + r.height / 2);
     bg.scale.set(vw, vh, 1);
     [cardU, bgU].forEach((u) => u.uView.value.set(vw, vh));
     env.scale.setScalar(zoom(r.width));
   }
   layout();
-  addEventListener("resize", layout);
+  const watch = new ResizeObserver(layout);
+  watch.observe(overlay);
 
   // ── render loop + idle life ──
   let idle = true;
@@ -1071,7 +1076,7 @@ export async function createEnvelopeScene(overlay) {
   // Card leaves the envelope and lands on the DOM letter rect
   function fly(target) {
     const tx = target.left + target.width / 2 - vw / 2;
-    const ty = vh / 2 - (target.top + target.height / 2);
+    const ty = vh / 2 - (target.top - top + target.height / 2);
     const size = { w: CARD_W * env.scale.x, h: CARD_H * env.scale.x };
     const syncScale = () => {
       cardU.uSize.value.set(size.w, size.h);
@@ -1117,7 +1122,8 @@ export async function createEnvelopeScene(overlay) {
 
   // Overlay + blank paper melt away from `origin` (CSS px). The caller
   // makes the DOM overlay/paper transparent so only the text floats above.
-  function dissolve(origin, paperRect, dur = 1.2) {
+  function dissolve(tap, paperRect, dur = 1.2) {
+    const origin = { x: tap.x, y: tap.y - top };
     const maxR =
       Math.max(
         Math.hypot(origin.x, origin.y),
@@ -1128,7 +1134,7 @@ export async function createEnvelopeScene(overlay) {
     dissolveInfo = { dur, maxR };
     // paper back on screen, exactly where the DOM letter is now
     const tx = paperRect.left + paperRect.width / 2 - vw / 2;
-    const ty = vh / 2 - (paperRect.top + paperRect.height / 2);
+    const ty = vh / 2 - (paperRect.top - top + paperRect.height / 2);
     card.position.set(tx, ty, 0);
     card.rotation.set(0, 0, 0);
     cardU.uSize.value.set(paperRect.width, paperRect.height);
@@ -1160,7 +1166,7 @@ export async function createEnvelopeScene(overlay) {
 
   function dispose() {
     cancelAnimationFrame(raf);
-    removeEventListener("resize", layout);
+    watch.disconnect();
     gsap.killTweensOf([tilt, idleLift, home]);
     disposables.forEach((d) => d.dispose?.());
     scene.environment?.dispose();

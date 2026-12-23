@@ -404,7 +404,9 @@
   z-index: 1100;
   background: var(--color-paper);
   transform: translateY(100%);
-  transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+  /* hidden while closed, or Safari paints its lower bar with this paper */
+  visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 0.45s;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -412,6 +414,8 @@
 
 #gallery-overlay.overlay--open {
   transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .gallery-overlay-inner {

@@ -39,6 +39,23 @@ function staticOgPlugin() {
   };
 }
 
+// The 3D envelope is the first thing a guest sees, but main.js only asks for it
+// once it has loaded and run itself: ask for both at the same time
+function preloadEnvelopePlugin() {
+  return {
+    name: "preload-envelope",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { path, bundle }) {
+        const file = Object.keys(bundle || {}).find((f) => /envelope3d-.*\.js$/.test(f));
+        if (path !== "/index.html" || !file) return;
+        return [{ tag: "link", attrs: { rel: "modulepreload", crossorigin: true, href: `/${file}` }, injectTo: "head" }];
+      },
+    },
+  };
+}
+
 // /api/og-image?to= on the dev server, so /card previews the guest's own picture
 function devOgImagePlugin() {
   return {
@@ -61,7 +78,7 @@ const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
 export default defineConfig({
-  plugins: [musicManifestPlugin(), staticOgPlugin(), devOgImagePlugin()],
+  plugins: [musicManifestPlugin(), staticOgPlugin(), preloadEnvelopePlugin(), devOgImagePlugin()],
   test: {
     environment: "jsdom",
     globals: true,

@@ -352,6 +352,56 @@ test.describe("Homepage — envelope session memory", () => {
     });
   });
 
+  test("the garden opens round the names, then leaves the finished page behind", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await page.click(".envelope-body");
+    await expect(page.locator(".env-letter--open")).toBeVisible({ timeout: 10_000 });
+    await page.click(".env-letter--open");
+    await page.click(".letter-continue");
+    await expect(page.locator(".hero-date")).toHaveClass(/is-inked/, { timeout: 8_000 });
+    await expect(page.locator(".hero-names canvas, .hero-arch-opening, .is-climbing")).toHaveCount(0, { timeout: 6_000 });
+    await expect(page.locator(".last-petal")).toHaveCount(1);
+  });
+
+  test("Safari on a new iPhone: the page fills the screen behind the bars", async ({ browser }) => {
+    const open = async (version) => {
+      const context = await browser.newContext({
+        viewport: { width: 402, height: 714 }, screen: { width: 402, height: 874 }, isMobile: true, hasTouch: true,
+        userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${version} Mobile/15E148 Safari/604.1`,
+      });
+      const page = await context.newPage();
+      await mockGAS(page);
+      await page.goto("/");
+      await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+      return page;
+    };
+    const page = await open("26.5");
+    const box = (sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; });
+    await expect.poll(() => box("#envelope-overlay")).toEqual([-62, 874]);
+    // buttons stay between the bars
+    const music = await page.locator("#env-music-btn").boundingBox();
+    expect(music.y + music.height).toBeLessThan(714);
+    // nothing unseen is pinned over the window: Safari would tint its bars with it
+    expect(await page.evaluate(() => [...document.body.querySelectorAll("*")].filter((e) => {
+      const s = getComputedStyle(e), r = e.getBoundingClientRect();
+      return s.position === "fixed" && s.visibility !== "hidden" && r.width > 300 && r.height > 300;
+    }).map((e) => e.id || e.className))).toEqual([]);
+    await page.click("#env-skip-btn");
+    await expect(page.locator("#envelope-overlay")).toBeHidden();
+    // typing may push the page; it comes back
+    await page.locator("#guest-name").focus();
+    await page.evaluate(() => scrollTo(0, 100));
+    await page.locator("#guest-name").blur();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(62);
+    await page.context().close();
+
+    const older = await open("18.5");
+    expect(await older.evaluate(() => [document.documentElement.classList.contains("edge"), scrollY])).toEqual([false, 0]);
+    await older.context().close();
+  });
+
   test("reduced motion opens with a simple fade", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -482,6 +532,8 @@ test.describe("Homepage — 3D envelope & petal names", () => {
     );
     test.skip(!hasWebGL2, "runner has no WebGL2");
     await expect(page.locator(".env3d-canvas")).toBeAttached();
+    // drawn at the size it is shown, or the envelope looks stretched
+    expect(await page.locator(".env3d-canvas").evaluate((c) => Math.abs(c.width / c.height - c.clientWidth / c.clientHeight))).toBeLessThan(0.01);
     await page.click(".envelope-body");
     await expect(page.locator(".env-letter--open")).toBeVisible({
       timeout: 10_000,
@@ -723,6 +775,12 @@ test.describe("Stationery touches", () => {
       return document.querySelector("footer").offsetTop - (g.offsetTop + g.offsetHeight);
     });
     expect(gap).toBeLessThan(2);
+    // the browser's bars wear the colour of the paper, down to the last pixel
+    const bar = page.locator('meta[name="theme-color"]');
+    await page.evaluate(() => { const w = document.querySelector(".snap-wrap"); w.scrollTo({ top: w.scrollHeight, behavior: "instant" }); });
+    await expect(bar).toHaveAttribute("content", "#fffaf3");
+    await page.evaluate(() => document.querySelector(".snap-wrap").scrollTo({ top: 0, behavior: "instant" }));
+    await expect(bar).toHaveAttribute("content", "#f8dedb");
   });
 
   test("choosing attendance stamps the reply paper", async ({ page }) => {

@@ -73,7 +73,7 @@ function meadow(F, T, mat, { seed, tone, n = 230, w = 2400, h = 760, tall = 3.3,
 }
 // flowers and greenery strung along a path of [x, y] points. thick(s) = how
 // lush it is at s (0 → 1 along the path); size = the biggest head there.
-function garland(F, T, mat, { seed, tone, pts, thick, size = 0.7, tries = 1500, greens = 90, leafy = 0.75, inset = -0.25, bare = 0.24, floor = -99, w, h, view, heads = true }) {
+function garland(F, T, mat, { seed, tone, pts, thick, size = 0.7, tries = 1500, greens = 90, leafy = 0.75, inset = -0.25, bare = 0.24, floor = -99, w, h, view, heads = true, ghost = false }) {
   const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), done = [], len = [0];
   for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const at = (s) => { const d = s * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < d) i++; const u = (d - len[i - 1]) / (len[i] - len[i - 1]), [ax, ay] = pts[i - 1], [bx, by] = pts[i], l = Math.hypot(bx - ax, by - ay); return { x: ax + (bx - ax) * u, y: ay + (by - ay) * u, nx: -(by - ay) / l, ny: (bx - ax) / l }; };
@@ -82,10 +82,13 @@ function garland(F, T, mat, { seed, tone, pts, thick, size = 0.7, tries = 1500, 
     const p = at(s), o = (r() - 0.5) * 2 * th, kind = i < tries * 0.12 ? "big" : i < tries * 0.45 ? "mid" : "small", z = size * (kind === "big" ? 1 : kind === "mid" ? 0.64 : 0.36) * (0.8 + r() * 0.4) * Math.min(1, 0.45 + th * 0.6);
     if (kind === "big" && th < 0.6) continue;
     const x = p.x + p.nx * o, y = p.y + p.ny * o; if (y - z < floor || done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + z) * 0.7)) continue;
-    done.push({ x, y, s: z }); const set = B[kind]; k.put(set[Math.floor(r() * set.length)], x, y, (kind === "big" ? 0 : kind === "mid" ? 0.3 : 0.5) + r() * 0.2, z, [p.nx * o * 0.5 + (r() - 0.5) * 0.5, p.ny * o * 0.5 + 0.15 + (r() - 0.5) * 0.4, 1], r() * 6);
+    done.push({ x, y, s: z, at: 1 - Math.abs(2 * s - 1) }); const set = B[kind]; const m = k.put(set[Math.floor(r() * set.length)], x, y, (kind === "big" ? 0 : kind === "mid" ? 0.3 : 0.5) + r() * 0.2, z, [p.nx * o * 0.5 + (r() - 0.5) * 0.5, p.ny * o * 0.5 + 0.15 + (r() - 0.5) * 0.4, 1], r() * 6); if (ghost) k.scene.remove(m);
   }
   for (let i = 0; i < greens; i++) { const s = r(), th = Math.max(0.2, thick(s)), p = at(s), side = r() > 0.5 ? 1 : -1, a = Math.atan2(-p.nx * side, p.ny * side) + (r() - 0.5) * 1.9; k.lay(k.greens[Math.floor(r() * 8)], p.x + p.nx * side * inset, p.y + p.ny * side * inset, -0.9 - r() * 0.6, leafy * (0.55 + r() * 0.5) * Math.min(1, 0.5 + th * 0.5), a); }
-  return { scene: k.scene, w, h, view };
+  // where every flower sits, in thousandths of the picture: x, y, radius, and
+  // how far up the garland it is (feet 0 → top 1000), so the site can open them one by one
+  const vw = (view * w) / h, mil = (v) => Math.round(v * 1000);
+  return { scene: k.scene, w, h, view, marks: done.map((d) => [mil(d.x / vw + 0.5), mil(0.5 - d.y / view), mil(d.s / view), mil(d.at)]) };
 }
 // an arch outline: up the left post, over the top, down the right one
 const archPath = (a, h, foot = 0) => { const p = []; if (foot) p.push([-a + foot, -h / 2]); p.push([-a, -h / 2], [-a, h / 2 - a]); for (let i = 1; i < 40; i++) { const t = Math.PI * (1 - i / 40); p.push([Math.cos(t) * a, h / 2 - a + Math.sin(t) * a]); } p.push([a, h / 2 - a], [a, -h / 2]); if (foot) p.push([a - foot, -h / 2]); return p; };
@@ -122,6 +125,21 @@ const stemmed = (make, seed, s = 1) => (F, T, mat) => {
   return { scene: k.scene, w: 300, h: 1300, view: 13 };
 };
 
+// one side of a paper butterfly, hinged on its left edge
+const wing = ([deep, edge, pale]) => (F, T, mat) => {
+  const k = kit(F, T, mat), cut = (z, col, tip, draw) => {
+    const o = new T.Shape(); draw(o);
+    const geo = new T.ExtrudeGeometry(o, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 40 }), P = geo.attributes.position, a = new Float32Array(P.count * 3), c0 = new T.Color(col), c1 = new T.Color(tip), c = new T.Color();
+    for (let i = 0; i < P.count; i++) c.lerpColors(c0, c1, Math.min(1, Math.hypot(P.getX(i), P.getY(i)) / 1.5) ** 1.6).toArray(a, i * 3);
+    geo.setAttribute("color", new T.BufferAttribute(a, 3)); const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; m.position.set(-0.8, 0, z); m.rotation.y = -0.12; k.scene.add(m);
+  };
+  const hind = (o, q = 1) => { o.moveTo(0, 0.06); o.bezierCurveTo(0.5 * q, 0.1, 1.12 * q, -0.1 * q, 1.02 * q, -0.55 * q); o.bezierCurveTo(0.94 * q, -0.98 * q, 0.5 * q, -1.08 * q, 0.32 * q, -0.8 * q); o.bezierCurveTo(0.18 * q, -0.55 * q, 0.04, -0.3 * q, 0, 0.06); };
+  const fore = (o, q = 1) => { o.moveTo(0, 0); o.bezierCurveTo(0.12 * q, 0.5 * q, 0.62 * q, 1.16 * q, 1.32 * q, 1.2 * q); o.bezierCurveTo(1.62 * q, 1.18 * q, 1.5 * q, 0.7 * q, 1.32 * q, 0.38 * q); o.bezierCurveTo(1.12 * q, 0.04 * q, 0.5 * q, -0.12 * q, 0, 0); };
+  cut(0, deep, edge, (o) => hind(o)); cut(0.06, edge, pale, (o) => hind(o, 0.72));
+  cut(0.14, deep, edge, (o) => fore(o)); cut(0.2, edge, pale, (o) => fore(o, 0.74));
+  return { scene: k.scene, w: 240, h: 320, view: 2.6 };
+};
+
 export const BLOOM_FRAMES = 28;
 export const SHOTS = {
   "corner-a": (F, T, m) => corner(F, T, m, { seed: 11, tone: ["blush", "peach", "rose", "lilac"] }),
@@ -132,7 +150,10 @@ export const SHOTS = {
   "meadow-back": (F, T, m) => meadow(F, T, m, { seed: 37, tone: ["lilac", "blush", "cream", "sky"], n: 290, tall: 4, h: 700, view: 6 }),
   grass: (F, T, m) => grass(F, T, m, { seed: 19, colors: ["sage", "deep", "olive", "sage"] }),
   // the arch you walk through between the countdown and the details
-  gate: (F, T, m) => garland(F, T, m, { seed: 61, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 9.6), thick: (s) => 0.5 + 0.8 * (bump(s, 0.02, 0.13) + bump(s, 0.98, 0.13)) + 0.35 * bump(s, 0.42, 0.12), size: 0.66, tries: 4200, greens: 330, leafy: 0.95, w: 1400, h: 1700, view: 12.6 }),
+  gate: (F, T, m, o) => garland(F, T, m, { seed: 61, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 9.6), thick: (s) => 0.5 + 0.8 * (bump(s, 0.02, 0.13) + bump(s, 0.98, 0.13)) + 0.35 * bump(s, 0.42, 0.12), size: 0.66, tries: 4200, greens: 330, leafy: 0.95, w: 1400, h: 1700, view: 12.6, ...o }),
+  // the same arch before its flowers open
+  "gate-leaves": (F, T, m) => SHOTS.gate(F, T, m, { ghost: true }),
+  "wing-1": wing(["#5f86c9", "#93b4ea", "#eaf1fc"]), "wing-2": wing(["#c65f80", "#ea93aa", "#fdeceb"]),
   // round the couple's photo (3:4 arch): leaves behind it, flowers in front
   "frame-back": (F, T, m) => garland(F, T, m, { seed: 71, tone: ["blush", "cream", "rose", "sky"], pts: archPath(2.8, 7.7), thick: (s) => 0.5 + 0.5 * bump(s, 0.1, 0.14) + 0.4 * bump(s, 0.62, 0.12), greens: 230, leafy: 0.9, heads: false, w: 1000, h: 1180, view: 12 }),
   "frame-front": (F, T, m) => garland(F, T, m, { seed: 83, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 8.1, 3), thick: (s) => 0.98 * bump(s, 0.12, 0.1) + 0.5 * bump(s, 0.93, 0.06) + 0.56 * bump(s, 0.63, 0.075), bare: 0.2, floor: -4.75, size: 0.66, tries: 3600, greens: 70, leafy: 0.62, w: 1000, h: 1180, view: 12 }),

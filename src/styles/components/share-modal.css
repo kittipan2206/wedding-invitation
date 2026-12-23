@@ -8,12 +8,17 @@
   z-index: 500;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  /* really hidden when closed: Safari tints its bars from whatever is pinned
+     over the window, seen or not */
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s 0.28s;
 }
 
 .share-modal.open {
   pointer-events: auto;
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .share-backdrop {

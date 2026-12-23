@@ -131,8 +131,18 @@
   with reduced-motion preference there is no dissolve and no pen
 - Returning visitors (same session), the skip button, and `?goto=` links
   never see the letter
-- A music control button is visible on the envelope screen
-- A fullscreen button is visible on the envelope screen
+- A music button is visible on the envelope screen, bottom right, in front of the
+  flowers, and looks like the one on the page: it is the same button to the guest,
+  which stays put when the page takes over
+- A fullscreen button is visible at the bottom left, except where the browser has no
+  full screen (iPhone)
+- The envelope keeps its proportions, and nothing jumps when the letter lands or
+  closes, whatever bars the browser shows. The bouquets at the bottom make one
+  move, down to where the page's own stand
+- In Safari on iOS 26 and later, upright, the page fills the whole screen: flowers
+  and paper show through behind the clock and the address bar, on the envelope, the
+  page and every pop-up. Buttons and text stay clear of the bars, and the page is
+  back in place after the keyboard closes. Every other browser keeps its bars
 - Within the same browser session (sessionStorage), the envelope is already
   open on reload
 
@@ -156,8 +166,12 @@
   `hero_photo_url`; until that is set, a temporary photo chosen by the couple
   (`TEMP` in `hero-photo.js`). Without a gallery the names stand alone
 - With `?to=NAME` the hero greets "ถึง คุณNAME", same wording as the letter
-- After the envelope opens the event date comes up like ink through paper, the
-  whole line at once (reduced-motion: simply there)
+- As the letter melts away the garden opens, in about four seconds: petals blow
+  from the guest's finger, the bouquets sway, the long stems grow up, leaves climb
+  the photo arch and its flowers open one by one, then the names are written, the
+  date comes up like ink through paper and one last petal settles beside it.
+  Nothing waits for it: the guest can scroll or tap at any time (reduced-motion,
+  returning visitors and the skip button: the finished page is simply there)
 - Under the date two small links, "แผนที่" and "ตอบรับ", glide to the map and to
   the RSVP form without changing the address (gone after the wedding day)
 - The whole page is a walk through a pastel flower garden: the names stand
@@ -182,6 +196,9 @@
 - The arches stand in a garden: a pale lawn to the horizon, a white runner
   strewn with petals leading to the date, and beds of grass and flowers on both
   sides that pass the guest as they walk. No arch hangs in the air
+- The arches are green from afar and break into flower as the guest comes near;
+  petals fall from each one as they pass under it. Two butterflies fly ahead and
+  come to rest on the flowers of the date. Hazy hills stand on the horizon
 - A few very large blooms, out of focus, slide past close to the lens
 - Scrolling has weight: flowers and loose petals lag behind a fast scroll,
   swing once and settle. Cards, forms and text stay still, and text is fully
@@ -552,6 +569,14 @@ flips to a keepsake album with no redeploy:
   zooms slightly slower than the page as you scroll away from the first screen,
   with the florals drifting the opposite way for depth. Backed by GSAP
   ScrollTrigger (scoped to the `.snap-wrap` scroller); skipped for reduced motion
+
+### Speed
+
+- The 3D envelope starts downloading together with the page, not after it
+- Phones get phone-sized garden pictures (`public/garden/m/`)
+- Pictures and music are kept by the browser for a day, code files for good
+- Heavy preparation (sound, pen strokes, opening flowers) is done while nothing
+  moves: before the tap, or while the guest reads the letter
 
 ### Shared-Link Previews (Open Graph / `api/og.js`)
 

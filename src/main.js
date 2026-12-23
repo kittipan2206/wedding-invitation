@@ -20,7 +20,7 @@ import { initHearts } from "./js/hearts.js";
 import { initIcsButton } from "./js/ics.js";
 import { initSmartCalendar } from "./js/smart-calendar.js";
 import { initPetalNames } from "./js/petal-names.js";
-import { writeNames } from "./js/handwriting.js";
+import { openHero, prepareHero } from "./js/hero-open.js";
 import { applyPaperVars, whenIdle } from "./js/paper.js";
 import { salutation } from "./js/letter.js";
 import { fontsReady, raiseCurtain, want3D } from "./js/platform.js";
@@ -28,11 +28,12 @@ import { fontsReady, raiseCurtain, want3D } from "./js/platform.js";
 
 const THREE_D_BUDGET_MS = 4000; // past this, the classic CSS envelope plays
 
-function afterEnvelope() {
+function afterEnvelope(opening = false) {
   initPetals();
   const musicBtn = document.getElementById("music-btn");
   if (musicBtn) musicBtn.style.display = "flex";
-  document.querySelector(".hero-date")?.classList.add("is-inked");
+  // hero-open.js brings the date up itself, once the names are written
+  if (!opening) document.querySelector(".hero-date")?.classList.add("is-inked");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -59,6 +60,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     fontsReady().then(() => {
       const loader = document.getElementById("page-loader");
       if (loader) loader.classList.add("loader--hidden");
+      // gone for good once faded: Safari looks behind its bars again only when
+      // something pinned there leaves the page
+      setTimeout(() => loader?.remove(), 600);
       raiseCurtain();
     });
 
@@ -136,6 +140,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Keep the loader up until the 3D scene is ready (or its budget runs
     // out) so the guest never sees the CSS envelope swap into 3D
     let scene = null;
+    let opening = false;
     if (scene3d) {
       const overlay = document.getElementById("envelope-overlay");
       const pending = scene3d
@@ -155,9 +160,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         // The personal letter is part of the envelope sequence itself —
         // by the time this fires the guest has read and closed it
         sessionStorage.setItem("envelope_opened", "1");
-        afterEnvelope();
+        afterEnvelope(opening);
       },
-      { scene, onClosing: () => writeNames(0.6) },
+      {
+        scene,
+        onRead: prepareHero, // while the letter is being read
+        onClosing: (from) => (opening = openHero(from)),
+      },
     );
   }
 });

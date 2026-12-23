@@ -91,7 +91,7 @@
 /* ── Open state: the same card, expanded into the readable letter.
    GSAP Flip animates between the two layouts (true hero transition). ── */
 .env-letter--open {
-  position: fixed;
+  position: absolute;
   inset: 0;
   margin: auto;
   width: min(88vw, 420px);
@@ -374,7 +374,7 @@
 /* ── Skip affordance (GSAP fades it in after a beat) ── */
 .env-skip {
   position: absolute;
-  top: calc(20px + env(safe-area-inset-top, 0px));
+  top: calc(20px + var(--edge-t, 0px));
   right: 20px;
   padding: 8px 16px;
   border: 1px solid rgba(201, 184, 232, 0.45);
@@ -394,42 +394,41 @@
 /* ── Envelope overlay controls (music + fullscreen) ── */
 .env-controls {
   position: absolute;
-  bottom: 28px;
+  /* music on the right, exactly where #music-btn takes over on the page */
+  bottom: 24px;
   left: 0;
   right: 0;
   display: flex;
+  flex-direction: row-reverse;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 24px;
   pointer-events: none;
+  z-index: 11; /* over the bouquets */
   opacity: 0;
   animation: fadeIn 0.5s ease 1.2s forwards;
 }
 
 .env-controls button {
   pointer-events: all;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: var(--color-muted);
+  /* the same button as #music-btn on the page */
+  background: rgba(253, 250, 244, 0.92);
+  color: #8a7f7a;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 12px rgba(201, 184, 232, 0.2);
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-  opacity: 0.72;
+  box-shadow: 0 0 0 1px rgba(46, 42, 40, 0.12), 0 4px 14px rgba(46, 42, 40, 0.06);
+  transition: transform 0.2s ease;
 }
 
-.env-controls button:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
+/* no full screen on iPhones: fullscreen.js leaves the button empty */
+.env-controls button:empty { display: none; }
+
+.env-controls button:hover { transform: scale(1.1); }
 
 /* Music button playing state */
 #music-btn.is-playing,

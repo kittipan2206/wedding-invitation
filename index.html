@@ -2,7 +2,50 @@
 <html lang="th">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Edge to edge on an iPhone. Safari 26+ lets a page show through its glass
+      // bars, but only what belongs to the page itself: not fixed layers, not an
+      // inner scroller that stops at the bars. So the page is made as tall as the
+      // whole screen and nudged up behind the clock (.edge in base.css). Other
+      // browsers have solid bars and keep the ordinary layout.
+      (function () {
+        var ua = navigator.userAgent, v = /iPhone.*Version\/(\d+).*Safari/.exec(ua);
+        if (!v || +v[1] < 26 || /CriOS|FxiOS|EdgiOS|OPT|GSA|Ddg|DuckDuckGo|Line|FBA|Instagram/.test(ua) || navigator.standalone) return;
+        // height of the clock strip, by screen height (Safari doesn't tell; 62 fits
+        // the newest models, and too much only hides a few points of flowers)
+        var CLOCK = { 568: 20, 667: 20, 736: 20, 812: 50, 844: 47, 896: 48, 926: 47, 852: 59, 932: 59, 912: 68 }[screen.height] || 62, root = document.documentElement, painted = false;
+        function fit() {
+          var bars = screen.height - innerHeight, on = innerHeight > innerWidth && bars > CLOCK && bars < 260;
+          root.classList.toggle("edge", on);
+          root.style.setProperty("--vh", on ? screen.height / 100 + "px" : "1svh");
+          root.style.setProperty("--edge-t", on ? CLOCK + "px" : "0px");
+          root.style.setProperty("--edge-b", on ? bars - CLOCK + "px" : "0px");
+          hold();
+        }
+        // the keyboard may push the page; put it back when the typing is done
+        function hold() {
+          var typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName);
+          var y = root.classList.contains("edge") ? CLOCK : 0;
+          if (painted && !typing && Math.abs(scrollY - y) > 1) scrollTo(0, y);
+        }
+        history.scrollRestoration = "manual";
+        fit();
+        addEventListener("resize", fit);
+        // a fresh tab can report its real size late, without a resize event
+        new ResizeObserver(fit).observe(root);
+        addEventListener("scroll", hold, { passive: true });
+        addEventListener("focusout", function () { setTimeout(hold, 60); });
+        // after the first paint, while the loader still covers the page
+        addEventListener("DOMContentLoaded", function () {
+          requestAnimationFrame(function () {
+            setTimeout(function () { painted = true; fit(); }, 100);
+          });
+        });
+        addEventListener("load", fit);
+      })();
+    </script>
+    <meta name="theme-color" content="#f8dedb" />
     <!-- the photo host counts requests per referring site and turns busy ones away -->
     <meta name="referrer" content="same-origin" />
     <title>{{og_title}}</title>
@@ -50,11 +93,13 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@400&family=Pinyon+Script&display=swap" rel="stylesheet" /></noscript>
     <!-- Critical inline CSS: loader renders before external CSS loads (prevents FOUC) -->
     <style>
+      /* Safari paints its bars with this; garden.js changes it over the paper */
+      html body { background-color: #f8dedb; }
       #page-loader {
         position: fixed;
         inset: 0;
         z-index: 3000;
-        background: #fcf9f4;
+        background: radial-gradient(ellipse at center, #fff3ec 0%, #f6d9d8 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -69,6 +114,13 @@
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
+      }
+
+      /* edge to edge (script above): the page is the whole screen */
+      .edge body {
+        position: relative;
+        height: calc(100 * var(--vh));
+        overflow: hidden;
       }
 
       .loader-title {
@@ -158,10 +210,10 @@
       <!-- same flowers, same places as the hero: when the letter melts away
            they are simply still there -->
       <div class="garden env-garden" aria-hidden="true">
-        <div class="g g-tl g-hang"><img src="/garden/hang-a.webp" alt="" /></div>
-        <div class="g g-tr g-hang"><img src="/garden/hang-b.webp" alt="" /></div>
-        <div class="g g-bl"><img src="/garden/corner-a.webp" alt="" /></div>
-        <div class="g g-br"><img src="/garden/corner-b.webp" alt="" /></div>
+        <div class="g g-tl g-hang"><img src="/garden/hang-a.webp" srcset="/garden/m/hang-a.webp 700w, /garden/hang-a.webp 1000w" sizes="(max-width: 767px) 233px, 1000px" alt="" /></div>
+        <div class="g g-tr g-hang"><img src="/garden/hang-b.webp" srcset="/garden/m/hang-b.webp 700w, /garden/hang-b.webp 1000w" sizes="(max-width: 767px) 233px, 1000px" alt="" /></div>
+        <div class="g g-bl"><img src="/garden/corner-a.webp" srcset="/garden/m/corner-a.webp 900w, /garden/corner-a.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" /></div>
+        <div class="g g-br"><img src="/garden/corner-b.webp" srcset="/garden/m/corner-b.webp 900w, /garden/corner-b.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" /></div>
       </div>
       <div
         class="envelope-body"
@@ -276,21 +328,21 @@
       <!-- HERO -->
       <section id="hero">
         <div class="garden garden--hero" aria-hidden="true">
-          <div class="g g-meadow g-far" data-move="10,0,1.04"><img fetchpriority="low" src="/garden/meadow-back.webp" alt="" /></div>
-          <div class="g g-tl g-hang" data-move="-14,-10,1.12"><img src="/garden/hang-a.webp" alt="" /></div>
-          <div class="g g-tr g-hang" data-move="-14,10,1.12"><img src="/garden/hang-b.webp" alt="" /></div>
+          <div class="g g-meadow g-far" data-move="10,0,1.04"><img fetchpriority="low" src="/garden/meadow-back.webp" srcset="/garden/m/meadow-back.webp 1320w, /garden/meadow-back.webp 2400w" sizes="(max-width: 767px) 440px, 2400px" alt="" /></div>
+          <div class="g g-tl g-hang" data-move="-14,-10,1.12"><img src="/garden/hang-a.webp" srcset="/garden/m/hang-a.webp 700w, /garden/hang-a.webp 1000w" sizes="(max-width: 767px) 233px, 1000px" alt="" /></div>
+          <div class="g g-tr g-hang" data-move="-14,10,1.12"><img src="/garden/hang-b.webp" srcset="/garden/m/hang-b.webp 700w, /garden/hang-b.webp 1000w" sizes="(max-width: 767px) 233px, 1000px" alt="" /></div>
         </div>
         <div class="garden garden--front" aria-hidden="true">
-          <div class="g g-bl" data-move="4,-20,1.28"><img src="/garden/corner-a.webp" alt="" /></div>
-          <div class="g g-br" data-move="4,20,1.28"><img src="/garden/corner-b.webp" alt="" /></div>
+          <div class="g g-bl" data-move="4,-20,1.28"><img src="/garden/corner-a.webp" srcset="/garden/m/corner-a.webp 900w, /garden/corner-a.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" /></div>
+          <div class="g g-br" data-move="4,20,1.28"><img src="/garden/corner-b.webp" srcset="/garden/m/corner-b.webp 900w, /garden/corner-b.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" /></div>
         </div>
 
         <!-- Couple portrait (arch frame) — shown by hero-photo.js when a photo exists -->
         <div class="hero-photo" style="display: none" aria-hidden="true">
           <div class="hero-arch">
-            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-back.webp" alt="" />
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-back.webp" srcset="/garden/m/frame-back.webp 720w, /garden/frame-back.webp 1000w" sizes="(max-width: 767px) 240px, 1000px" alt="" />
             <div class="hero-arch-pic"><img id="hero-photo-img" alt="" /></div>
-            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-front.webp" alt="" />
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-front.webp" srcset="/garden/m/frame-front.webp 720w, /garden/frame-front.webp 1000w" sizes="(max-width: 767px) 240px, 1000px" alt="" />
           </div>
         </div>
 
@@ -320,7 +372,7 @@
       <!-- COUNTDOWN -->
       <section id="countdown">
         <div class="garden garden--countdown" aria-hidden="true">
-          <div class="g g-bl g-soft" data-move="-10,-6,1.06"><img src="/garden/corner-c.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-bl g-soft" data-move="-10,-6,1.06"><img src="/garden/corner-c.webp" srcset="/garden/m/corner-c.webp 700w, /garden/corner-c.webp 1300w" sizes="(max-width: 767px) 233px, 1300px" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <h2 class="countdown-heading ink reveal">ยังมีเวลาอีก…</h2>
         <!-- Opens a little more every day, full bloom on the wedding day (garden.js) -->
@@ -387,6 +439,14 @@
       <!-- GATE — walk through the flower arches into the day (garden.js) -->
       <div id="gate">
         <div class="gate-view">
+          <!-- limestone hills of Satun on the horizon -->
+          <svg class="gate-hills" viewBox="0 0 1600 260" aria-hidden="true">
+            <defs><linearGradient id="hill-haze" x2="0" y2="1"><stop offset="0.3" stop-color="#fff" /><stop offset="0.86" stop-color="#fff" stop-opacity="0" /></linearGradient><mask id="hill-mask"><path fill="url(#hill-haze)" d="M0 0H1600V260H0Z" /></mask></defs>
+            <g mask="url(#hill-mask)">
+              <path fill="#eccfd2" d="M0 260V150C30 146 48 104 82 96C112 90 124 118 150 122C178 124 186 62 224 50C262 40 276 84 306 100C340 116 366 104 402 118C452 138 520 158 640 164C760 168 840 158 906 142C962 128 984 116 1016 108C1050 98 1056 46 1096 36C1134 28 1146 74 1178 90C1208 102 1226 76 1262 74C1298 74 1310 112 1346 122C1386 130 1402 92 1442 88C1488 86 1520 130 1600 138V260Z" />
+              <path fill="#d6dcc6" d="M0 260V172C48 166 66 138 104 134C140 132 158 160 196 166C246 172 270 146 312 146C360 148 392 176 480 184C620 194 960 196 1090 186C1156 180 1170 154 1214 148C1254 144 1270 168 1304 170C1342 170 1354 130 1398 126C1444 122 1462 158 1502 164C1540 168 1572 160 1600 162V260Z" />
+            </g>
+          </svg>
           <div class="gate-ground" aria-hidden="true"></div>
           <canvas id="gate-arches" aria-hidden="true"></canvas>
           <p class="gate-line">เชิญเข้ามา<br />ในวันของเรา</p>
@@ -406,7 +466,7 @@
       <!-- DETAILS -->
       <section id="details">
         <div class="garden garden--details" aria-hidden="true">
-          <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" srcset="/garden/m/corner-b.webp 900w, /garden/corner-b.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <!-- out-of-focus blooms close to the lens, sliding past quickly -->
         <div class="day-grid">
@@ -891,7 +951,7 @@
       <!-- GUESTBOOK -->
       <section id="guestbook">
         <div class="garden garden--guestbook" aria-hidden="true">
-          <div class="g g-side-l g-at-top" data-move="-12,-4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-side-l g-at-top" data-move="-12,-4,1.05"><img src="/garden/corner-a.webp" srcset="/garden/m/corner-a.webp 900w, /garden/corner-a.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <h2 class="guestbook-heading ink reveal">ฝากคำอวยพร</h2>
         <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
@@ -1028,7 +1088,7 @@
           <div id="guest-garden-bed" class="guest-garden-bed"></div>
         </div>
         <div class="garden garden--grass" aria-hidden="true">
-          <div class="g g-meadow"><img src="/garden/grass.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-meadow"><img src="/garden/grass.webp" srcset="/garden/m/grass.webp 1320w, /garden/grass.webp 3600w" sizes="(max-width: 767px) 440px, 3600px" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <div id="garden-note" class="garden-note" role="status" hidden>
           <p class="garden-note-msg"></p>

@@ -59,13 +59,29 @@ body {
 body {
   font-family: var(--font-sans);
   color: var(--color-text);
-  background: var(--color-white);
+  background-color: var(--color-white);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* ── Scroll container ── */
+/* Edge to edge under Safari's glass bars (the script at the top of index.html):
+   the page is the whole screen, scrolled up behind the clock. What used to be
+   fixed to the window belongs to the page instead */
+.edge .bg-gradient,
+.edge #envelope-overlay,
+.edge .petal-rain-particle { position: absolute; }
+.edge .env-controls { bottom: calc(24px + var(--edge-b)); }
+.edge .gb-composer,
+.edge .share-modal,
+.edge #gallery-overlay { position: absolute; }
+.edge .gb-composer .gb-composer-paper { top: calc(10vh + var(--edge-t)); }
+.edge .share-modal .share-panel { padding-bottom: calc(40px + var(--edge-b)); }
+.edge #gallery-overlay .gallery-overlay-header { padding-top: calc(14px + var(--edge-t)); }
+.edge #gallery-overlay .gallery-overlay-inner { padding-bottom: calc(80px + var(--edge-b)); }
+.edge .burst-petal { position: absolute; margin-top: var(--edge-t); }
+
 .snap-wrap {
   height: 100%;
   overflow-y: scroll;
@@ -147,7 +163,7 @@ canvas {
 #gallery,
 footer {
   position: relative;
-  min-height: 100svh;
+  min-height: calc(100 * var(--vh, 1svh));
   display: flex;
   flex-direction: column;
   justify-content: center;
