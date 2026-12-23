@@ -369,15 +369,16 @@
 ## Persona: Admin — Send Invites (`/card.html`)
 
 The couple's tool for sending invitations one guest at a time (or one
-generic link for a group chat). Styled like the rest of the site: linen
-surface, ivory paper panels, rose-gold foil, Charm handwriting.
+generic link for a group chat). Styled like the rest of the site: warm paper,
+paper flowers, the couple's drawn names, Charm handwriting. Opens at `/card`
+as well as `/card.html` (same for gallery, display and admin).
 
 - A single field "ชื่อแขก"; everything below updates as the couple types
-- **LINE preview**: shows what the chat message will look like — the
-  envelope addressed to the guest (`/api/og-image?to=`, same image LINE will
+- **Chat preview**: shows what the chat message will look like — the garden
+  cover addressed to the guest (`/api/og-image?to=`, same image LINE will
   show) with the preview title "ถึง คุณNAME — {groom} & {bride}
   ขอเรียนเชิญร่วมงานแต่งงาน" and the site's domain. With no name it shows the
-  plain envelope and the generic title (for group chats)
+  plain cover and the generic title (for group chats)
 - The invite link is shown (`{site}/?to=NAME`, or the bare site link with no
   name) with two actions:
   - **"ส่งทาง LINE"** (primary) opens LINE's share sheet with the link, so
@@ -385,8 +386,8 @@ surface, ivory paper panels, rose-gold foil, Charm handwriting.
   - **"คัดลอกลิงก์"** copies it with a "คัดลอกแล้ว ✓" flash
     ("คัดลอกไม่สำเร็จ" when the browser blocks the clipboard — never silent)
 - **Image card** (secondary, for printing or elders who prefer a picture):
-  a portrait ivory card in the letter's style — couple's names in rose-gold
-  foil, "ถึง คุณNAME" handwritten, date, times, venue, dress code, RSVP
+  a portrait card with paper flowers in its corners — the couple's drawn
+  names, "ถึง คุณNAME" handwritten, date, times, venue, dress code, RSVP
   deadline and a QR code to the guest's own link. A live thumbnail shows it;
   "ดาวน์โหลดการ์ดรูปภาพ" shares it (iPhone share sheet) or downloads it
 - Nothing on the page is fetched from a third party (no html2canvas CDN, QR
@@ -397,10 +398,14 @@ surface, ivory paper panels, rose-gold foil, Charm handwriting.
 
 ## Persona: Display — Venue Screen (`/display.html`)
 
-- Photos cycle automatically in a fullscreen slideshow
-- The couple's names and event date are shown as an overlay
+- Photos cycle automatically, one printed photo at a time (beside the blessings
+  on a wide screen, above them on a narrow one)
+- The couple's names and the event date (live config) stay at the top
+- Every blessing is a paper card with the flower it planted in the guests'
+  garden; the newest is the large one, the rest turn page by page. A blessing
+  that arrives while the screen is on rises in, marked "ใหม่" for a minute
 - No user interaction is required — it runs autonomously
-- If no photos are available, it shows a default graphic
+- If no photos are available, the blessings use the full width
 - The page does not require the user to click anything to start
 - A themed QR code invites guests to scan and write a guestbook message
   (`?goto=guestbook`); it is generated locally so the venue screen works even
@@ -526,18 +531,17 @@ flips to a keepsake album with no redeploy:
 - `og:title` and `og:description` are server-rendered from live config, so the
   date/venue/RSVP-deadline in the link preview text always reflect the latest
   admin edits (no redeploy needed)
-- The `og:image` is the same sealed envelope the guest sees on opening the
-  link — ivory paper, wax seal, rose-gold foil names on the linen surface —
-  rendered from the real 3D envelope, straight-on, filling most of the frame
-  so the names stay readable at chat-thumbnail size. It is **evergreen** (no
+- The `og:image` is the site's garden cover: the couple's drawn names, large
+  enough to read at chat-thumbnail size, "ขอเรียนเชิญร่วมงานแต่งงาน", and paper
+  flowers in the corners. Everything that must be read sits inside the middle
+  square, because some apps crop the picture to one. It is **evergreen** (no
   date) — it never goes stale when shared details change
-- With `?to=NAME`, the preview image is that envelope addressed to the guest
-  ("ถึง คุณNAME", handwritten, same rule as the envelope) and the preview
+- With `?to=NAME`, the preview image is that cover addressed to the guest
+  ("ถึง คุณNAME" handwritten at the top, same rule as the envelope) and the preview
   title reads "ถึง คุณNAME — {groom} & {bride} ขอเรียนเชิญร่วมงานแต่งงาน"
   (the date moves to the description). Any name works — no guest list needed;
   long names shrink to fit, over-long ones are cut with "…"
-- After the wedding the preview still shows the sealed envelope (a memory-mode
-  image is planned once wedding photos exist)
+- After the wedding the preview shows the album cover ("ช่วงเวลาพิเศษของเรา")
 - The `og:image` URL carries a `?v=<hash>` derived from the shared details
   (names, date, venue, deadline, pre/post-event). When any of these change the
   hash changes, so Facebook/LINE/Twitter treat it as a new image and drop their
@@ -545,7 +549,7 @@ flips to a keepsake album with no redeploy:
 - The preview text gets the same clean-up as the page (wrong weekday fixed,
   trailing punctuation dropped), and the image declares its 1200×630 size so
   Facebook shows it on the very first share
-- Links to `/gallery.html` show the same preview image
+- Links to `/gallery.html` always show the album cover
 - A host that serves the static page without `api/og.js` (Cloudflare Pages)
   still shows a real title, description and image, built from the default
   config at build time — never raw `{{og_*}}` placeholders

@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, it, expect, vi } from "vitest";
 import { renderPage, ssrConfigScript } from "../../api/og.js";
 import ogImage from "../../api/og-image.js";
@@ -52,17 +53,22 @@ describe("api/og — preview addressed to a ?to= guest", () => {
     expect(out).toMatch(/og:description" content="[^"]*28 กุมภาพันธ์/);
   });
 
-  it("points og:image at the envelope addressed to them", () => {
+  it("points og:image at the cover addressed to them", () => {
     const out = renderPage(html, cfg, null, "ต้น");
     expect(out).toContain(
       `og:image" content="https://siriwan.kittipan.net/api/og-image?to=${encodeURIComponent("ต้น")}&amp;v=`,
     );
   });
 
-  it("uses the plain envelope without a guest", () => {
+  it("uses the plain cover without a guest", () => {
     const out = renderPage(html, cfg, null, "");
-    expect(out).toContain('og:image" content="https://siriwan.kittipan.net/og-envelope.png?v=');
+    expect(out).toContain('og:image" content="https://siriwan.kittipan.net/og-cover.jpg?v=');
     expect(out).toContain("ขอเรียนเชิญร่วมงานแต่งงาน วันอาทิตย์ที่ 28");
+  });
+
+  it("shows the album cover after the wedding, whoever the link was for", () => {
+    const out = renderPage(html, { ...cfg, event_date_iso: "2020-01-01" }, null, "ต้น");
+    expect(out).toContain('og:image" content="https://siriwan.kittipan.net/og-album.jpg?v=');
   });
 
   it("does not stack คุณ and escapes the name", () => {
@@ -73,28 +79,27 @@ describe("api/og — preview addressed to a ?to= guest", () => {
   });
 });
 
-describe("api/og-image — envelope addressed to one guest", () => {
-  const call = (query) => {
+describe("api/og-image — cover addressed to one guest", () => {
+  const call = async (query) => {
     const res = { headers: {}, setHeader: (k, v) => (res.headers[k] = v) };
     res.status = (c) => ((res.code = c), res);
     res.send = (b) => (res.body = b);
     res.redirect = (c, u) => ((res.code = c), (res.location = u));
-    ogImage({ query }, res);
+    await ogImage({ query }, res);
     return res;
   };
 
-  it("returns a 1200×630 PNG for a Thai name", () => {
-    const res = call({ to: "ต้น" });
+  it("returns a 1200×630 JPEG for a Thai name, small enough for chat apps", async () => {
+    const res = await call({ to: "ต้น" });
     expect(res.code).toBe(200);
-    expect(res.headers["Content-Type"]).toBe("image/png");
-    expect(res.body.subarray(1, 4).toString()).toBe("PNG");
-    expect(res.body.readUInt32BE(16)).toBe(1200);
-    expect(res.body.readUInt32BE(20)).toBe(630);
+    expect(res.headers["Content-Type"]).toBe("image/jpeg");
+    expect(await sharp(res.body).metadata()).toMatchObject({ format: "jpeg", width: 1200, height: 630 });
+    expect(res.body.length).toBeLessThan(600_000);
   });
 
-  it("sends name-less requests to the plain envelope", () => {
-    const res = call({ to: "  " });
+  it("sends name-less requests to the plain cover", async () => {
+    const res = await call({ to: "  " });
     expect(res.code).toBe(302);
-    expect(res.location).toBe("/og-envelope.png");
+    expect(res.location).toBe("/og-cover.jpg");
   });
 });

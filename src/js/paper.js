@@ -108,7 +108,7 @@ function cardEdge(w, h) {
 // Couple's names pressed in rose-gold foil, top centre — the envelope's foil again
 export const MONOGRAM_Y = 30; // CSS px from the top edge (baseline)
 export function foilMonogram(ctx, w, text, size = 19, y = MONOGRAM_Y) {
-  const font = `italic 400 ${size}px "Cormorant Garamond", "Trirong", serif`;
+  const font = `700 ${size}px "Charmonman", "Trirong", serif`;
   ctx.save();
   ctx.font = font;
   ctx.textAlign = "center";
@@ -121,6 +121,37 @@ export function foilMonogram(ctx, w, text, size = 19, y = MONOGRAM_Y) {
   g.addColorStop(1, "#a86f63");
   ctx.fillStyle = g;
   ctx.fillText(text, w / 2, y);
+  ctx.restore();
+}
+
+// The couple's names as the page draws them (.name-lockup in garden.css, same
+// proportions), on a canvas. `rose` is the /garden/one-pink.webp image. The
+// block is about 2.7 × size tall, starting at y = top.
+export function drawNames(ctx, c, cx, top, size, rose) {
+  const f = size * 0.92;
+  const box = (w) => w + 1.1 * f; // the lines' side padding
+  const baseline = (m, y) => y + f / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+  ctx.save();
+  ctx.textAlign = "left";
+  ctx.font = `italic 400 ${size * 2}px "Cormorant Garamond", serif`;
+  const amp = ctx.measureText("&");
+  ctx.fillStyle = "rgba(230,173,176,0.55)";
+  ctx.fillText("&", cx - amp.width / 2, baseline(amp, top + 0.95 * f));
+  ctx.font = `700 ${f}px "Charmonman", "Trirong", serif`;
+  [
+    [c.groom_name, -0.3, 0],
+    [c.bride_name, 0.62, 1.06],
+  ].forEach(([name, dx, dy]) => {
+    const m = ctx.measureText(name);
+    const left = cx - box(m.width) / 2 + dx * f;
+    const y = top + dy * f;
+    const ink = ctx.createLinearGradient(0, y, 0, y + 1.84 * f);
+    ink.addColorStop(0.1, "#b0506f");
+    ink.addColorStop(0.9, "#7a3049");
+    ctx.fillStyle = ink;
+    ctx.fillText(name, left + 0.15 * f, baseline(m, y + 0.62 * f));
+    if (!dy) ctx.drawImage(rose, left + box(m.width) - 0.28 * f, y - 0.06 * f, 0.36 * f, 0.36 * f);
+  });
   ctx.restore();
 }
 

@@ -39,11 +39,29 @@ function staticOgPlugin() {
   };
 }
 
+// /api/og-image?to= on the dev server, so /card previews the guest's own picture
+function devOgImagePlugin() {
+  return {
+    name: "dev-og-image",
+    apply: "serve",
+    configureServer(server) {
+      server.middlewares.use("/api/og-image", async (req, res) => {
+        const { default: handler } = await import("./api/og-image.js");
+        const query = { to: new URL(req.url, "http://dev").searchParams.get("to") };
+        res.status = (code) => ((res.statusCode = code), res);
+        res.send = (body) => res.end(body);
+        res.redirect = (code, url) => res.writeHead(code, { Location: url }).end();
+        await handler({ query }, res);
+      });
+    },
+  };
+}
+
 const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
 export default defineConfig({
-  plugins: [musicManifestPlugin(), staticOgPlugin()],
+  plugins: [musicManifestPlugin(), staticOgPlugin(), devOgImagePlugin()],
   test: {
     environment: "jsdom",
     globals: true,

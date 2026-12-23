@@ -1,9 +1,9 @@
 // Send-invites tool (card.html) — the couple types a guest's name and gets:
-//  - a preview of the LINE message (the addressed envelope from
+//  - a preview of the chat message (the addressed garden cover from
 //    /api/og-image + the same title api/og.js serves)
 //  - the guest's link, sent via LINE's share sheet or copied
-//  - an image card in the letter's style, drawn on canvas (no html2canvas)
-import { fetchConfig, injectConfig } from "./config.js";
+//  - an image card with the site's flowers, drawn on canvas (no html2canvas)
+import { fetchConfig, injectConfig, nameLockup } from "./config.js";
 import { qrDataUrl } from "./qr.js";
 import { copyText } from "./smart-calendar.js";
 import {
@@ -13,20 +13,20 @@ import {
   previewTitle,
   salutation,
 } from "./letter.js";
-import { LETTER_MARGIN, foilMonogram, letterPaper } from "./paper.js";
+import { drawNames } from "./paper.js";
 
 const ORIGIN = window.location.origin;
+const COVER = "/og-cover.jpg";
 const SERIF = `"Trirong", serif`;
 const SANS = `"IBM Plex Sans Thai Looped", sans-serif`;
 const SCRIPT = `"Charm", "Trirong", serif`;
-const MUTED = "#8a7f7a";
-const INK = "#3a2f36";
-const ROSE = "#9a5c74";
+const MUTED = "#786470";
+const INK = "#43303f";
+const ROSE = "#a84f6d";
 
 // ── Image card: 540×675 CSS px drawn at 2× → 1080×1350 ──────────────────
 const CW = 540;
 const CH = 675;
-const INSET = 30; // linen showing around the sheet
 
 async function loadImage(src) {
   const img = new Image();
@@ -35,20 +35,33 @@ async function loadImage(src) {
   return img;
 }
 
+let flowers; // loaded once, reused for every name
+const loadFlowers = () =>
+  (flowers ??= Promise.all(
+    ["hang-a", "hang-b", "corner-a", "corner-b", "one-pink"].map((n) =>
+      loadImage(`/garden/${n}.webp`),
+    ),
+  ));
+
 export async function drawInviteCard(c, guestName) {
-  const couple = `${c.groom_name} & ${c.bride_name}`;
   const to = salutation(guestName);
   await Promise.all(
     [
       `italic 400 50px "Cormorant Garamond"`,
-      `400 20px ${SERIF}`,
+      `700 50px "Charmonman"`,
+      `500 20px ${SERIF}`,
       `400 15px ${SANS}`,
       `400 26px ${SCRIPT}`,
-    ].map((f) => document.fonts.load(f, `${couple}${to}กขค`)),
+    ].map((f) =>
+      document.fonts.load(f, `${c.groom_name}&${c.bride_name}${to}กขค`),
+    ),
   ).catch(() => {});
   // big source: the code snaps to whole pixels per module — a long Thai
   // ?to= makes it dense, and a small canvas shrinks it
-  const qrSrc = await qrDataUrl(inviteLink(ORIGIN, guestName), 640);
+  const [qrSrc, [hangA, hangB, cornerA, cornerB, rose]] = await Promise.all([
+    qrDataUrl(inviteLink(ORIGIN, guestName), 640),
+    loadFlowers(),
+  ]);
 
   const canvas = document.createElement("canvas");
   canvas.width = CW * 2;
@@ -56,63 +69,66 @@ export async function drawInviteCard(c, guestName) {
   const ctx = canvas.getContext("2d");
   ctx.scale(2, 2);
 
-  // linen surface, as under the envelope
-  const bg = ctx.createRadialGradient(CW / 2, CH / 2, 0, CW / 2, CH / 2, CH * 0.75);
-  bg.addColorStop(0, "#ece7e1");
-  bg.addColorStop(1, "#d9d1c9");
+  const bg = ctx.createRadialGradient(CW / 2, CH * 0.44, CW * 0.2, CW / 2, CH / 2, CH * 0.68);
+  bg.addColorStop(0, "#fffdf8");
+  bg.addColorStop(1, "#fdeee6");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CW, CH);
 
-  // the letter's own sheet + its shadow
-  const sw = CW - 2 * INSET;
-  const sh = CH - 2 * INSET;
-  const sheet = letterPaper(sw, sh);
-  const M = LETTER_MARGIN;
-  ctx.drawImage(sheet.shadow, INSET - M, INSET - M, sw + 2 * M, sh + 2 * M);
-  ctx.drawImage(sheet.face, INSET, INSET, sw, sh);
+  // right-hand bouquets are mirrored, as on the page
+  const flower = (img, x, y, w, mirror) => {
+    ctx.save();
+    if (mirror) {
+      ctx.translate(CW, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(img, x, y, w, (w * img.height) / img.width);
+    ctx.restore();
+  };
+  flower(hangA, -44, -34, 218);
+  flower(hangB, -44, -34, 218, true);
+  flower(cornerA, -50, CH - 208, 256);
+  flower(cornerB, -50, CH - 208, 256, true);
 
-  const line = (text, y, font, color, max = sw - 60) => {
+  const line = (text, y, font, color, max = 400) => {
     ctx.font = font;
     ctx.fillStyle = color;
     ctx.textAlign = "center";
     ctx.fillText(text, CW / 2, y, max);
   };
 
-  // without an addressee the block closes up (no hole where the name was)
-  const k = to ? 0 : 1;
-  line("ขอเรียนเชิญร่วมงานแต่งงาน", 96 + 10 * k, `400 15px ${SANS}`, MUTED);
-  foilMonogram(ctx, CW, couple, 50, 168 + 14 * k);
-  if (to) line(to, 222, `400 26px ${SCRIPT}`, INK_PEN);
-  line("♡", 262 - 22 * k, `400 14px ${SANS}`, ROSE);
+  if (to) line(to, 62, `400 26px ${SCRIPT}`, INK_PEN, 236);
+  drawNames(ctx, c, CW / 2, to ? 70 : 54, to ? 100 : 108, rose);
 
-  const d = -18 * k; // details, QR and footer rise with the heart
-  line(c.event_date_display, 308 + d, `400 20px ${SERIF}`, INK);
+  line("ขอเรียนเชิญร่วมงานแต่งงาน", 344, `500 19px ${SERIF}`, INK);
+  line(c.event_date_display, 378, `500 21px ${SERIF}`, ROSE);
   line(
     `เริ่มพิธี ${c.event_time_ceremony} น. · รับประทานอาหาร ${c.event_time_lunch} น.`,
-    342 + d,
+    408,
     `400 15px ${SANS}`,
     INK,
   );
   const venue = c.venue_name.match(/^(.+?)\s+(จังหวัด.+)$/);
   (venue ? [venue[1], venue[2]] : [c.venue_name]).forEach((v, i) =>
-    line(
-      i ? v : `ณ ${v.replace(/,\s*$/, "")}`,
-      372 + i * 22 + d,
-      `400 15px ${SANS}`,
-      INK,
-    ),
+    line(i ? v : `ณ ${v.replace(/,\s*$/, "")}`, 432 + i * 22, `400 15px ${SANS}`, INK),
   );
-  line(`การแต่งกาย: ${c.dress_code}`, 424 + d, `400 14px ${SANS}`, MUTED);
-
-  const qr = await loadImage(qrSrc);
-  ctx.drawImage(qr, CW / 2 - 62, 446 + d / 2, 124, 124);
-  line("สแกนเพื่อเปิดการ์ดและตอบรับ", 584 + d / 3, `400 12px ${SANS}`, MUTED);
+  line(`การแต่งกาย: ${c.dress_code}`, 480, `400 14px ${SANS}`, MUTED, 300);
   line(
     `กรุณาตอบรับภายในวันที่ ${c.rsvp_deadline_display}`,
-    614,
+    502,
     `500 13px ${SANS}`,
     ROSE,
+    290,
   );
+
+  const qr = await loadImage(qrSrc);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(CW / 2 - 62, 514, 124, 124, 10);
+  ctx.clip();
+  ctx.drawImage(qr, CW / 2 - 62, 514, 124, 124);
+  ctx.restore();
+  line("สแกนเพื่อเปิดการ์ดและตอบรับ", 658, `400 12px ${SANS}`, MUTED, 170);
   return canvas;
 }
 
@@ -129,9 +145,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const input = $("guest-name");
   const previewImg = $("line-preview-img");
   const thumb = $("card-thumb");
-  // /api/og-image only exists on Vercel — dev falls back to the plain envelope
+  // /api/og-image only exists on Vercel — dev falls back to the plain cover
   previewImg.addEventListener("error", () => {
-    if (!previewImg.src.endsWith("/og-envelope.png")) previewImg.src = "/og-envelope.png";
+    if (!previewImg.src.endsWith(COVER)) previewImg.src = COVER;
   });
   $("line-preview-domain").textContent = window.location.host;
 
@@ -171,7 +187,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   injectConfig(await fetchConfig());
   const cfg = () => window.__weddingConfig;
-  $("invite-couple").textContent = `${cfg().groom_name} & ${cfg().bride_name}`;
+  $("invite-couple").innerHTML = nameLockup(cfg());
   document.title = `ส่งการ์ดเชิญ — ${cfg().groom_name} & ${cfg().bride_name}`;
 
   let drawToken = 0;
@@ -196,7 +212,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     slow = setTimeout(async () => {
       previewImg.src = name
         ? `/api/og-image?to=${encodeURIComponent(name)}`
-        : "/og-envelope.png";
+        : COVER;
       const token = ++drawToken;
       const canvas = await drawInviteCard(cfg(), name);
       if (token !== drawToken) return; // a newer name is being drawn

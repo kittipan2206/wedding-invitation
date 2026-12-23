@@ -80,7 +80,7 @@ function shortHash(str) {
 // (vite.config.js) so hosts without this function — Cloudflare Pages serves
 // the static index.html — still give crawlers a real title and image.
 // `to` = the ?to= guest: their name heads the title and the image is the
-// envelope addressed to them (api/og-image.js).
+// cover addressed to them (api/og-image.js).
 export function renderPage(html, cfg, live = null, to = "") {
   // After the wedding day, shared links read as a memory album, not an invite
   // (GAS may return event_date_iso as a full ISO datetime — take the date part)
@@ -116,12 +116,14 @@ export function renderPage(html, cfg, live = null, to = "") {
       cfg.venue_name,
       cfg.rsvp_deadline_display,
       postEvent ? "post" : "pre",
-      "envelope-1", // bump when the envelope capture changes
+      "garden-1", // bump when scripts/og-capture.mjs draws a new picture
     ].join("|"),
   );
   const image = guest
     ? `${new URL(baseImage).origin}/api/og-image?to=${encodeURIComponent(guest)}`
-    : baseImage;
+    : postEvent
+      ? `${new URL(baseImage).origin}/og-album.jpg`
+      : baseImage;
   const sep = image.includes("?") ? "&" : "?";
   const ogImage = escAttr(`${image}${sep}v=${ver}`);
 
