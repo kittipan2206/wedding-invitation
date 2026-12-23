@@ -9,7 +9,6 @@ import { initScrollNav } from "./js/scroll-nav.js";
 import { initShare } from "./js/share.js";
 import { initCursorSparkle } from "./js/cursor-sparkle.js";
 import { initFullscreen } from "./js/fullscreen.js";
-import { initTypewriter } from "./js/typewriter.js";
 import { initGuestbook } from "./js/guestbook.js";
 import { initGarden } from "./js/garden.js";
 import { initScrollFeel } from "./js/scroll-feel.js";
@@ -20,10 +19,11 @@ import { applyMemoryMode } from "./js/memory-mode.js";
 import { initHearts } from "./js/hearts.js";
 import { initIcsButton } from "./js/ics.js";
 import { initSmartCalendar } from "./js/smart-calendar.js";
-import { initPetalNames, assembleNames } from "./js/petal-names.js";
+import { initPetalNames } from "./js/petal-names.js";
+import { writeNames } from "./js/handwriting.js";
 import { applyPaperVars, whenIdle } from "./js/paper.js";
 import { salutation } from "./js/letter.js";
-import { fontsReady, want3D } from "./js/platform.js";
+import { fontsReady, raiseCurtain, want3D } from "./js/platform.js";
 
 
 const THREE_D_BUDGET_MS = 4000; // past this, the classic CSS envelope plays
@@ -32,7 +32,7 @@ function afterEnvelope() {
   initPetals();
   const musicBtn = document.getElementById("music-btn");
   if (musicBtn) musicBtn.style.display = "flex";
-  initTypewriter(".hero-date", { startDelay: 400, charDelay: 55 });
+  document.querySelector(".hero-date")?.classList.add("is-inked");
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -59,6 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     fontsReady().then(() => {
       const loader = document.getElementById("page-loader");
       if (loader) loader.classList.add("loader--hidden");
+      raiseCurtain();
     });
 
   const guestName = params.get("to");
@@ -66,7 +67,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const greet = document.querySelector(".guest-greeting");
     const nameEl = document.querySelector(".guest-name");
     if (greet && nameEl) {
-      nameEl.textContent = guestName;
+      nameEl.textContent = salutation(guestName).replace(/^ถึง\s*/, "");
       greet.style.display = "block";
     }
     // Address the envelope front to the guest — first thing they see
@@ -156,7 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         sessionStorage.setItem("envelope_opened", "1");
         afterEnvelope();
       },
-      { scene, onClosing: (o) => assembleNames(o) },
+      { scene, onClosing: () => writeNames(0.6) },
     );
   }
 });

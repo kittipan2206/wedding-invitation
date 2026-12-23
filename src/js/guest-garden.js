@@ -135,13 +135,9 @@ export function initGuestGarden() {
   document.addEventListener("keydown", (e) => e.key === "Escape" && closeNote());
   view.addEventListener("scroll", closeNote, { passive: true });
 
-  // the flowers come up out of the grass when it is on screen; the petals
-  // falling through the rest of the page stop here
+  // the flowers come up out of the grass when it is on screen
   new IntersectionObserver(
-    ([e]) => {
-      view.classList.toggle("is-up", e.isIntersecting);
-      document.body.classList.toggle("at-garden", e.isIntersecting);
-    },
+    ([e]) => view.classList.toggle("is-up", e.isIntersecting),
     { root: scroller, threshold: 0.15 },
   ).observe(view);
 }

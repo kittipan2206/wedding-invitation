@@ -48,15 +48,16 @@
 
 - A sealed envelope with a wax seal is shown on each new browser session
   (sessionStorage — closing the browser and returning replays the experience)
-- The couple's names are printed on the envelope front
-- With `?to=NAME`, the envelope front is addressed "ถึง คุณNAME" in the same
+- The couple's names are printed on the envelope front. With `?to=NAME` it
+  carries only the guest's name instead: "ถึง คุณNAME", large, in the same
   Thai handwriting as the letter (no doubled "คุณ" when the name already
   includes it)
 - The envelope is rendered in real 3D (WebGL) when the device supports it:
   one ivory cotton-paper stock with rounded die-cut corners and a seamed
   pocket, soft shadows between the layers, an irregular wax puddle with a
   stamped disc and raised heart, and the couple's names pressed in
-  rose-gold foil; it rests on a linen-toned surface
+  rose-gold foil; it rests on a linen-toned surface. On a desktop screen the
+  envelope and the letter are drawn larger
 - While idle, the envelope floats gently and tilts toward the pointer
   (desktop) — it faces the pointer: pointer up-right tips it up and to the
   right — or follows a finger drag (touch); light sweeps across the foil
@@ -106,7 +107,7 @@
 - The expanded letter shows a short personal note before the invitation
 - The wedding date appears top-right like a real letterhead
 - The letter is a smooth ivory sheet with square-cut corners and the
-  couple's names ("นนท์ & เมย์") pressed in rose-gold foil at the top centre;
+  couple's names ("Non & May") pressed in rose-gold foil at the top centre;
   it casts a soft shadow
 - With `?to=NAME` the salutation "ถึง คุณNAME" is handwritten onto the
   paper stroke by stroke in a Thai script hand (no doubled "คุณ" when the
@@ -117,6 +118,8 @@
 - While reading, the sheet leans toward the pointer (desktop) or a finger
   drag (touch) with a light sheen and shadow that move with it; it also
   follows the phone's tilt whenever the envelope does (see above)
+- The message is readable, and the "เปิดการ์ดเชิญ" button works on the first
+  tap, about a second after the sheet lies open — the pen may still be signing
 - Tapping anywhere on the paper completes all text instantly — the reveal
   never holds the guest hostage
 - With reduced-motion preference all text is simply shown at once
@@ -124,11 +127,8 @@
   the letter into the invitation page: the paper melts away outward from
   the point that was tapped (from the button for keyboard), its edge
   bleeding pastel watercolour (pink → lilac → blue), in about 1.2 seconds
-- Pigment shed by the dissolving edge turns into petals that fly up and
-  assemble into the couple's names in the hero, then settle into the real
-  text and drift away
 - Without WebGL the letter melts into the page as a simple fade;
-  with reduced-motion preference there is no dissolve and no petal flight
+  with reduced-motion preference there is no dissolve and no pen
 - Returning visitors (same session), the skip button, and `?goto=` links
   never see the letter
 - A music control button is visible on the envelope screen
@@ -138,10 +138,16 @@
 
 ### Hero Section
 
-- Couple names are one drawn piece: handwriting on two stepped lines over a
-  large pale "&", the long tail of the first ์ ending in a rose. They are
-  written in from left to right, then the rose opens (reduced-motion: already
-  written). The footer closes with the same piece
+- Couple names are one drawn piece: "Non" / "& May" in copperplate on two
+  stepped lines, with "นนท์ & เมย์" small beneath. No ornament. As the letter
+  melts away a pen writes them, one name after the other, in about two seconds
+  (reduced motion, and returning visitors: already written). The footer closes
+  with the same piece, without the Thai line
+- The English spelling lives in `config.js` (`groom_name_en`, `bride_name_en`);
+  the Thai names come from the config sheet
+- Under the names the date in figures, "28 . 02 . 2027" (from
+  `event_date_iso`): the same to every guest. The full Thai date is in the
+  letter, past the arches and on the details card
 - Tapping the names scatters them into petals that swirl and reassemble
   into the names (repeatable; ignored while already animating; disabled
   under reduced-motion preference)
@@ -149,34 +155,49 @@
   and flowers in front; any portrait photo fits. It shows config
   `hero_photo_url`; until that is set, a temporary photo chosen by the couple
   (`TEMP` in `hero-photo.js`). Without a gallery the names stand alone
-- The event date appears as a typewriter animation after envelope opens
+- With `?to=NAME` the hero greets "ถึง คุณNAME", same wording as the letter
+- After the envelope opens the event date comes up like ink through paper, the
+  whole line at once (reduced-motion: simply there)
+- Under the date two small links, "แผนที่" and "ตอบรับ", glide to the map and to
+  the RSVP form without changing the address (gone after the wedding day)
 - The whole page is a walk through a pastel flower garden: the names stand
   inside a frame of roses, cosmos and hydrangeas; scrolling away parts and
   enlarges the bouquets, as if walking in between them
 - Scrolling is free — the page never snaps to or holds on a section — and
   flower layers glide at their own pace, coming to rest just after the finger
-- The sky melts from blush to honey, mint, lilac and plain cream paper as the
-  guest scrolls,
-  and loose petals fall behind the text (never over words or form fields)
+- The garden is the backdrop of the hero and of the arches only. Every other
+  section is a sheet of plain paper laid over it, ivory and blush only; the
+  hero's stems disappear behind the first sheet. Every sheet is cut with the
+  same long shallow curve
+- A sheet moves a little slower than the one sliding over it, so the paper
+  really overlaps (browsers with scroll-driven animation; elsewhere, and with
+  reduced motion, the sheets simply follow one another). Loose petals fall in the garden, so never over information or forms
 - Between the countdown and the details the guest walks through flower
-  arches: each grows toward them as they scroll until they pass under it, and
-  the wedding date is on the other side: the day number nearly as wide as the
-  phone, flowers behind and in front of it, while petals drift in and settle
-  round it. "เชิญเข้ามาในวันของเรา" is gone before the date shows. It follows
-  the scroll both ways and never holds the page
+  arches: each grows toward them as they scroll until they pass under it. The
+  wedding date is in sight through the arches from the first step, small and
+  hazy, and grows until the day number is nearly as wide as the phone, flowers
+  behind and in front of it, while petals drift in and settle round it.
+  "เชิญเข้ามาในวันของเรา" hangs over the first arch and is gone once the guest
+  walks in. It follows the scroll both ways and never holds the page
+- The arches stand in a garden: a pale lawn to the horizon, a white runner
+  strewn with petals leading to the date, and beds of grass and flowers on both
+  sides that pass the guest as they walk. No arch hangs in the air
 - A few very large blooms, out of focus, slide past close to the lens
-- Scrolling has weight: flowers, cards and loose petals lag behind a fast
-  scroll, swing once and settle. A mouse wheel or trackpad glides; touch
+- Scrolling has weight: flowers and loose petals lag behind a fast scroll,
+  swing once and settle. Cards, forms and text stay still, and text is fully
+  there within half a second of coming into view. A mouse wheel or trackpad glides; touch
   scrolling is the phone's own, untouched
-- Vines grow up the edges of the cards as they arrive
+- Flowers keep to a few places: the photo arch and the four corners of the hero,
+  the arches, one bouquet at the top of the details and of the guestbook, one
+  vine up the details card and one up the reply form. None float on their own
 - On a phone the music button tucks to the side from the details to the gallery
 - Reduced-motion: flowers stay in place, no falling petals, the date already
-  standing in its flowers, native wheel scrolling; the sky still changes colour
+  standing in its flowers, native wheel scrolling
 
 ### Countdown
 
 - A live countdown shows days, hours, minutes, and seconds until the wedding
-- The countdown updates every second
+- The countdown updates every second; the four cards stand in one straight row
 - Each number sits on an ivory split-flap card: when it changes, the top
   half folds down and the new bottom half drops into place, like an old
   station departure board (reduced-motion: the number simply changes)
@@ -317,6 +338,9 @@
 - As the section scrolls in, the polaroids stand up one after another from
   lying flat on the table (reduced-motion: they are simply there, slightly
   tilted)
+- Each is blank film until it is looked at, then its picture comes up over
+  about two seconds (reduced-motion: already developed)
+- A photo that fails to load is tried once more, then its polaroid is removed
 - Clicking a photo opens a fullscreen photo viewer (PhotoSwipe)
 - The viewer supports pinch / double-tap / wheel zoom, drag-to-close, momentum
   swipe, arrow buttons, a photo counter, and the admin caption
@@ -346,7 +370,7 @@
 
 ### Footer
 
-- Couple names and date are displayed
+- Couple names are displayed, and the date in figures, as in the hero
 - Plain cream paper with a strip of green grass; the only flowers are the
   guests' own (see Guests' Garden). No sunset, glow, fireflies or falling
   petals here

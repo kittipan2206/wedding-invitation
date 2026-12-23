@@ -10,14 +10,15 @@
 //                  draws the envelope, flies the card onto the letter and
 //                  dissolves the letter away; the DOM here keeps the tap
 //                  target, the readable letter and all reading logic.
-// opts.onClosing — called with { origin, growRadius } the moment the guest
-//                  closes the letter (petal names start from there).
+// opts.onClosing — called the moment the guest closes the letter (the pen
+//                  starts on the hero's names).
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { letterContent } from "./letter.js";
 import { autoplayMusic } from "./music.js";
 import { letterPaper, canvasURL, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
+import { scriptNames } from "./config.js";
 import {
   needsMotionPrompt,
   onTilt,
@@ -58,9 +59,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
   // Personalize from live config: card monogram + letter text (?to= greeting)
   const c = window.__weddingConfig;
   const namesEl = overlay.querySelector(".env-letter-names");
-  if (namesEl && c?.groom_name && c?.bride_name) {
-    namesEl.textContent = `${c.groom_name} & ${c.bride_name}`;
-  }
+  if (namesEl && c) namesEl.textContent = scriptNames(c);
   const guestName = new URLSearchParams(window.location.search).get("to");
   const content = letterContent(c, guestName);
   const dateEl = overlay.querySelector(".letter-date");
@@ -81,6 +80,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
   let closing = false;
   let revealTl = null;
   let revealed = false;
+  let canClose = false; // the button is up, the pen may still be writing
 
   // ── Idle life: gentle float + seal breathing (transform-only = GPU) ──
   const idle = gsap.timeline({
@@ -216,9 +216,8 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
     if (!r.width || key === paperSize) return;
     paperSize = key;
-    // the couple's names pressed in foil at the top, e.g. "นนท์ & เมย์"
-    const names =
-      c?.groom_name && c?.bride_name ? `${c.groom_name} & ${c.bride_name}` : "";
+    // the couple's names pressed in foil at the top, e.g. "Non & May"
+    const names = c ? scriptNames(c) : "";
     const paper = letterPaper(r.width, r.height, names);
     scene?.setLetterPaper(paper);
     // two PNG encodes (the sheet needs alpha: it's also the mask) — one
@@ -359,7 +358,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     if (scene && !reduceMotion) {
       // the sheet settles flat first — the WebGL copy is drawn untilted
       letterTiltTo(0, 0, 0.18).then(() => {
-        onClosing?.({ origin, growRadius: scene.growRadius });
+        onClosing?.();
         // WebGL repaints overlay + sheet and melts them away from the
         // tap; the DOM keeps only the text floating above, which fades out
         const rect = letter.getBoundingClientRect();
@@ -375,7 +374,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       return;
     }
 
-    onClosing?.({ origin });
+    onClosing?.();
     // The letter grows toward the viewer and melts into the invitation
     gsap
       .timeline({ onComplete: () => finish(false) })
@@ -398,7 +397,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     letter.addEventListener(
       "click",
       (e) => {
-        if (revealed) return;
+        if (revealed || (canClose && continueBtn?.contains(e.target))) return;
         e.stopPropagation();
         completeReveal();
       },
@@ -419,15 +418,24 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
         revealed = true;
       },
     });
+    // a long name is written faster, not for longer
+    const pen = (el, text) => {
+      if (!el) return gsap.timeline();
+      const tw = writeTween(el, text);
+      return tw.duration(Math.min(tw.duration(), 1.1));
+    };
     revealTl
       // letterhead date settles in first
       .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1)
       // your name is written onto the paper in front of you, pen on paper
-      .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.05)
-      // the message itself fades in as one readable block
-      .to(bodyEl, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, ">")
-      // ...and it is signed by hand
-      .add(signEl ? writeTween(signEl, content.sign) : gsap.timeline(), ">+0.2")
+      .add(pen(toEl, content.to), 0.05)
+      // the message is there to read while the pen is still moving…
+      .to(bodyEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.3)
+      // …and so is the way on: nobody has to wait for the signature
+      .call(() => (canClose = true), null, 0.8)
+      .to(continueBtn, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.8)
+      // it is signed by hand
+      .add(pen(signEl, content.sign), 1)
       // ...and the little wax stamp presses down beside it
       .fromTo(
         stampEl,
@@ -440,11 +448,6 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
           ease: "back.out(2.5)",
         },
         ">-0.05",
-      )
-      .to(
-        continueBtn,
-        { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
-        ">+0.15",
       );
   }
 
@@ -558,6 +561,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     }
 
     const tl = gsap.timeline({ defaults: { force3D: true } });
+    tl.timeScale(1.2);
 
     tl
       // settle any pointer tilt so the flap rotation reads clean

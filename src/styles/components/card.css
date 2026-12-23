@@ -32,7 +32,7 @@ body.card-page {
   padding: 8px 8px 4px;
 }
 
-.invite-head .name-lockup { --s: 74px; }
+.invite-head .name-lockup { --s: 82px; }
 
 .invite-title {
   font-family: var(--font-sans);

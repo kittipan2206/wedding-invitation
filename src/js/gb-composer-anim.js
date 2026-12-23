@@ -110,11 +110,9 @@ export function playGuestbookSendAnimation(card, onDone) {
   flipFromRect(fromRect, card, { duration: 0.6, fade: false }).then(() => {
     card.classList.remove("gb-entry--flying");
     onDone();
-    // Layout above the feed just changed (thanks card replaced the slot),
-    // so settle the view on the guest's own card — "there it is, on the
-    // board" — instead of letting scroll-snap pick a spot
-    setTimeout(() => {
-      card.scrollIntoView({ block: "center", behavior: "smooth" });
-    }, 80);
+    // Layout above the feed just changed (thanks card replaced the slot), so
+    // settle the view on the guest's own card. At once: any later and it would
+    // overrule a guest already on the way to their flower
+    card.scrollIntoView({ block: "center", behavior: "smooth" });
   });
 }

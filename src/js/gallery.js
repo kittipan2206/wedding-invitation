@@ -87,7 +87,21 @@ function releaseImg(img) {
   if (!img.src || !img.complete) return;
   // aspect-ratio is already set on img when it loaded — no extra height work needed
   img.dataset.src = img.src;
-  img.src = "";
+  img.removeAttribute("src");
+}
+
+// One more try after a moment (the photo host turns bursts of guests away),
+// then `giveUp`. Never `src = ""`: that is itself an error, so an error handler
+// doing it calls itself for ever and eats the guest's battery.
+export function onPhotoFail(img, giveUp) {
+  let retried = false;
+  img.addEventListener("error", () => {
+    const { src } = img;
+    img.removeAttribute("src");
+    if (retried) return giveUp();
+    retried = true;
+    setTimeout(() => (img.src = src), 3000);
+  });
 }
 
 function getColCount(containerId) {
@@ -104,7 +118,7 @@ function renderGrid(photos, containerId, clickCallback) {
   // Free memory from previously loaded images before re-rendering
   grid.querySelectorAll("img").forEach((img) => {
     _imgObserver?.unobserve(img);
-    img.src = "";
+    img.removeAttribute("src");
   });
 
   if (photos.length === 0) {
@@ -150,8 +164,7 @@ function renderGrid(photos, containerId, clickCallback) {
         photo._h = img.naturalHeight;
       }
     });
-    img.addEventListener("error", () => {
-      img.src = "";
+    onPhotoFail(img, () => {
       img.style.minHeight = "120px";
       img.style.background = "rgba(201,184,232,0.15)";
     });
@@ -475,11 +488,21 @@ function renderPolaroidStrip(photos, containerId, clickCallback) {
 
   grid.querySelectorAll("img").forEach((img) => {
     _imgObserver?.unobserve(img);
-    img.src = "";
+    img.removeAttribute("src");
   });
 
   grid.classList.add("polaroid-strip");
   grid.innerHTML = "";
+
+  const develop = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        develop.unobserve(e.target);
+        e.target.classList.add("is-developed");
+      }),
+    { threshold: 0.35 },
+  );
 
   photos.forEach((photo, i) => {
     const item = document.createElement("div");
@@ -500,10 +523,9 @@ function renderPolaroidStrip(photos, containerId, clickCallback) {
         photo._w = img.naturalWidth;
         photo._h = img.naturalHeight;
       }
+      develop.observe(item); // the picture comes up once someone is looking
     });
-    img.addEventListener("error", () => {
-      img.src = "";
-    });
+    onPhotoFail(img, () => item.remove()); // no blank film left on the table
 
     const sizedUrl = getSizedUrl(photo.url, 600);
     if (_imgObserver) {

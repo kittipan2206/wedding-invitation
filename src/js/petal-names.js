@@ -1,8 +1,5 @@
-// Petals that assemble into the couple's names in the hero.
-//  - assembleNames({ origin, growRadius }) — intro: petals peel off the
-//    dissolving letter's edge (a ring growing from `origin`) and fly into
-//    the names, then the real text fades in and the petals drift away
-//  - tapping the names scatters them into petals that swirl back (toy)
+// Toy: tapping the couple's names in the hero scatters them into petals that
+// swirl back into place.
 // Canvas 2D only; targets are sampled from the names drawn at their DOM
 // rects in a heavier weight (the real 300-weight strokes are too thin to
 // read as petals — ไม้ทัณฑฆาต would vanish).
@@ -82,8 +79,6 @@ export function sampleNameTargets(namesEl, count) {
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   parts.forEach((el) => {
-    // the letters themselves, not the element: its padding is lopsided to
-    // leave room for the long tail of the ์
     const range = document.createRange();
     range.selectNodeContents(el);
     const r = range.getBoundingClientRect();
@@ -124,9 +119,9 @@ export function sampleNameTargets(namesEl, count) {
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
 
-// petals: [{ sx, sy, tx, ty, delay, born? }] — animates start → target,
+// petals: [{ sx, sy, tx, ty, delay }] — animates start → target,
 // holds, fades the DOM names in, then lets the petals fall away
-function run(namesEl, petals, step, onDone) {
+function run(namesEl, petals, step) {
   const dpr = setupCanvas();
   const size = Math.max(3, step * 0.95);
   sprites = makeSprites(Math.ceil(size * dpr));
@@ -167,20 +162,17 @@ function run(namesEl, petals, step, onDone) {
       canvas.style.display = "none";
       namesEl.style.transition = "";
       running = false;
-      onDone?.();
-      return;
+          return;
     }
 
     for (const p of petals) {
       const k = clamp01((t - p.delay) / FLY);
-      if (k <= 0 && p.born) continue; // not peeled off the edge yet
       const e = easeOutCubic(k);
       const u = 1 - e;
       let x = u * u * p.sx + 2 * u * e * p.cx + e * e * p.tx;
       let y = u * u * p.sy + 2 * u * e * p.cy + e * e * (p.ty + scrollDy);
       let rot = p.rot0 + p.spin * (1 - e) + p.restRot * e;
-      let alpha = p.born ? clamp01(k * 4) : 1;
-      let scale = p.born ? 0.4 + 0.6 * clamp01(k * 2) : 1;
+      let alpha = 1;
       if (released) {
         const ft = t - lastArrive - HOLD;
         y += p.fallV * ft + 30 * ft * ft;
@@ -188,9 +180,9 @@ function run(namesEl, petals, step, onDone) {
         rot += ft * p.spin * 0.3;
         alpha *= 1 - fadeT;
       }
-      // sprites are pre-rendered at device resolution: only rotate + scale
-      const cos = Math.cos(rot) * scale;
-      const sin = Math.sin(rot) * scale;
+      // sprites are pre-rendered at device resolution: only rotate
+      const cos = Math.cos(rot);
+      const sin = Math.sin(rot);
       ctx.globalAlpha = alpha;
       ctx.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
       ctx.drawImage(p.sprite, -p.sprite.width / 2, -p.sprite.height / 2);
@@ -199,36 +191,6 @@ function run(namesEl, petals, step, onDone) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-}
-
-// Intro: petals peel off a ring that grows from `origin` (the dissolving
-// letter's edge) and fly into the names.
-// growRadius(t) → ring radius (px) t seconds after the dissolve began.
-export function assembleNames({ origin, growRadius, peel = [0.12, 0.85] } = {}) {
-  const namesEl = document.querySelector(".hero-names");
-  if (!namesEl || running || reduceMotion()) return false;
-  const sample = sampleNameTargets(namesEl, petalCount());
-  if (!sample.points?.length) return false;
-  running = true;
-  namesEl.style.transition = "";
-  namesEl.style.opacity = "0";
-  const o = origin || { x: innerWidth / 2, y: innerHeight * 0.6 };
-  const grow = growRadius || ((t) => t * Math.hypot(innerWidth, innerHeight));
-  const petals = sample.points.map((pt) => {
-    const delay = peel[0] + Math.random() * (peel[1] - peel[0]);
-    const a = Math.random() * Math.PI * 2;
-    const r = grow(delay);
-    return {
-      sx: o.x + Math.cos(a) * r,
-      sy: o.y + Math.sin(a) * r,
-      tx: pt.x,
-      ty: pt.y,
-      delay,
-      born: true,
-    };
-  });
-  run(namesEl, petals, sample.step);
-  return true;
 }
 
 // Toy: the names burst into petals around the tap and swirl back

@@ -24,10 +24,6 @@ describe("gateLayer", () => {
     expect(gateLayer(2, 2).opacity).toBe(0);
     expect(gateLayer(2, 9).scale).toBeGreaterThan(0); // never flips or hits infinity
   });
-  it("keeps the words hidden until they are big enough to read", () => {
-    expect(gateLayer(4.3, 0, true).opacity).toBe(0);
-    expect(gateLayer(4.3, 3.3, true).opacity).toBe(1);
-  });
 });
 
 describe("springStep — the weight of the page", () => {

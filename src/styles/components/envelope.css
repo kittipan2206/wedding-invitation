@@ -97,8 +97,8 @@
   width: min(88vw, 420px);
   height: -webkit-fit-content;
   height: fit-content;
-  /* top room for the foil monogram paper.js presses at MONOGRAM_Y */
-  padding: 58px clamp(26px, 6vw, 42px) clamp(34px, 7vw, 50px);
+  /* top room for the foil monogram paper.js presses there */
+  padding: 78px clamp(26px, 6vw, 42px) clamp(34px, 7vw, 50px);
   text-align: left;
   /* The sheet itself is drawn by ::after (smooth card from
      paper.js — the same canvas the WebGL card lands as) and its shadow by
@@ -165,9 +165,9 @@
 }
 
 .env-letter-names {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 21px;
+  font-family: "Pinyon Script", cursive;
+  font-size: 31px;
+  line-height: 1.2;
   color: var(--color-text);
 }
 
@@ -226,15 +226,15 @@
 }
 
 .env-couple {
-  font-family: "Charmonman", "Trirong", serif;
-  font-size: 18px;
-  font-weight: 700;
+  font-family: "Pinyon Script", cursive;
+  font-size: 28px;
+  line-height: 1.2;
   color: #b27f72; /* rose-gold foil, flat in the CSS fallback */
 }
 
 .env-to[style*="block"] + .env-couple {
-  font-size: 14px;
-  margin-top: 9px;
+  font-size: 22px;
+  margin-top: 6px;
 }
 
 /* ── Flap: parent rotates (GSAP), two clipped faces + backface culling

@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- the photo host counts requests per referring site and turns busy ones away -->
+    <meta name="referrer" content="same-origin" />
     <title>{{og_title}}</title>
     <meta name="description" content="{{og_description}}" />
     <meta property="og:title" content="{{og_title}}" />
@@ -32,7 +34,7 @@
          fontsReady) so it never draws in a fallback face -->
     <link
       id="fonts-css"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@400&family=Pinyon+Script&display=swap"
       rel="stylesheet"
       media="print"
     />
@@ -45,7 +47,7 @@
         setTimeout(on, 4000); // never hold the page hostage
       });
     </script>
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@700&display=swap" rel="stylesheet" /></noscript>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@400&family=Pinyon+Script&display=swap" rel="stylesheet" /></noscript>
     <!-- Critical inline CSS: loader renders before external CSS loads (prevents FOUC) -->
     <style>
       #page-loader {
@@ -70,10 +72,10 @@
       }
 
       .loader-title {
-        font-family: "Charmonman", "Trirong", serif;
-        font-size: clamp(32px, 6vw, 48px);
-        font-weight: 700;
-        line-height: 1.7;
+        font-family: "Pinyon Script", cursive;
+        font-size: clamp(46px, 8vw, 66px);
+        font-weight: 400;
+        line-height: 1.4;
         color: #8d3a57;
         letter-spacing: 0;
       }
@@ -145,13 +147,11 @@
         <div class="loader-petal"></div>
         <div class="loader-petal"></div>
       </div>
-      <p id="loader-title" class="loader-title">นนท์ &amp; เมย์</p>
+      <p id="loader-title" class="loader-title">Non &amp; May</p>
       <p class="loader-sub">กำลังโหลด…</p>
     </div>
 
-    <div class="bg-gradient" aria-hidden="true">
-      <i class="sky" data-sky="countdown"></i><i class="sky" data-sky="rsvp"></i><i class="sky" data-sky="guestbook"></i><i class="sky" data-sky="footer"></i>
-    </div>
+    <div class="bg-gradient" aria-hidden="true"></div>
 
     <!-- ENVELOPE OVERLAY -->
     <div id="envelope-overlay">
@@ -179,7 +179,7 @@
                transition via GSAP Flip) into the readable personal letter -->
           <div class="env-letter">
             <div class="env-letter-inner" aria-hidden="true">
-              <p class="env-letter-names">นนท์ &amp; เมย์</p>
+              <p class="env-letter-names">Non &amp; May</p>
               <span class="env-letter-rule"></span>
               <p class="env-letter-sub">Wedding Invitation</p>
             </div>
@@ -211,7 +211,7 @@
           <!-- Address on envelope front: guest name (from ?to=) + couple names -->
           <div class="env-address" aria-hidden="true">
             <p class="env-to" style="display: none"></p>
-            <p class="env-couple">นนท์ &amp; เมย์</p>
+            <p class="env-couple">Non &amp; May</p>
           </div>
 
           <!-- Flap: two faces (front + patterned liner) so the 3D flip reveals
@@ -276,7 +276,7 @@
       <!-- HERO -->
       <section id="hero">
         <div class="garden garden--hero" aria-hidden="true">
-          <div class="g g-meadow g-far" data-move="10,0,1.04"><img src="/garden/meadow-back.webp" alt="" /></div>
+          <div class="g g-meadow g-far" data-move="10,0,1.04"><img fetchpriority="low" src="/garden/meadow-back.webp" alt="" /></div>
           <div class="g g-tl g-hang" data-move="-14,-10,1.12"><img src="/garden/hang-a.webp" alt="" /></div>
           <div class="g g-tr g-hang" data-move="-14,10,1.12"><img src="/garden/hang-b.webp" alt="" /></div>
         </div>
@@ -288,37 +288,28 @@
         <!-- Couple portrait (arch frame) — shown by hero-photo.js when a photo exists -->
         <div class="hero-photo" style="display: none" aria-hidden="true">
           <div class="hero-arch">
-            <img class="hero-arch-leaves" src="/garden/frame-back.webp" alt="" />
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-back.webp" alt="" />
             <div class="hero-arch-pic"><img id="hero-photo-img" alt="" /></div>
-            <img class="hero-arch-leaves" src="/garden/frame-front.webp" alt="" />
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-front.webp" alt="" />
           </div>
         </div>
 
         <p class="guest-greeting" style="display: none">
-          เรียน <span class="guest-name"></span>
+          ถึง <span class="guest-name"></span>
         </p>
         <p class="hero-badge" lang="en">
           <span class="hero-badge-line"></span>Wedding Invitation<span
             class="hero-badge-line"
           ></span>
         </p>
-        <h1 class="hero-names name-lockup">
-          <span class="hero-name hero-name--first foil">นนท์</span>
-          <span class="ampersand-wrap" aria-hidden="true">
-            <span class="ampersand-rule"></span>
-            <span class="ampersand">&amp;</span>
-            <span class="ampersand-rule"></span>
-          </span>
-          <span class="hero-name hero-name--second foil">เมย์</span>
-        </h1>
+        <h1 class="hero-names name-lockup"><span class="hero-name hero-name--first">Non</span> <span class="ampersand">&amp;</span> <span class="hero-name hero-name--second">May</span> <span class="names-th">นนท์ &amp; เมย์</span></h1>
         <div class="hero-date-frame">
-          <span class="hero-date-rule"></span>
-          <p
-            class="hero-date"
-            data-typewriter="วันเสาร์ที่ 15 มีนาคม พ.ศ. 2569"
-          ></p>
-          <span class="hero-date-rule"></span>
+          <p class="hero-date">28 . 02 . 2027</p>
         </div>
+        <nav class="hero-links" aria-label="ทางลัด">
+          <a href="#map-card">แผนที่</a>
+          <a href="#rsvp">ตอบรับ</a>
+        </nav>
 
         <div class="hero-scroll-hint" aria-hidden="true">
           <span>เลื่อนลง</span>
@@ -331,9 +322,9 @@
         <div class="garden garden--countdown" aria-hidden="true">
           <div class="g g-bl g-soft" data-move="-10,-6,1.06"><img src="/garden/corner-c.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <h2 class="countdown-heading ink reveal reveal-delay-1">ยังมีเวลาอีก…</h2>
+        <h2 class="countdown-heading ink reveal">ยังมีเวลาอีก…</h2>
         <!-- Opens a little more every day, full bloom on the wedding day (garden.js) -->
-        <div class="bloom reveal reveal-delay-1">
+        <div class="bloom reveal">
           <canvas id="bloom" width="420" height="564" aria-hidden="true"></canvas>
           <p class="bloom-note">ดอกนี้จะบานเต็มที่ในวันงานของเรา</p>
         </div>
@@ -396,6 +387,7 @@
       <!-- GATE — walk through the flower arches into the day (garden.js) -->
       <div id="gate">
         <div class="gate-view">
+          <div class="gate-ground" aria-hidden="true"></div>
           <canvas id="gate-arches" aria-hidden="true"></canvas>
           <p class="gate-line">เชิญเข้ามา<br />ในวันของเรา</p>
           <!-- the date, waiting past the last arch (config.js fills it in) -->
@@ -417,17 +409,12 @@
           <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <!-- out-of-focus blooms close to the lens, sliding past quickly -->
-        <div class="garden garden--front" aria-hidden="true">
-          <div class="g g-near g-near--1" data-move="-170,0,1"><img src="/garden/near-pink.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-near g-near--2" data-move="-210,0,1"><img src="/garden/near-lilac.webp" alt="" loading="lazy" decoding="async" /></div>
-        </div>
         <div class="day-grid">
         <div>
-        <h2 class="details-heading ink reveal reveal-delay-1">วันและสถานที่</h2>
+        <h2 class="details-heading ink reveal">วันและสถานที่</h2>
         <div class="details-cards">
-          <img class="vine vine--l" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <img class="vine vine--r vine--down" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <div class="detail-card reveal reveal-delay-1">
+          <img class="vine vine--down" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <div class="detail-card reveal">
             <h3>วันและเวลา</h3>
             <p id="dc-date">วันเสาร์ที่ 15 มีนาคม พ.ศ. 2569</p>
             <p id="dc-time" class="detail-times">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
@@ -635,7 +622,7 @@
 
       <!-- RSVP -->
       <section id="rsvp">
-        <h2 class="rsvp-heading ink reveal reveal-delay-1">มางานของเรานะ</h2>
+        <h2 class="rsvp-heading ink reveal">มางานของเรานะ</h2>
         <p class="rsvp-sub reveal reveal-delay-2" id="rsvp-deadline-text">
           กรุณาตอบรับภายในวันที่ 28 กุมภาพันธ์ 2569
         </p>
@@ -899,44 +886,14 @@
         <!-- Mini envelope for the "mail the reply" send animation.
              Reuses the main envelope's component classes (same 280×200
              coordinate system); rsvp-send-anim.js drives the timeline. -->
-        <div class="rsvp-send-env" id="rsvp-send-env" aria-hidden="true">
-          <div class="env-back"></div>
-          <div class="env-letter">
-            <div class="env-letter-inner">
-              <p class="env-letter-sub">คำตอบของคุณ</p>
-            </div>
-          </div>
-          <div class="env-pocket"></div>
-          <div class="env-address">
-            <p class="env-to" style="display: block">ถึง</p>
-            <p class="env-couple">นนท์ &amp; เมย์</p>
-          </div>
-          <div class="env-flap">
-            <div class="env-flap-face env-flap-front">
-              <div class="flap-dot flap-dot-c"></div>
-              <div class="flap-dot flap-dot-l"></div>
-              <div class="flap-dot flap-dot-r"></div>
-            </div>
-            <div class="env-flap-face env-flap-liner"></div>
-          </div>
-          <div class="env-seal">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z"
-                fill="white"
-                opacity="0.95"
-              />
-            </svg>
-          </div>
-        </div>
       </section>
 
       <!-- GUESTBOOK -->
       <section id="guestbook">
         <div class="garden garden--guestbook" aria-hidden="true">
-          <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-side-l g-at-top" data-move="-12,-4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <h2 class="guestbook-heading ink reveal reveal-delay-1">ฝากคำอวยพร</h2>
+        <h2 class="guestbook-heading ink reveal">ฝากคำอวยพร</h2>
         <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
           ฝากคำอวยพรให้นนท์ &amp; เมย์
         </p>
@@ -1009,78 +966,11 @@
 
         <!-- Composer: the slot expands into this letter paper (centered
              overlay + dim backdrop, same language as the personal letter) -->
-        <div id="gb-composer" class="gb-composer" aria-hidden="true">
-          <div class="gb-composer-backdrop" id="gb-composer-backdrop"></div>
-          <div
-            class="gb-composer-paper"
-            role="dialog"
-            aria-label="เขียนคำอวยพรถึงบ่าวสาว"
-          >
-            <button
-              id="gb-composer-close"
-              class="gb-composer-close"
-              type="button"
-              aria-label="ปิด"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-              >
-                <path d="M18 6 6 18M6 6l12 12" />
-              </svg>
-            </button>
-            <p class="gb-paper-to" id="gb-letter-to">ถึง นนท์ &amp; เมย์</p>
-            <span class="gb-paper-rule"></span>
-            <form id="guestbook-form" novalidate>
-              <div class="form-row">
-                <label class="form-label" for="gb-message"
-                  >คำอวยพร <span style="color: #c8888a">*</span></label
-                >
-                <textarea
-                  class="form-textarea"
-                  id="gb-message"
-                  placeholder="ขอให้รักกันยาวนาน…"
-                  rows="4"
-                  maxlength="300"
-                ></textarea>
-                <p class="char-counter" id="gb-char-counter">
-                  0 / 300 ตัวอักษร
-                </p>
-                <p class="field-error" id="gb-err-msg">กรุณากรอกคำอวยพร</p>
-              </div>
-              <div class="form-row">
-                <label class="form-label" for="gb-name"
-                  >จาก — ชื่อของท่าน
-                  <span style="color: #c8888a">*</span></label
-                >
-                <input
-                  class="form-input"
-                  type="text"
-                  id="gb-name"
-                  placeholder="ใส่ชื่อที่ต้องการให้แสดง"
-                  autocomplete="name"
-                />
-                <p class="field-error" id="gb-err-name">กรุณากรอกชื่อของท่าน</p>
-              </div>
-              <button type="submit" class="btn-submit">ส่งคำอวยพร</button>
-            </form>
-          </div>
-        </div>
       </section>
 
       <!-- GALLERY -->
       <section id="gallery">
-        <div class="garden garden--gallery" aria-hidden="true">
-          <div class="g g-one g-one--1" data-move="-60,0,1"><img src="/garden/one-lilac.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-one g-one--2" data-move="50,0,1"><img src="/garden/one-butter.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-one g-one--3" data-move="-40,0,1"><img src="/garden/one-pink.webp" alt="" loading="lazy" decoding="async" /></div>
-        </div>
-        <h2 class="gallery-heading ink reveal reveal-delay-1">ช่วงเวลาพิเศษ</h2>
+        <h2 class="gallery-heading ink reveal">ช่วงเวลาพิเศษ</h2>
         <div
           id="gallery-preview-grid"
           class="gallery-grid reveal reveal-delay-2"
@@ -1149,7 +1039,7 @@
           With love,
           <span id="footer-names" class="footer-names name-lockup"></span>
         </p>
-        <p id="footer-date" class="footer-sub">15 · 03 · 2569</p>
+        <p id="footer-date" class="footer-sub">28 . 02 . 2027</p>
         <p id="garden-hint" class="garden-hint">สวนนี้รอดอกแรกจากคุณ</p>
         <div class="footer-actions">
         <button type="button" id="plant-btn" class="footer-share-btn">ปลูกดอกไม้ของคุณ</button>
@@ -1197,6 +1087,101 @@
       </footer>
     </div>
     <!-- /.snap-wrap -->
+
+    <!-- Fixed layers of the reply form and the guestbook: outside the page, so no
+         later sheet of paper can cover them -->
+        <div class="rsvp-send-env" id="rsvp-send-env" aria-hidden="true">
+          <div class="env-back"></div>
+          <div class="env-letter">
+            <div class="env-letter-inner">
+              <p class="env-letter-sub">คำตอบของคุณ</p>
+            </div>
+          </div>
+          <div class="env-pocket"></div>
+          <div class="env-address">
+            <p class="env-to" style="display: block">ถึง</p>
+            <p class="env-couple">Non &amp; May</p>
+          </div>
+          <div class="env-flap">
+            <div class="env-flap-face env-flap-front">
+              <div class="flap-dot flap-dot-c"></div>
+              <div class="flap-dot flap-dot-l"></div>
+              <div class="flap-dot flap-dot-r"></div>
+            </div>
+            <div class="env-flap-face env-flap-liner"></div>
+          </div>
+          <div class="env-seal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z"
+                fill="white"
+                opacity="0.95"
+              />
+            </svg>
+          </div>
+        </div>
+        <div id="gb-composer" class="gb-composer" aria-hidden="true">
+          <div class="gb-composer-backdrop" id="gb-composer-backdrop"></div>
+          <div
+            class="gb-composer-paper"
+            role="dialog"
+            aria-label="เขียนคำอวยพรถึงบ่าวสาว"
+          >
+            <button
+              id="gb-composer-close"
+              class="gb-composer-close"
+              type="button"
+              aria-label="ปิด"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              >
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <p class="gb-paper-to" id="gb-letter-to">ถึง นนท์ &amp; เมย์</p>
+            <span class="gb-paper-rule"></span>
+            <form id="guestbook-form" novalidate>
+              <div class="form-row">
+                <label class="form-label" for="gb-message"
+                  >คำอวยพร <span style="color: #c8888a">*</span></label
+                >
+                <textarea
+                  class="form-textarea"
+                  id="gb-message"
+                  placeholder="ขอให้รักกันยาวนาน…"
+                  rows="4"
+                  maxlength="300"
+                ></textarea>
+                <p class="char-counter" id="gb-char-counter">
+                  0 / 300 ตัวอักษร
+                </p>
+                <p class="field-error" id="gb-err-msg">กรุณากรอกคำอวยพร</p>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="gb-name"
+                  >จาก — ชื่อของท่าน
+                  <span style="color: #c8888a">*</span></label
+                >
+                <input
+                  class="form-input"
+                  type="text"
+                  id="gb-name"
+                  placeholder="ใส่ชื่อที่ต้องการให้แสดง"
+                  autocomplete="name"
+                />
+                <p class="field-error" id="gb-err-name">กรุณากรอกชื่อของท่าน</p>
+              </div>
+              <button type="submit" class="btn-submit">ส่งคำอวยพร</button>
+            </form>
+          </div>
+        </div>
 
     <!-- SHARE MODAL -->
     <div id="share-modal" class="share-modal" aria-hidden="true">

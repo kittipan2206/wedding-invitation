@@ -37,9 +37,7 @@
   transform: none;
 }
 
-/* Hide on very small screens */
-@media (max-width: 480px) {
-  .scroll-nav {
-    right: 10px;
-  }
+/* no room beside the headings on a phone */
+@media (max-width: 760px) {
+  .scroll-nav { display: none; }
 }

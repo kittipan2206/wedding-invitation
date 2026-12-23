@@ -119,7 +119,7 @@ export function renderPage(html, cfg, live = null, to = "") {
       cfg.venue_name,
       cfg.rsvp_deadline_display,
       postEvent ? "post" : "pre",
-      "garden-1", // bump when scripts/og-capture.mjs draws a new picture
+      "garden-2", // bump when scripts/og-capture.mjs draws a new picture
     ].join("|"),
   );
   const image = guest

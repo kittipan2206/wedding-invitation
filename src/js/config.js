@@ -7,6 +7,9 @@ const SHEET_URL =
 export const CONFIG_DEFAULTS = {
   groom_name: "นนท์",
   bride_name: "เมย์",
+  // the drawn names; not in the sheet, so a rename there needs one here too
+  groom_name_en: "Non",
+  bride_name_en: "May",
   event_date_display: "วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570",
   event_date_iso: "2027-02-28",
   event_time_ceremony: "09:00",
@@ -56,12 +59,21 @@ export function normalizeConfigValues(data) {
   return out;
 }
 
-// The couple's names as one drawn piece: two lines over a pale "&"
-// (.name-lockup in garden.css; paper.js drawNames is the canvas twin). Reads as "นนท์ & เมย์".
+// The couple's names on one line of copperplate: envelope, letter, loader
+export const scriptNames = (c) => `${c.groom_name_en} & ${c.bride_name_en}`;
+
+// …and as one drawn piece: two stepped lines of copperplate, the "&" in the
+// step, the Thai names small beneath (.name-lockup in garden.css; paper.js
+// drawNames is the canvas twin)
 export const nameLockup = (c) =>
-  `<span class="hero-name hero-name--first foil">${c.groom_name}</span> ` +
-  `<span class="ampersand-wrap" aria-hidden="true"><span class="ampersand">&amp;</span></span> ` +
-  `<span class="hero-name hero-name--second foil">${c.bride_name}</span>`;
+  `<span class="hero-name hero-name--first">${c.groom_name_en}</span> ` +
+  `<span class="ampersand">&amp;</span> ` +
+  `<span class="hero-name hero-name--second">${c.bride_name_en}</span> ` +
+  `<span class="names-th">${c.groom_name} &amp; ${c.bride_name}</span>`;
+
+// "2027-02-28" → "28 . 02 . 2027": reads the same to every guest
+export const shortDate = (iso = "") =>
+  /^\d{4}-\d\d-\d\d$/.test(iso) ? iso.split("-").reverse().join(" . ") : "";
 
 // "วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570" → its three lines. A display text in
 // any other shape is kept whole under the day number from the ISO date.
@@ -221,10 +233,7 @@ export function injectConfig(cfg) {
 
   // Hero couple names
   const heroNames = document.querySelector(".hero-names");
-  if (heroNames) {
-
-    heroNames.innerHTML = nameLockup(c);
-  }
+  if (heroNames) heroNames.innerHTML = nameLockup(c);
 
   // Footer names + date
   const footerNames = document.getElementById("footer-names");
@@ -232,14 +241,10 @@ export function injectConfig(cfg) {
     footerNames.innerHTML = nameLockup(c);
 
   const footerDate = document.getElementById("footer-date");
-  if (footerDate && c.event_date_iso) {
-    const [yyyy, mm, dd] = c.event_date_iso.split("-");
-    if (dd && mm && yyyy) footerDate.textContent = `${dd} · ${mm} · ${yyyy}`;
-  }
+  if (footerDate) footerDate.textContent = shortDate(c.event_date_iso) || c.event_date_display;
 
-  // Hero date — typewriter reads attr when envelope opens
   const heroDate = document.querySelector(".hero-date");
-  if (heroDate) heroDate.setAttribute("data-typewriter", c.event_date_display);
+  if (heroDate) heroDate.textContent = shortDate(c.event_date_iso) || c.event_date_display;
 
   // Detail cards
   const dcDate = document.getElementById("dc-date");
@@ -283,7 +288,7 @@ export function injectConfig(cfg) {
 
   // Envelope fronts — couple names (main envelope + RSVP mail-away envelope)
   document.querySelectorAll(".env-couple").forEach((el) => {
-    el.textContent = `${c.groom_name} & ${c.bride_name}`;
+    el.textContent = scriptNames(c);
   });
 
   // RSVP reply-letter + guestbook composer letterheads
@@ -297,7 +302,7 @@ export function injectConfig(cfg) {
   // Loader title
   const loaderTitle = document.getElementById("loader-title");
   if (loaderTitle)
-    loaderTitle.textContent = `${c.groom_name} & ${c.bride_name}`;
+    loaderTitle.textContent = scriptNames(c);
 
   // Admin auth screen + topbar (if on admin page)
   const authSub = document.getElementById("auth-sub");
