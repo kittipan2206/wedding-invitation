@@ -76,9 +76,6 @@ export function initCountdown() {
     if (grid) grid.style.display = "none";
     if (heading) heading.style.display = "none";
 
-    // "นับถอยหลังสู่วันพิเศษ" no longer makes sense once the day has passed
-    const label = document.querySelector("#countdown .section-label");
-    if (label) label.textContent = "ขอบคุณจากใจ";
 
     const ended = document.getElementById("countdown-ended");
     if (ended) {
@@ -95,8 +92,6 @@ export function initCountdown() {
     if (grid) grid.style.display = "none";
     if (heading) heading.style.display = "none";
 
-    const label = document.querySelector("#countdown .section-label");
-    if (label) label.textContent = "วันที่รอคอยมาถึงแล้ว";
 
     const dayof = document.getElementById("countdown-dayof");
     if (dayof) {

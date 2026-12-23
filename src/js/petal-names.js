@@ -82,17 +82,22 @@ export function sampleNameTargets(namesEl, count) {
   c.textAlign = "center";
   c.textBaseline = "alphabetic";
   parts.forEach((el) => {
-    const r = el.getBoundingClientRect();
+    // the letters themselves, not the element: its padding is lopsided to
+    // leave room for the long tail of the ์
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
     const cs = getComputedStyle(el);
-    c.font = `${cs.fontStyle} 600 ${cs.fontSize} ${cs.fontFamily}`;
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const text = el.textContent.trim();
     const m = c.measureText(text);
-    const ascent = m.actualBoundingBoxAscent || parseFloat(cs.fontSize) * 0.7;
-    const descent = m.actualBoundingBoxDescent || 0;
-    // centre the ink box inside the element's box
     const cx = r.left + r.width / 2 - box.left + pad;
     const cy = r.top + r.height / 2 - box.top + pad;
-    c.fillText(text, cx, cy + (ascent - descent) / 2);
+    c.fillText(
+      text,
+      cx,
+      cy + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2,
+    );
   });
   const data = c.getImageData(0, 0, w, h).data;
   // pick a grid step that yields ~count points

@@ -15,7 +15,6 @@
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { letterContent } from "./letter.js";
-import { playCrack, playFlap, playSlide, preloadSfx } from "./sfx.js";
 import { autoplayMusic } from "./music.js";
 import { letterPaper, canvasURL, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
@@ -26,6 +25,7 @@ import {
   requestMotion,
 } from "./tilt.js";
 import { writeTween, loadScriptFont } from "./handwriting.js";
+import { burstBloom } from "./bloom.js";
 
 gsap.registerPlugin(Flip);
 
@@ -48,6 +48,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
   const seal = overlay.querySelector(".env-seal");
   const particles = overlay.querySelector(".env-particles");
   const label = overlay.querySelector(".envelope-label");
+  const lowFlowers = overlay.querySelectorAll(".env-garden .g-bl, .env-garden .g-br");
   const skipBtn = document.getElementById("env-skip-btn");
 
   const reduceMotion = window.matchMedia(
@@ -192,9 +193,6 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       { opacity: 0, duration: 0.35, onComplete: () => (pill.hidden = true) },
     );
   }
-
-  // Decode the foley while the guest looks at the envelope
-  preloadSfx();
 
   // ── Letter sheet: smooth wedding card. The DOM letter and the WebGL
   // card draw the SAME generated canvases (paper.js), so the hand-off and
@@ -354,6 +352,8 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     document.removeEventListener("keydown", onLetterKeydown);
     overlay.removeEventListener("click", onOverlayTap);
     const origin = closeOrigin(e);
+    // back to exactly where the hero's own flowers stand
+    gsap.to(lowFlowers, { yPercent: 0, duration: 1.1, ease: "power2.out", overwrite: true });
     wireLetterTilt(false);
 
     if (scene && !reduceMotion) {
@@ -421,9 +421,9 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     });
     revealTl
       // letterhead date settles in first
-      .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.4)
+      .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1)
       // your name is written onto the paper in front of you, pen on paper
-      .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.7)
+      .add(toEl ? writeTween(toEl, content.to) : gsap.timeline(), 0.05)
       // the message itself fades in as one readable block
       .to(bodyEl, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" }, ">")
       // ...and it is signed by hand
@@ -524,17 +524,18 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
 
     // Haptic tick on the seal crack (Android)
     if (navigator.vibrate) navigator.vibrate(10);
-    // Sound: crack, then paper as the flap opens and the card slides out.
-    // This tap is the user gesture iOS needs — music starts here and
-    // swells in as the letter opens
-    // (scheduled on the audio clock: iOS only unlocks audio synchronously
-    // inside the tap, never from a setTimeout)
-    playCrack(reduceMotion ? 0 : 0.16);
     if (!reduceMotion) {
-      playFlap(0.45);
-      playSlide(1.15);
+      // petals kept inside with the letter puff out as the flap goes over,
+      // and the garden leans back to make room for the letter
+      gsap.delayedCall(0.8, () => {
+        const r = body.getBoundingClientRect();
+        burstBloom(r.left + r.width / 2, r.top + 10, { n: 30, reach: 190 });
+      });
+      gsap.to(lowFlowers, { yPercent: 22, duration: 1.6, delay: 2.1, ease: "power2.inOut" });
     }
-    autoplayMusic({ delay: reduceMotion ? 0 : 2.3 });
+    // This tap is the user gesture iOS needs, so music must start here,
+    // synchronously; it swells in while the seal breaks
+    autoplayMusic({ duration: 3000 });
 
     if (reduceMotion) {
       // No theatrics — jump straight to the readable letter

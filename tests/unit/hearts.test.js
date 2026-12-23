@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { initHearts } from "../../src/js/hearts.js";
+import { initHearts, WREATH } from "../../src/js/hearts.js";
 
 vi.mock("../../src/js/bloom.js", () => ({ burstBloom: vi.fn() }));
 
@@ -22,6 +22,7 @@ function postsOf(fetchMock) {
 
 describe("initHearts — backend capability gating + batching", () => {
   beforeEach(() => {
+    localStorage.clear();
     setupDOM();
     vi.useFakeTimers();
   });
@@ -132,5 +133,26 @@ describe("initHearts — backend capability gating + batching", () => {
     expect(document.querySelector(".heart-count-wrap").style.display).toBe(
       "none",
     );
+  });
+
+  it("adds one flower per tap until the wreath is full, and remembers it", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    const page = () =>
+      document.body.insertAdjacentHTML("beforeend", '<div id="heart-wreath"></div><p id="heart-hint"></p>');
+    const flowers = () => document.querySelectorAll(".wreath-flower").length;
+    page();
+    initHearts();
+    const btn = document.getElementById("send-heart-btn");
+    btn.click();
+    btn.click();
+    expect(flowers()).toBe(2);
+    expect(document.getElementById("heart-hint").textContent).toContain(String(WREATH.length - 2));
+    for (let i = 0; i < 20; i++) btn.click();
+    expect(flowers()).toBe(WREATH.length);
+
+    setupDOM(); // next visit
+    page();
+    initHearts();
+    expect(flowers()).toBe(WREATH.length);
   });
 });

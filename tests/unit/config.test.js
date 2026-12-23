@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { CONFIG_DEFAULTS, CONFIG_WAIT_MS, injectConfig, fetchConfig } from "../../src/js/config.js";
+import { CONFIG_DEFAULTS, CONFIG_WAIT_MS, injectConfig, fetchConfig, splitDate } from "../../src/js/config.js";
 
 // ─── injectConfig ────────────────────────────────────────────────────────────
 
@@ -262,5 +262,22 @@ describe("fetchConfig — first visit never hangs on GAS", () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ groom_name: "บอล" }) });
     await fetchConfig();
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("splitDate", () => {
+  it("splits the display date into its three lines", () => {
+    expect(splitDate("วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570", "2027-02-28")).toEqual({
+      week: "วันอาทิตย์ที่",
+      num: "28",
+      month: "กุมภาพันธ์ พ.ศ. 2570",
+    });
+  });
+  it("falls back to the ISO day and keeps an odd display text whole", () => {
+    expect(splitDate("Sunday, February", "2027-02-08")).toEqual({
+      week: "",
+      num: "8",
+      month: "Sunday, February",
+    });
   });
 });

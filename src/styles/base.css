@@ -65,13 +65,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scroll snap container ── */
+/* ── Scroll container ── */
 .snap-wrap {
   height: 100%;
   overflow-y: scroll;
   overflow-x: hidden;
-  /* changed to mandatory to prevent skipping sections on mobile/desktop scrolling */
-  scroll-snap-type: y mandatory;
+  /* no snapping: the garden scrolls freely, at the guest's own pace */
   /* no native scrollbar: the page reads as one sheet of paper; the scroll-nav
      dots show where you are, and wheel / touch / keys still scroll */
   scrollbar-width: none;
@@ -139,26 +138,19 @@ canvas {
 }
 
 
-/* ── Scroll snap sections ── */
+/* ── Sections ── */
 #hero,
 #countdown,
 #details,
 #rsvp,
 #guestbook,
 #gallery,
-#finale,
 footer {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  position: relative;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-footer {
-  min-height: auto;
-  scroll-snap-align: end;
 }
 
 /* Shared section wrapper */

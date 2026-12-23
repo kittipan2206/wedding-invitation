@@ -1,0 +1,727 @@
+/* ══════════════════════════════
+   GARDEN — pastel garden the page walks through (imported last)
+   Flowers are pre-rendered images in public/garden; garden.js moves them.
+   ══════════════════════════════ */
+
+:root {
+  --color-plum: #54384f;
+  --color-rose: #a84f6d;
+  --color-text: #43303f;
+  --color-muted: #786470;
+  --color-ivory: #fffcf8;
+  --hairline: rgba(120, 70, 90, 0.16);
+  --shadow-paper: 0 2px 6px rgba(140, 80, 100, 0.06), 0 24px 60px rgba(140, 80, 100, 0.14);
+}
+
+::selection {
+  background: #f3b9c8;
+  color: #43303f;
+}
+
+/* ── Sky: morning blush → honey → mint → lilac → plain paper ── */
+.bg-gradient,
+.sky {
+  background: linear-gradient(180deg, #fbdfe0 0%, #fdeee6 46%, #fff8ee 100%);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.sky[data-sky="countdown"] { background: linear-gradient(180deg, #fff3dc 0%, #fdeee4 55%, #fbe4e2 100%); }
+.sky[data-sky="rsvp"] { background: linear-gradient(180deg, #e3f1e8 0%, #f2f5ea 50%, #fdf3e6 100%); }
+.sky[data-sky="guestbook"] { background: linear-gradient(180deg, #eadff5 0%, #f7e6f0 55%, #fdeee6 100%); }
+.sky[data-sky="footer"] { background: #fffaf1; }
+
+.bg-gradient::after {
+  opacity: 0.28;
+}
+
+/* petals fall in front of the flowers but behind every word and form */
+.petal-rain-particle { z-index: -1; }
+
+/* ── Layers ── */
+.garden {
+  /* bouquets hang past the edge; the page must not be able to slide after them */
+  overflow-x: clip;
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.garden--front {
+  z-index: 2;
+}
+
+.g {
+  position: absolute;
+  will-change: transform;
+}
+
+.g img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+/* right-hand bouquets are the same pictures, mirrored */
+.g-tr img,
+.g-br img,
+.g-side-r img {
+  transform: scaleX(-1);
+}
+
+/* a breath of wind (translate/rotate properties stay clear of GSAP's transform) */
+@media (prefers-reduced-motion: no-preference) {
+  .g-hang img,
+  .garden--front .g img {
+    animation: breeze 8s ease-in-out infinite alternate;
+  }
+  .g-tr img,
+  .g-br img {
+    animation-delay: -4s !important;
+  }
+}
+
+@keyframes breeze {
+  from { rotate: -0.7deg; }
+  to { rotate: 0.9deg; }
+}
+
+.g-tl { left: -4vw; top: -14px; transform-origin: 0 0; }
+.g-tr { right: -4vw; top: -14px; transform-origin: 100% 0; }
+.g-bl { left: -10px; bottom: 0; transform-origin: 0 100%; }
+.g-br { right: -10px; bottom: 0; transform-origin: 100% 100%; }
+/* inner edge hidden past the screen by more than the drift can pull it back */
+.g-side-l { left: calc(var(--side) * -0.07); }
+.g-side-r { right: calc(var(--side) * -0.07); }
+.g-side-l,
+.g-side-r { --side: clamp(270px, 36vw, 600px); width: var(--side); }
+.g-at-top { top: -140px; }
+@media (min-width: 900px) {
+  .g-at-top { top: -70px; }
+  #hero { padding-bottom: 21svh; }
+  #hero .g-meadow img { height: 35svh; }
+}
+
+.g-hang { width: clamp(230px, 34vw, 560px); }
+.g-bl,
+.g-br { width: clamp(300px, 46vw, 760px); }
+
+/* cut stems dissolve into morning mist instead of ending in a line */
+.g-bl img,
+.g-br img,
+.g-side-l img,
+.g-side-r img,
+#hero .g-meadow img {
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 26%);
+  mask-image: linear-gradient(to top, transparent 0, #000 26%);
+}
+
+.g-soft { opacity: 0.9; }
+
+.g-meadow {
+  left: -4vw;
+  right: -4vw;
+  bottom: 0;
+}
+
+.g-meadow img {
+  height: clamp(200px, 30svh, 380px);
+  object-fit: cover;
+  /* crop the stems, never the flower heads */
+  object-position: 50% 0;
+}
+
+/* ── Type ── */
+.countdown-heading,
+.details-heading,
+.rsvp-heading,
+.guestbook-heading,
+.gallery-heading {
+  font-family: "Charmonman", "Trirong", serif;
+  font-size: clamp(36px, 6.2vw, 58px);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0;
+  /* the script's tails and tone marks rise high */
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+.reveal {
+  transform: translateY(26px);
+  transition:
+    opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Hero ── */
+#hero {
+  max-width: none;
+  overflow-x: clip;
+  padding: 40px 24px 25svh;
+}
+
+#hero::before { display: none; }
+
+/* light pooled behind the words so they never fight the flowers */
+#hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 44%;
+  width: min(130vw, 980px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 252, 247, 0.96) 0%, rgba(255, 250, 244, 0.8) 42%, transparent 100%);
+  pointer-events: none;
+}
+
+.hero-photo { margin-bottom: clamp(22px, 3.6svh, 44px); }
+
+.hero-arch { position: relative; }
+#hero-photo-img { width: 100%; height: 100%; object-fit: cover; }
+/* rendered to the same 3:4 arch, so they fit any portrait photo */
+.hero-arch-leaves {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 169.5%;
+  max-width: none;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: fadeIn 1.4s ease 0.3s both;
+}
+
+.hero-arch-pic {
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+  width: min(46vw, 25svh, 260px);
+  border-width: 7px;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(140, 80, 100, 0.1), 0 26px 50px rgba(140, 80, 100, 0.24);
+}
+
+.hero-badge { margin-bottom: 10px; color: var(--color-muted); }
+.guest-greeting { color: var(--color-text); font-size: clamp(19px, 2.6vw, 25px); margin-bottom: 8px; }
+
+/* The couple's names, drawn as one piece: handwriting on two lines over a
+   pale "&". The long tail of the first ์ is a stem with a rose at its tip. */
+.name-lockup {
+  --s: min(21.5vw, 11.5svh, 132px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 0.62em; /* both lines step outwards; keep them inside the box */
+  font-size: var(--s);
+  line-height: 1;
+}
+.name-lockup .hero-name {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  /* the tail reaches far up and to the right of the letters */
+  padding: 0.62em 0.95em 0.22em 0.15em;
+  font-family: "Charmonman", "Trirong", serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 0.92em;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background-image: linear-gradient(180deg, #b0506f 10%, #7a3049 90%);
+  background-size: 100% 100%;
+  filter: none;
+}
+.name-lockup .hero-name--first { left: -0.3em; }
+.name-lockup .hero-name--second { left: 0.62em; margin-top: -0.78em; }
+.name-lockup .hero-name--first::after {
+  content: "";
+  position: absolute;
+  right: -0.08em;
+  top: -0.06em;
+  width: 0.36em;
+  height: 0.36em;
+  background: url("/garden/one-pink.webp") center / contain no-repeat;
+}
+.name-lockup .ampersand-wrap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+.name-lockup .ampersand {
+  font-family: "Cormorant Garamond", serif;
+  font-style: italic;
+  font-size: 2em;
+  line-height: 1;
+  color: #e6adb0;
+  opacity: 0.55;
+  transform: none;
+}
+/* written from left to right, then the rose opens */
+@keyframes write-in {
+  from { clip-path: inset(-20% 110% -20% -10%); }
+  to { clip-path: inset(-20% -20% -20% -10%); }
+}
+@keyframes rose-open {
+  from { transform: scale(0) rotate(-140deg); }
+}
+.name-lockup .hero-name.foil { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-names .hero-name--first.foil { animation: write-in 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.2s both; }
+  .hero-names .hero-name--second.foil { animation: write-in 1.1s cubic-bezier(0.45, 0, 0.3, 1) 0.85s both; }
+  .hero-names .hero-name--first::after { animation: rose-open 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 1.2s both; }
+}
+@media (max-width: 640px) {
+  /* clear of the lines under the map */
+  .hero-arch-pic { width: min(41vw, 25svh); }
+  .hero-names + .hero-date-frame { margin-top: -18px; }
+}
+@media (max-height: 640px) {
+  .hero-arch-pic { width: min(41vw, 19svh); }
+}
+.hero-date-rule { display: none; }
+.hero-date-frame { margin-top: clamp(4px, 1.4svh, 18px); }
+.hero-date { font-size: clamp(19px, 2.4vw, 28px); opacity: 1; }
+.hero-scroll-hint { bottom: 17svh; gap: 4px; }
+.hero-scroll-hint span { font-size: 13px; letter-spacing: 0; text-transform: none; opacity: 1; }
+.scroll-line { height: 26px; }
+
+/* ── Countdown: the flower that opens with the days ── */
+#countdown { padding: 90px 20px 70px; }
+.countdown-heading { margin-bottom: 0; }
+
+.bloom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+}
+
+#bloom {
+  width: min(78vw, 40svh, 400px);
+  min-width: 270px;
+  height: auto;
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+  mask-image: linear-gradient(to top, transparent 4%, #000 30%);
+}
+
+.bloom-note {
+  order: -1;
+  font-size: 16px;
+  color: var(--color-muted);
+  margin: 6px 0 -6px;
+}
+
+.countdown-grid { gap: clamp(8px, 2vw, 20px); position: relative; max-width: 620px; margin: -104px auto 0; }
+
+.flap,
+.flap-leaf { border-radius: 14px; background: var(--color-ivory); }
+.flap {
+  --flap-pad: 12px 8px 10px;
+  border: 0;
+  box-shadow: var(--shadow-paper);
+}
+.flap::after { background: rgba(120, 70, 90, 0.1); }
+.countdown-label { font-size: 15px; color: var(--color-text); }
+
+/* ── Cards ── */
+.details-cards,
+.rsvp-form {
+  background: var(--color-ivory);
+  border: 0;
+  outline: none;
+  border-radius: 22px;
+  box-shadow: var(--shadow-paper);
+}
+
+#details,
+#rsvp,
+#guestbook,
+#gallery { min-height: 0; padding: 110px 24px; }
+
+.details-heading { margin-bottom: 34px; }
+.details-cards { padding: 22px clamp(20px, 6vw, 56px); }
+.detail-card { padding: 24px 0; }
+.detail-card h3 { font-size: 15px; margin-bottom: 4px; }
+.detail-card p { font-size: clamp(21px, 5vw, 27px); line-height: 1.5; }
+
+.dress-palette { gap: clamp(4px, 1.6vw, 14px); margin-top: 16px; }
+.dress-bloom {
+  width: clamp(48px, 13.5vw, 70px);
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(140, 80, 100, 0.2));
+}
+
+/* the model stands on the page itself, a little wider than the column */
+.map-card { width: calc(100% + 32px); max-width: 640px; margin: 36px -16px 0; }
+.map-credit { margin: 22px auto 0; font-size: 12px; text-align: center; color: var(--color-muted); }
+.map-credit a { color: inherit; }
+.map-btn { border-radius: 999px; min-height: 52px; padding-inline: 28px; }
+.cal-alt-link { font-size: 15px; min-height: 44px; }
+
+.rsvp-sub { font-size: 16px; opacity: 1; margin-bottom: 34px; }
+.form-label { font-size: 16px; }
+.btn-submit { border-radius: 999px; }
+
+/* ── Gallery: photos laid on the grass instead of a table ── */
+.gb-slot,
+.gb-entry { border-radius: 16px; }
+.gallery-view-all-btn,
+.footer-share-btn { border-radius: 999px; }
+
+.gallery-grid.polaroid-strip {
+  background: none;
+  box-shadow: none;
+  gap: 22px;
+}
+.polaroid { width: clamp(190px, 52vw, 250px); border: 0; border-radius: 6px; }
+@media (min-width: 900px) {
+  #gallery { max-width: 1120px; }
+}
+
+.g-hang img { transform-origin: 0 0; }
+.g-tr img { transform-origin: 50% 0; }
+.garden--front .g img { transform-origin: 50% 100%; }
+
+.g-one { width: clamp(84px, 15vw, 190px); }
+.g-one img { filter: drop-shadow(0 14px 16px rgba(140, 80, 100, 0.2)); }
+.g-one--1 { left: -26px; top: 14%; }
+.g-one--2 { right: -30px; top: 8%; width: clamp(96px, 13vw, 170px); }
+.g-one--3 { right: 4%; bottom: 4%; width: clamp(76px, 11vw, 140px); }
+
+/* ── Footer: plain paper, green grass; the only colour is the guests' flowers ── */
+footer {
+  max-width: none;
+  min-height: 100svh;
+  justify-content: flex-start;
+  padding: 11svh 24px 0;
+  overflow: hidden;
+  overflow: clip;
+}
+.garden--grass .g-meadow img { height: max(118px, 9.4vw); object-fit: cover; object-position: 50% 100%; }
+#footer-names .hero-name { background: none; color: var(--color-text); -webkit-text-fill-color: currentColor; }
+#footer-names .ampersand { opacity: 0.4; }
+.footer-text { font-size: clamp(26px, 4vw, 40px); font-weight: 400; letter-spacing: 0; }
+.footer-sub { color: var(--color-text); font-size: 17px; letter-spacing: 0.02em; opacity: 1; }
+
+@media (max-width: 760px) {
+  #details { overflow-x: clip; }
+}
+
+/* phones: tuck the music button to the edge while the reply form is on screen */
+@media (max-width: 640px) {
+  #music-btn { transition: translate 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  #music-btn.music-btn--tucked { translate: 62% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; transition: none; }
+}
+
+/* ── Gate: arches you walk through ── */
+#gate { position: relative; height: 235svh; }
+.gate-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+#gate-arches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gate-line {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: "Charmonman", "Trirong", serif;
+  font-weight: 700;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.8;
+  text-align: center;
+  color: var(--color-text);
+}
+
+/* ── The date: numerals as large as the screen allows, flowers behind and in front ── */
+#day {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--color-text);
+  --stage: min(112vw, 78svh, 860px);
+}
+.day-stage {
+  position: relative;
+  width: var(--stage);
+  height: calc(var(--stage) * 0.8);
+  display: grid;
+  place-items: center;
+}
+.day-flowers {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  max-width: none;
+  margin-top: -50%;
+}
+.day-num {
+  position: relative;
+  font-family: "Trirong", "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: calc(var(--stage) * 0.56);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  padding: 0 0.04em;
+  background-image: linear-gradient(100deg, #8a4a50 0%, #a9626a 41%, #dba39c 50%, #a9626a 59%, #8a4a50 100%);
+}
+.day-week,
+.day-month {
+  position: relative;
+  z-index: 1;
+  font-family: "Charmonman", "Trirong", serif;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.day-week { font-size: clamp(26px, 4.4vw, 42px); }
+.day-month { font-size: clamp(30px, 5.2vw, 52px); }
+
+/* details: one column on a phone; on a wide screen the map steps down and to
+   the right of the card instead of repeating the centred stack */
+.details-cards { width: 100%; }
+@media (min-width: 900px) {
+  #details { max-width: 1160px; }
+  .day-grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: clamp(40px, 5vw, 76px);
+    align-items: start;
+  }
+  .day-grid .details-heading { text-align: left; margin-bottom: 20px; }
+  .day-grid .map-card { width: calc(100% + 60px); max-width: none; margin: 200px -10px 0 -50px; }
+}
+.detail-times { margin-top: 6px; }
+.detail-card p { text-wrap: balance; }
+.detail-card p.detail-times { font-size: clamp(18px, 4.4vw, 22px); }
+
+/* ── Close to the lens: big, out of focus, half off the screen ── */
+.g-near { width: clamp(190px, 27vw, 420px); opacity: 0.92; }
+.g-near--1 { left: clamp(-190px, -13vw, -112px); top: 14%; }
+.g-near--2 { right: clamp(-200px, -14vw, -118px); top: 78%; }
+.g-near--3 { right: clamp(-190px, -13vw, -112px); top: 40%; }
+
+/* ── Rhythm: sections that belong together sit closer ── */
+#details { padding-top: 70px; }
+#guestbook { padding-top: 70px; padding-bottom: 60px; }
+#gallery { padding-top: 60px; padding-bottom: 90px; }
+
+/* ── Vines up the cards ── */
+.details-cards,
+.rsvp-form { position: relative; overflow: visible; }
+.vine {
+  position: absolute;
+  z-index: 1;
+  bottom: -26px;
+  width: clamp(92px, 24vw, 150px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+.vine--l { left: clamp(-78px, -12.4vw, -50px); }
+.vine--r { right: clamp(-78px, -12.4vw, -50px); transform: scaleX(-1); }
+.vine--down { bottom: auto; top: -30px; width: clamp(70px, 18vw, 116px); right: clamp(-60px, -9.4vw, -38px); transform: scale(-1, -1); transform-origin: 50% 50%; }
+
+/* ── Heart: a wreath that grows with every tap ── */
+.heart-altar { gap: 0; margin-bottom: 26px; padding: 0; }
+.heart-ring {
+  position: relative;
+  width: min(74vw, 270px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: -14px 0 -2px;
+}
+.heart-wreath { position: absolute; inset: 0; pointer-events: none; }
+.wreath-flower { position: absolute; z-index: 1; }
+.wreath-flower img { position: absolute; max-width: none; }
+.wreath-head { width: 68px; left: -34px; top: -34px; filter: drop-shadow(0 4px 5px rgba(120, 60, 85, 0.22)); }
+/* each sprig is anchored by the foot of its stem */
+.wreath-leaf { position: absolute; width: 26%; max-width: none; translate: -50% -100%; transform-origin: 50% 100%; }
+.heart-tap-btn { padding: 0; margin-bottom: 16px; transition: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.heart-paper {
+  width: 132px;
+  height: auto;
+  filter: drop-shadow(0 12px 14px rgba(168, 79, 109, 0.3));
+  /* springs back like a pressed cushion; pressing itself is quick */
+  transition: scale 0.7s cubic-bezier(0.22, 1.7, 0.4, 1);
+}
+.heart-tap-btn:active .heart-paper { scale: 0.86; transition-duration: 0.09s; transition-timing-function: ease-out; }
+.heart-count-wrap { font-size: 15px; }
+.heart-hint { font-size: 15px; opacity: 1; }
+
+.burst-petal {
+  position: fixed;
+  z-index: 9999;
+  max-width: none;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ── Envelope: already standing in the garden ── */
+#envelope-overlay { background: radial-gradient(ellipse at center, #fff3ec 0%, #f6d9d8 100%); }
+.env-garden { z-index: 9; animation: fadeIn 1.2s ease both; }
+#envelope-overlay.env3d .envelope-label { margin-top: 18px; }
+.envelope-label { font-size: 17px; color: var(--color-text); }
+.env-flap-liner { background: url("/garden/liner.webp") 50% 0 / cover; }
+
+/* ── Small print, readable at arm's length ── */
+.hero-badge { font-size: 12px; }
+.hero-scroll-hint span,
+.map-card-note,
+.gallery-note,
+.char-counter { font-size: 14px; }
+.gb-entry-msg { font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  #gate { height: 100svh; }
+}
+
+/* ── The guests' garden: one flower per blessing in the last meadow ── */
+.footer-inner { position: relative; z-index: 3; }
+.garden--grass { z-index: 2; }
+.garden-hint { margin-top: 14px; text-wrap: balance; font-size: 16px; color: var(--color-text); }
+.footer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+.footer-actions .footer-share-btn { margin-top: 0; }
+#plant-btn { background: var(--color-text); border: 0; color: #fffaf3; }
+footer {
+  --gap: 34px;
+  --bloom: 54px;
+  --tall: clamp(210px, 36svh, 330px);
+  /* the flowers never reach the words, however short the screen is */
+  padding-bottom: calc(var(--tall) + var(--bloom) / 2 + 14px);
+}
+.guest-garden {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: calc(var(--tall) + 60px);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.guest-garden::-webkit-scrollbar { display: none; }
+.guest-garden-bed {
+  position: relative;
+  overflow: clip; /* flowers still underground must not make the garden scroll down */
+  height: 100%;
+  min-width: 100%;
+  width: calc((var(--reach, 0) * 2 + 1) * var(--gap) + 70px);
+}
+.guest-flower {
+  position: absolute;
+  left: calc(50% + var(--slot) * var(--gap) - var(--bloom) / 2);
+  bottom: calc(var(--tall) * var(--h) - var(--bloom) / 2);
+  /* shorter flowers stand in front */
+  z-index: calc(20 - var(--h) * 10);
+  width: var(--bloom);
+  height: var(--bloom);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.guest-flower:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.guest-flower img {
+  position: absolute;
+  left: 50%;
+  top: -6%;
+  width: calc(var(--bloom) * 1.32);
+  max-width: none;
+  margin-left: calc(var(--bloom) * -0.66);
+  height: auto;
+  pointer-events: none;
+  transform: scaleX(var(--flip));
+  transform-origin: 50% 100%;
+}
+.guest-flower span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  translate: -50% 0;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--color-text);
+  color: #fffaf3;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.guest-flower.is-mine { z-index: 30; }
+.garden-note {
+  position: absolute;
+  z-index: 4;
+  width: min(300px, calc(100vw - 28px));
+  max-height: 46svh;
+  overflow-y: auto;
+  translate: -50% 0;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--color-ivory);
+  box-shadow: 0 18px 40px rgba(110, 60, 80, 0.26);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.garden-note-msg { font-family: var(--font-serif); font-size: 19px; line-height: 1.6; color: var(--color-text); }
+.garden-note-name { margin-top: 8px; font-size: 15px; color: var(--color-rose); }
+.see-garden-btn {
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: #fffaf3;
+  font: inherit;
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  footer { --gap: 56px; --bloom: 76px; --tall: clamp(230px, 34svh, 430px); padding-top: 8svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guest-flower { translate: 0 60svh; transition: translate 1.5s cubic-bezier(0.16, 1, 0.3, 1) var(--wait); }
+  .is-up .guest-flower { translate: none; }
+  .guest-flower img { transition: scale 0.5s cubic-bezier(0.22, 1.7, 0.4, 1); }
+  .guest-flower.is-open img { scale: 1.08; }
+  .is-up .guest-flower.sways img { animation: breeze 6s ease-in-out calc(var(--slot) * -0.7s - 20s) infinite alternate; }
+  .garden-note:not([hidden]) { animation: note-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes note-in { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+/* the last page is still: no petals fall across it */
+.petal-rain-particle { visibility: visible; transition: visibility 0s 0.6s, opacity 0.6s; }
+body.at-garden .petal-rain-particle { visibility: hidden; }

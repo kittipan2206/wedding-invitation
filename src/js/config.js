@@ -56,6 +56,22 @@ export function normalizeConfigValues(data) {
   return out;
 }
 
+// The couple's names as one drawn piece: two lines over a pale "&"
+// (.name-lockup in garden.css). Reads as "นนท์ & เมย์".
+const nameLockup = (c) =>
+  `<span class="hero-name hero-name--first foil">${c.groom_name}</span> ` +
+  `<span class="ampersand-wrap" aria-hidden="true"><span class="ampersand">&amp;</span></span> ` +
+  `<span class="hero-name hero-name--second foil">${c.bride_name}</span>`;
+
+// "วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570" → its three lines. A display text in
+// any other shape is kept whole under the day number from the ISO date.
+export function splitDate(display = "", iso = "") {
+  const m = display.match(/^(\D*?)\s*(\d{1,2})\s+(\D.*)$/);
+  return m
+    ? { week: m[1], num: m[2], month: m[3] }
+    : { week: "", num: String(Number(iso.slice(8, 10)) || ""), month: display };
+}
+
 // ── Display-string validation ────────────────────────────────────────────────
 // Admin edits the sheet by hand — guard guests from common slips: trailing
 // punctuation, and a weekday word that doesn't match the actual date.
@@ -207,29 +223,13 @@ export function injectConfig(cfg) {
   const heroNames = document.querySelector(".hero-names");
   if (heroNames) {
 
-    heroNames.innerHTML = `
-      <span class="hero-name hero-name--first foil">${c.groom_name}</span>
-      <span class="ampersand-wrap" aria-hidden="true">
-        <span class="ampersand-rule"></span>
-        <span class="ampersand">&amp;</span>
-        <span class="ampersand-rule"></span>
-      </span>
-      <span class="hero-name hero-name--second foil">${c.bride_name}</span>
-    `;
-  }
-
-  // Embossed monogram crest (footer letterhead): the couple's initials
-  const crest = document.querySelector(".monogram-crest-letters");
-  if (crest) {
-    const seg = new Intl.Segmenter("th", { granularity: "grapheme" });
-    const initial = (n) => seg.segment(String(n)).containing(0)?.segment ?? "";
-    crest.textContent = `${initial(c.groom_name)}♡${initial(c.bride_name)}`;
+    heroNames.innerHTML = nameLockup(c);
   }
 
   // Footer names + date
   const footerNames = document.getElementById("footer-names");
   if (footerNames)
-    footerNames.textContent = `${c.groom_name} & ${c.bride_name}`;
+    footerNames.innerHTML = nameLockup(c);
 
   const footerDate = document.getElementById("footer-date");
   if (footerDate && c.event_date_iso) {
@@ -244,6 +244,13 @@ export function injectConfig(cfg) {
   // Detail cards
   const dcDate = document.getElementById("dc-date");
   if (dcDate) dcDate.textContent = c.event_date_display;
+
+  // …and the big date past the arches: "วันอาทิตย์ที่" / 28 / "กุมภาพันธ์ …"
+  const day = splitDate(c.event_date_display, c.event_date_iso);
+  Object.entries(day).forEach(([part, text]) => {
+    const el = document.getElementById(`day-${part}`);
+    if (el) el.textContent = text;
+  });
 
   const dcTime = document.getElementById("dc-time");
   if (dcTime)

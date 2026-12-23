@@ -32,7 +32,7 @@
          fontsReady) so it never draws in a fallback face -->
     <link
       id="fonts-css"
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@700&display=swap"
       rel="stylesheet"
       media="print"
     />
@@ -45,7 +45,7 @@
         setTimeout(on, 4000); // never hold the page hostage
       });
     </script>
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&display=swap" rel="stylesheet" /></noscript>
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@700&display=swap" rel="stylesheet" /></noscript>
     <!-- Critical inline CSS: loader renders before external CSS loads (prevents FOUC) -->
     <style>
       #page-loader {
@@ -149,10 +149,20 @@
       <p class="loader-sub">กำลังโหลด…</p>
     </div>
 
-    <div class="bg-gradient" aria-hidden="true"></div>
+    <div class="bg-gradient" aria-hidden="true">
+      <i class="sky" data-sky="countdown"></i><i class="sky" data-sky="rsvp"></i><i class="sky" data-sky="guestbook"></i><i class="sky" data-sky="footer"></i>
+    </div>
 
     <!-- ENVELOPE OVERLAY -->
     <div id="envelope-overlay">
+      <!-- same flowers, same places as the hero: when the letter melts away
+           they are simply still there -->
+      <div class="garden env-garden" aria-hidden="true">
+        <div class="g g-tl g-hang"><img src="/garden/hang-a.webp" alt="" /></div>
+        <div class="g g-tr g-hang"><img src="/garden/hang-b.webp" alt="" /></div>
+        <div class="g g-bl"><img src="/garden/corner-a.webp" alt="" /></div>
+        <div class="g g-br"><img src="/garden/corner-b.webp" alt="" /></div>
+      </div>
       <div
         class="envelope-body"
         role="button"
@@ -265,29 +275,23 @@
     <div class="snap-wrap">
       <!-- HERO -->
       <section id="hero">
-
-        <div class="floral-top" aria-hidden="true">
-          <!-- Single hairline sprig, drawn in ink -->
-          <svg width="132" height="40" viewBox="0 0 132 40" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M66 34C54 27 36 22 10 24" />
-            <path d="M66 34C78 27 96 22 122 24" />
-            <path d="M52 29c-3-6-9-8-14-7 3 5 8 7 14 7Z" />
-            <path d="M40 25c-2-5-7-8-12-7 2 5 7 7 12 7Z" />
-            <path d="M27 24c-2-4-6-6-10-6 2 4 5 6 10 6Z" />
-            <path d="M46 27c1 5 5 8 10 8-1-5-5-8-10-8Z" />
-            <path d="M33 24c1 4 4 7 8 7-1-4-4-7-8-7Z" />
-            <path d="M80 29c3-6 9-8 14-7-3 5-8 7-14 7Z" />
-            <path d="M92 25c2-5 7-8 12-7-2 5-7 7-12 7Z" />
-            <path d="M105 24c2-4 6-6 10-6-2 4-5 6-10 6Z" />
-            <path d="M86 27c-1 5-5 8-10 8 1-5 5-8 10-8Z" />
-            <path d="M99 24c-1 4-4 7-8 7 1-4 4-7 8-7Z" />
-            <circle cx="66" cy="31" r="2.2" />
-          </svg>
+        <div class="garden garden--hero" aria-hidden="true">
+          <div class="g g-meadow g-far" data-move="10,0,1.04"><img src="/garden/meadow-back.webp" alt="" /></div>
+          <div class="g g-tl g-hang" data-move="-14,-10,1.12"><img src="/garden/hang-a.webp" alt="" /></div>
+          <div class="g g-tr g-hang" data-move="-14,10,1.12"><img src="/garden/hang-b.webp" alt="" /></div>
+        </div>
+        <div class="garden garden--front" aria-hidden="true">
+          <div class="g g-bl" data-move="4,-20,1.28"><img src="/garden/corner-a.webp" alt="" /></div>
+          <div class="g g-br" data-move="4,20,1.28"><img src="/garden/corner-b.webp" alt="" /></div>
         </div>
 
         <!-- Couple portrait (arch frame) — shown by hero-photo.js when a photo exists -->
         <div class="hero-photo" style="display: none" aria-hidden="true">
-          <img id="hero-photo-img" alt="" />
+          <div class="hero-arch">
+            <img class="hero-arch-leaves" src="/garden/frame-back.webp" alt="" />
+            <div class="hero-arch-pic"><img id="hero-photo-img" alt="" /></div>
+            <img class="hero-arch-leaves" src="/garden/frame-front.webp" alt="" />
+          </div>
         </div>
 
         <p class="guest-greeting" style="display: none">
@@ -298,7 +302,7 @@
             class="hero-badge-line"
           ></span>
         </p>
-        <h1 class="hero-names">
+        <h1 class="hero-names name-lockup">
           <span class="hero-name hero-name--first foil">นนท์</span>
           <span class="ampersand-wrap" aria-hidden="true">
             <span class="ampersand-rule"></span>
@@ -317,29 +321,22 @@
         </div>
 
         <div class="hero-scroll-hint" aria-hidden="true">
-          <span>Scroll</span>
+          <span>เลื่อนลง</span>
           <div class="scroll-line"></div>
         </div>
       </section>
 
       <!-- COUNTDOWN -->
       <section id="countdown">
-        <div class="floral-divider reveal" aria-hidden="true">
-          <div class="floral-divider-line"></div>
-          <svg
-            class="floral-divider-ornament"
-            viewBox="0 0 72 24"
-            fill="currentColor"
-          >
-            <!-- blind-embossed sprigs + heart (sprite at the top of <body>) -->
-            <use href="#emboss-sprig" />
-            <use href="#emboss-sprig" transform="matrix(-1 0 0 1 72 0)" />
-            <path d="M36 17.6l-.9-.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.3 3.3-3.3 1.1 0 2.1.5 2.9 1.3.8-.8 1.8-1.3 2.9-1.3 1.8 0 3.3 1.4 3.3 3.3 0 2.3-2.1 4.2-5.3 7.1z" />
-          </svg>
-          <div class="floral-divider-line"></div>
+        <div class="garden garden--countdown" aria-hidden="true">
+          <div class="g g-bl g-soft" data-move="-10,-6,1.06"><img src="/garden/corner-c.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <span class="section-label foil reveal">นับถอยหลังสู่วันพิเศษ</span>
         <h2 class="countdown-heading ink reveal reveal-delay-1">ยังมีเวลาอีก…</h2>
+        <!-- Opens a little more every day, full bloom on the wedding day (garden.js) -->
+        <div class="bloom reveal reveal-delay-1">
+          <canvas id="bloom" width="420" height="564" aria-hidden="true"></canvas>
+          <p class="bloom-note">ดอกนี้จะบานเต็มที่ในวันงานของเรา</p>
+        </div>
         <div class="countdown-grid reveal reveal-delay-2">
           <div class="countdown-unit">
             <div class="flap"><div class="countdown-number" id="cd-days">00</div></div>
@@ -396,32 +393,44 @@
         </div>
       </section>
 
+      <!-- GATE — walk through the flower arches into the day (garden.js) -->
+      <div id="gate">
+        <div class="gate-view">
+          <canvas id="gate-arches" aria-hidden="true"></canvas>
+          <p class="gate-line">เชิญเข้ามา<br />ในวันของเรา</p>
+          <!-- the date, waiting past the last arch (config.js fills it in) -->
+          <div id="day">
+            <p class="day-week" id="day-week">วันอาทิตย์ที่</p>
+            <div class="day-stage">
+              <img class="day-flowers" src="/garden/day-back.webp" alt="" loading="lazy" decoding="async" />
+              <span class="day-num foil" id="day-num">28</span>
+              <img class="day-flowers day-flowers--front" src="/garden/day-front.webp" alt="" loading="lazy" decoding="async" />
+            </div>
+            <p class="day-month" id="day-month">กุมภาพันธ์ พ.ศ. 2570</p>
+          </div>
+        </div>
+      </div>
+
       <!-- DETAILS -->
       <section id="details">
-        <div class="floral-divider reveal" aria-hidden="true">
-          <div class="floral-divider-line"></div>
-          <svg
-            class="floral-divider-ornament"
-            viewBox="0 0 72 24"
-            fill="currentColor"
-          >
-            <!-- blind-embossed sprigs + heart (sprite at the top of <body>) -->
-            <use href="#emboss-sprig" />
-            <use href="#emboss-sprig" transform="matrix(-1 0 0 1 72 0)" />
-            <path d="M36 17.6l-.9-.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.3 3.3-3.3 1.1 0 2.1.5 2.9 1.3.8-.8 1.8-1.3 2.9-1.3 1.8 0 3.3 1.4 3.3 3.3 0 2.3-2.1 4.2-5.3 7.1z" />
-          </svg>
-          <div class="floral-divider-line"></div>
+        <div class="garden garden--details" aria-hidden="true">
+          <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <span class="section-label foil reveal">รายละเอียดงาน</span>
+        <!-- out-of-focus blooms close to the lens, sliding past quickly -->
+        <div class="garden garden--front" aria-hidden="true">
+          <div class="g g-near g-near--1" data-move="-170,0,1"><img src="/garden/near-pink.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-near g-near--2" data-move="-210,0,1"><img src="/garden/near-lilac.webp" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <div class="day-grid">
+        <div>
         <h2 class="details-heading ink reveal reveal-delay-1">วันและสถานที่</h2>
         <div class="details-cards">
+          <img class="vine vine--l" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img class="vine vine--r vine--down" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <div class="detail-card reveal reveal-delay-1">
-            <h3>วันที่</h3>
+            <h3>วันและเวลา</h3>
             <p id="dc-date">วันเสาร์ที่ 15 มีนาคม พ.ศ. 2569</p>
-          </div>
-          <div class="detail-card reveal reveal-delay-2">
-            <h3>เวลา</h3>
-            <p id="dc-time">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
+            <p id="dc-time" class="detail-times">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
           </div>
           <div class="detail-card reveal reveal-delay-3">
             <h3>สถานที่</h3>
@@ -431,37 +440,20 @@
             <h3>การแต่งกาย</h3>
             <p id="dc-dress">Pastel Formal</p>
             <div class="dress-palette">
-              <span
-                class="dress-swatch"
-                style="background: #f9c8d4"
-                title="ชมพู Pastel"
-              ></span>
-              <span
-                class="dress-swatch"
-                style="background: #c9b8e8"
-                title="ม่วง Pastel"
-              ></span>
-              <span
-                class="dress-swatch"
-                style="background: #b8d8f8"
-                title="ฟ้า Pastel"
-              ></span>
-              <span
-                class="dress-swatch"
-                style="background: #b8e8d8"
-                title="เขียว Pastel"
-              ></span>
-              <span
-                class="dress-swatch"
-                style="background: #f8e8b8"
-                title="เหลือง Pastel"
-              ></span>
+              <img class="dress-bloom" src="/garden/one-pink.webp" alt="ชมพู" width="64" height="64" loading="lazy" />
+              <img class="dress-bloom" src="/garden/one-lilac.webp" alt="ม่วง" width="64" height="64" loading="lazy" />
+              <img class="dress-bloom" src="/garden/one-sky.webp" alt="ฟ้า" width="64" height="64" loading="lazy" />
+              <img class="dress-bloom" src="/garden/one-mint.webp" alt="เขียว" width="64" height="64" loading="lazy" />
+              <img class="dress-bloom" src="/garden/one-butter.webp" alt="เหลือง" width="64" height="64" loading="lazy" />
             </div>
           </div>
         </div>
 
-        <!-- Hand-inked stationery map (not to scale); the route draws itself
-             when the card is revealed. Tap = Google Maps (config.js sets href) -->
+        </div>
+        <!-- Paper model of the real Satun (scripts/garden/satun.js). The two
+             drives are drawn and flowers open along them as you scroll; the
+             paths are the "marks" printed by render.mjs.
+             Tap = Google Maps (config.js sets href) -->
         <a
           id="map-card"
           class="map-card reveal"
@@ -470,79 +462,57 @@
           rel="noopener"
           aria-label="แผนที่ไปสถานที่จัดงาน — แตะเพื่อเปิดใน Google Maps"
         >
-          <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
+          <svg viewBox="50 0 1400 1100" role="img" aria-hidden="true">
             <defs>
-              <mask id="map-route-reveal">
-                <path
-                  class="map-route-mask"
-                  pathLength="1"
-                  d="M128 160C140 140 150 128 168 120S200 104 206 86S226 62 238 56"
-                />
+              <radialGradient id="map-glow-fill"><stop offset="0.3" stop-color="#fffdf4" stop-opacity="0.95" /><stop offset="1" stop-color="#fffdf4" stop-opacity="0" /></radialGradient>
+              <mask id="map-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1500" height="1180">
+                <path class="map-route-mask" pathLength="1" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
+                <path class="map-route-mask" pathLength="1" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
               </mask>
             </defs>
-            <!-- sea + coast -->
-            <path
-              class="map-sea"
-              d="M0 0H58C52 22 66 40 58 62C50 86 70 104 62 128C56 146 74 164 88 176C100 186 96 196 104 200H0Z"
-            />
-            <path
-              class="map-coast"
-              d="M58 0C52 22 66 40 58 62C50 86 70 104 62 128C56 146 74 164 88 176C100 186 96 196 104 200"
-            />
-            <g class="map-waves">
-              <path d="M6 36q4-4 8 0t8 0" />
-              <path d="M6 92q4-4 8 0t8 0" />
-              <path d="M6 150q4-4 8 0t8 0" />
-              <path d="M30 184q4-4 8 0t8 0" />
+            <image href="/garden/map.webp" width="1500" height="1180" />
+            <g mask="url(#map-route-reveal)">
+              <path class="map-route" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
+              <path class="map-route" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
             </g>
-            <text class="map-sea-label" transform="translate(40 122) rotate(-90)">
-              ทะเลอันดามัน
-            </text>
-            <!-- hills + trees -->
-            <g class="map-ink">
-              <path d="M250 152l12-18 12 18M268 156l10-14 10 14M158 72l9-13 9 13" />
-              <path d="M190 150v7M204 160v7M146 98v7M226 170v7" />
-              <circle cx="190" cy="146" r="4" />
-              <circle cx="204" cy="156" r="4" />
-              <circle cx="146" cy="94" r="4" />
-              <circle cx="226" cy="166" r="4" />
+            <g>
+              <image class="map-flower" data-at="0.18" href="/garden/one-pink.webp" x="643" y="616" width="74" height="74" />
+              <image class="map-flower" data-at="0.36" href="/garden/one-sky.webp" x="542" y="614" width="62" height="62" />
+              <image class="map-flower" data-at="0.54" href="/garden/one-butter.webp" x="456" y="511" width="74" height="74" />
+              <image class="map-flower" data-at="0.72" href="/garden/one-lilac.webp" x="354" y="576" width="62" height="62" />
+              <image class="map-flower" data-at="0.08" href="/garden/one-lilac.webp" x="1025" y="61" width="74" height="74" />
+              <image class="map-flower" data-at="0.2" href="/garden/one-pink.webp" x="867" y="106" width="62" height="62" />
+              <image class="map-flower" data-at="0.32" href="/garden/one-butter.webp" x="735" y="-38" width="74" height="74" />
+              <image class="map-flower" data-at="0.44" href="/garden/one-lilac.webp" x="591" y="74" width="62" height="62" />
+              <image class="map-flower" data-at="0.56" href="/garden/one-mint.webp" x="542" y="188" width="74" height="74" />
+              <image class="map-flower" data-at="0.68" href="/garden/one-pink.webp" x="643" y="357" width="62" height="62" />
+              <image class="map-flower" data-at="0.8" href="/garden/one-sky.webp" x="479" y="366" width="74" height="74" />
             </g>
-            <!-- town -->
-            <g class="map-ink">
-              <path d="M114 170v-7l5-5 5 5v7zM126 170v-9l6-6 6 6v9zM140 170v-6l4-4 4 4v6z" />
-            </g>
-            <text class="map-label" x="130" y="188">ตัวเมืองสตูล</text>
-            <!-- the way to Hat Yai (airport) -->
-            <path class="map-dotted" d="M210 90C236 96 268 94 300 98" />
-            <text class="map-label map-label--muted" x="314" y="112" text-anchor="end">
-              ไปหาดใหญ่ / สนามบิน →
-            </text>
-            <!-- route, inked in through the mask -->
-            <path
-              class="map-route"
-              mask="url(#map-route-reveal)"
-              d="M128 160C140 140 150 128 168 120S200 104 206 86S226 62 238 56"
-            />
-            <!-- compass -->
-            <g class="map-ink map-compass">
-              <path d="M292 190v-16m-4 5 4-5 4 5" />
-            </g>
-            <text class="map-label map-label--muted" x="300" y="186">N</text>
-            <!-- wax-seal pin on the venue -->
-            <g class="map-pin">
-              <ellipse cx="240" cy="60" rx="8" ry="2.5" class="map-pin-shadow" />
-              <circle cx="240" cy="46" r="11" class="map-pin-wax" />
-              <path
-                class="map-pin-heart"
-                d="M240 52.5l-.9-.8c-3.1-2.8-5.1-4.6-5.1-6.9 0-1.8 1.4-3.2 3.2-3.2 1 0 2 .5 2.8 1.2.7-.7 1.8-1.2 2.8-1.2 1.8 0 3.2 1.4 3.2 3.2 0 2.3-2 4.1-5.1 6.9z"
-              />
-            </g>
-            <text class="map-label map-label--venue" x="240" y="26">
-              สถานที่จัดงาน ♡
-            </text>
+            <!-- the venue: the arch the guest has just walked through -->
+            <circle class="map-glow" cx="272" cy="306" r="250" fill="url(#map-glow-fill)" />
+            <image class="map-gate" href="/garden/gate.webp" x="102" y="108" width="340" height="413" />
+            <text class="map-label map-label--venue" x="272" y="94">สถานที่จัดงาน</text>
+            <text class="map-label" x="700" y="890">ตัวเมืองสตูล<tspan class="map-km" x="700" dy="54">34 กม.</tspan></text>
+            <text class="map-label" x="1180" y="282">สนามบินหาดใหญ่<tspan class="map-km" x="1180" dy="54">86 กม.</tspan></text>
           </svg>
-          <span class="map-card-note">แผนที่ประกอบ ไม่ตามมาตราส่วน · แตะเพื่อเปิดใน Google Maps</span>
+          <span class="map-card-note">แตะแผนที่เพื่อเปิด Google Maps</span>
         </a>
+        </div>
+        <div class="travel-info reveal">
+          <div class="travel-item">
+            <strong>สนามบินหาดใหญ่</strong>
+            <span data-config="travel_airport">ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่พักแนะนำ</strong>
+            <span data-config="travel_hotel">โรงแรมในตัวเมืองสตูล ห่างจากงาน ~20 นาที</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่จอดรถ</strong>
+            <span data-config="travel_car">มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span>
+          </div>
+        </div>
+        <p class="map-credit">ถนน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ความสูง: Mapzen, USGS (SRTM, GMTED2010), NOAA (ETOPO1)</p>
         <div class="map-actions reveal">
           <a
             id="map-navigate-btn"
@@ -661,56 +631,11 @@
           </button>
         </div>
 
-        <div style="height: 16px"></div>
-        <div class="travel-info reveal">
-          <h3 class="travel-info-heading">ข้อมูลการเดินทาง</h3>
-          <div class="travel-items">
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>สนามบินหาดใหญ่ (HDY)</strong>
-                <span data-config="travel_airport"
-                  >ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span
-                >
-              </div>
-            </div>
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>ที่พักแนะนำ</strong>
-                <span data-config="travel_hotel"
-                  >โรงแรมในตัวเมืองสตูล ห่างจากงาน ~20 นาที</span
-                >
-              </div>
-            </div>
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>ที่จอดรถ</strong>
-                <span data-config="travel_car"
-                  >มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- RSVP -->
       <section id="rsvp">
-        <div class="floral-divider reveal" aria-hidden="true">
-          <div class="floral-divider-line"></div>
-          <svg
-            class="floral-divider-ornament"
-            viewBox="0 0 72 24"
-            fill="currentColor"
-          >
-            <!-- blind-embossed sprigs + heart (sprite at the top of <body>) -->
-            <use href="#emboss-sprig" />
-            <use href="#emboss-sprig" transform="matrix(-1 0 0 1 72 0)" />
-            <path d="M36 17.6l-.9-.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.3 3.3-3.3 1.1 0 2.1.5 2.9 1.3.8-.8 1.8-1.3 2.9-1.3 1.8 0 3.3 1.4 3.3 3.3 0 2.3-2.1 4.2-5.3 7.1z" />
-          </svg>
-          <div class="floral-divider-line"></div>
-        </div>
-        <span class="section-label foil reveal">ตอบรับการเข้าร่วม</span>
-        <h2 class="rsvp-heading ink reveal reveal-delay-1">RSVP</h2>
+        <h2 class="rsvp-heading ink reveal reveal-delay-1">มางานของเรานะ</h2>
         <p class="rsvp-sub reveal reveal-delay-2" id="rsvp-deadline-text">
           กรุณาตอบรับภายในวันที่ 28 กุมภาพันธ์ 2569
         </p>
@@ -739,6 +664,7 @@
           </p>
         </div>
         <div class="rsvp-form reveal reveal-delay-3">
+          <img class="vine vine--l" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <!-- Rubber stamp pressed when attendance is chosen (rsvp.js) -->
           <div class="rsvp-stamp" id="rsvp-stamp" aria-hidden="true">
             <svg viewBox="0 0 120 64">
@@ -1007,58 +933,29 @@
 
       <!-- GUESTBOOK -->
       <section id="guestbook">
-        <div class="floral-divider reveal" aria-hidden="true">
-          <div class="floral-divider-line"></div>
-          <svg
-            class="floral-divider-ornament"
-            viewBox="0 0 72 24"
-            fill="currentColor"
-          >
-            <!-- blind-embossed sprigs + heart (sprite at the top of <body>) -->
-            <use href="#emboss-sprig" />
-            <use href="#emboss-sprig" transform="matrix(-1 0 0 1 72 0)" />
-            <path d="M36 17.6l-.9-.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.3 3.3-3.3 1.1 0 2.1.5 2.9 1.3.8-.8 1.8-1.3 2.9-1.3 1.8 0 3.3 1.4 3.3 3.3 0 2.3-2.1 4.2-5.3 7.1z" />
-          </svg>
-          <div class="floral-divider-line"></div>
+        <div class="garden garden--guestbook" aria-hidden="true">
+          <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <span class="section-label foil reveal" lang="en">Guestbook</span>
         <h2 class="guestbook-heading ink reveal reveal-delay-1">ฝากคำอวยพร</h2>
         <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
           ฝากคำอวยพรให้นนท์ &amp; เมย์
         </p>
         <div class="heart-altar reveal reveal-delay-2">
-          <p class="heart-invite">ส่งความรักให้นนท์ &amp; เมย์</p>
+          <div class="heart-ring">
+            <div id="heart-wreath" class="heart-wreath" aria-hidden="true"></div>
+            <button
+              type="button"
+              id="send-heart-btn"
+              class="heart-tap-btn"
+              aria-label="ส่งหัวใจให้บ่าวสาว"
+            >
+              <img class="heart-paper" src="/garden/heart.webp" width="520" height="520" alt="" decoding="async" />
+            </button>
+          </div>
+          <p class="heart-hint" id="heart-hint" aria-live="polite">แตะหัวใจให้ดอกไม้บาน</p>
           <span class="heart-count-wrap" style="display: none"
             ><svg class="inline-heart" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z" fill="currentColor"/></svg>&thinsp;<span id="heart-count">0</span>&thinsp;หัวใจ</span
           >
-          <button
-            type="button"
-            id="send-heart-btn"
-            class="heart-tap-btn"
-            aria-label="ส่งหัวใจให้บ่าวสาว"
-          >
-            <svg
-              class="heart-svg"
-              width="80"
-              height="80"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path
-                class="heart-path"
-                d="M12 21S4 15.36 4 9.78C4 6.96 6.2 5 8.6 5c1.4 0 2.7.66 3.4 1.7C12.7 5.66 14 5 15.4 5 17.8 5 20 6.96 20 9.78 20 15.36 12 21 12 21Z"
-              />
-            </svg>
-          </button>
-          <p class="heart-hint" id="heart-hint">แตะเพื่อส่งหัวใจ</p>
-          <div
-            class="session-counter-wrap"
-            id="session-counter-wrap"
-            aria-hidden="true"
-          >
-            <span id="session-count">+0</span>
-          </div>
         </div>
         <!-- Empty slot on the blessing board — tap to write (expands into
              the composer paper via a hero transition) -->
@@ -1102,6 +999,7 @@
           <p id="guestbook-thanks-msg">
             คำอวยพรของท่านส่งถึงนนท์ &amp; เมย์แล้ว ♡
           </p>
+          <button type="button" id="see-garden-btn" class="see-garden-btn">ดูดอกไม้ของคุณในสวน</button>
         </div>
 
         <div id="guestbook-feed" class="guestbook-feed"></div>
@@ -1177,21 +1075,11 @@
 
       <!-- GALLERY -->
       <section id="gallery">
-        <div class="floral-divider reveal" aria-hidden="true">
-          <div class="floral-divider-line"></div>
-          <svg
-            class="floral-divider-ornament"
-            viewBox="0 0 72 24"
-            fill="currentColor"
-          >
-            <!-- blind-embossed sprigs + heart (sprite at the top of <body>) -->
-            <use href="#emboss-sprig" />
-            <use href="#emboss-sprig" transform="matrix(-1 0 0 1 72 0)" />
-            <path d="M36 17.6l-.9-.8c-3.2-2.9-5.3-4.8-5.3-7.1 0-1.9 1.5-3.3 3.3-3.3 1.1 0 2.1.5 2.9 1.3.8-.8 1.8-1.3 2.9-1.3 1.8 0 3.3 1.4 3.3 3.3 0 2.3-2.1 4.2-5.3 7.1z" />
-          </svg>
-          <div class="floral-divider-line"></div>
+        <div class="garden garden--gallery" aria-hidden="true">
+          <div class="g g-one g-one--1" data-move="-60,0,1"><img src="/garden/one-lilac.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-one g-one--2" data-move="50,0,1"><img src="/garden/one-butter.webp" alt="" loading="lazy" decoding="async" /></div>
+          <div class="g g-one g-one--3" data-move="-40,0,1"><img src="/garden/one-pink.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
-        <span class="section-label foil reveal">ภาพความทรงจำ</span>
         <h2 class="gallery-heading ink reveal reveal-delay-1">ช่วงเวลาพิเศษ</h2>
         <div
           id="gallery-preview-grid"
@@ -1244,73 +1132,27 @@
       </section>
 
       <!-- FOOTER -->
-      <!-- FINALE: the page's last sheet folds into the 3D envelope as you
-           scroll (finale.js); without WebGL the CSS envelope bookend plays -->
-      <section id="finale" aria-label="ปิดท้ายจดหมาย">
-        <div class="finale-stage">
-          <div class="finale-letter" id="finale-letter">
-            <div class="monogram-crest" aria-hidden="true">
-              <span class="monogram-crest-letters">น♡ม</span>
-            </div>
-            <p class="finale-note">ขอบคุณที่อ่านจดหมายของเราจนจบนะ</p>
-            <p class="footer-text">
-              With love,
-              <span id="footer-names" class="footer-names foil">นนท์ &amp; เมย์</span>
-            </p>
-            <p id="footer-date" class="footer-sub">15 · 03 · 2569</p>
-          </div>
-          <!-- CSS envelope: the no-WebGL bookend, and the 3D envelope's anchor -->
-          <div
-            class="footer-env"
-            id="footer-env"
-            role="button"
-            tabindex="0"
-            aria-label="เปิดซองอีกครั้ง"
-          >
-            <div class="env-back"></div>
-            <div class="env-letter" aria-hidden="true">
-              <div class="env-letter-inner">
-                <p class="env-letter-names">นนท์ &amp; เมย์</p>
-                <span class="env-letter-rule"></span>
-                <p class="env-letter-sub">Wedding Invitation</p>
-              </div>
-            </div>
-            <div class="env-pocket"></div>
-            <div class="env-address" aria-hidden="true">
-              <p class="env-to" style="display: none"></p>
-              <p class="env-couple">นนท์ &amp; เมย์</p>
-            </div>
-            <div class="env-flap" aria-hidden="true">
-              <div class="env-flap-face env-flap-front">
-                <div class="flap-dot flap-dot-c"></div>
-                <div class="flap-dot flap-dot-l"></div>
-                <div class="flap-dot flap-dot-r"></div>
-              </div>
-              <div class="env-flap-face env-flap-liner"></div>
-            </div>
-            <div class="env-seal" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z"
-                  fill="white"
-                  opacity="0.95"
-                />
-              </svg>
-            </div>
-          </div>
-          <div class="finale-farewell">
-            <p class="footer-farewell" id="footer-farewell"></p>
-          </div>
-          <p class="finale-hint" aria-hidden="true">
-            เลื่อนขึ้นเพื่อเปิดซองอีกครั้ง ↑
-          </p>
+      <footer id="garden">
+        <!-- guest-garden.js: one flower per blessing, sideways when there are many -->
+        <div id="guest-garden" class="guest-garden" role="group" aria-label="สวนคำอวยพรจากแขก">
+          <div id="guest-garden-bed" class="guest-garden-bed"></div>
         </div>
-        <!-- 3D mode: snap stops at "folded over the envelope" and "sealed" -->
-        <span class="finale-snap finale-snap--mid" aria-hidden="true"></span>
-        <span class="finale-snap finale-snap--end" aria-hidden="true"></span>
-      </section>
-
-      <footer class="reveal">
+        <div class="garden garden--grass" aria-hidden="true">
+          <div class="g g-meadow"><img src="/garden/grass.webp" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <div id="garden-note" class="garden-note" role="status" hidden>
+          <p class="garden-note-msg"></p>
+          <p class="garden-note-name"></p>
+        </div>
+        <div class="footer-inner reveal">
+        <p class="footer-text">
+          With love,
+          <span id="footer-names" class="footer-names name-lockup"></span>
+        </p>
+        <p id="footer-date" class="footer-sub">15 · 03 · 2569</p>
+        <p id="garden-hint" class="garden-hint">สวนนี้รอดอกแรกจากคุณ</p>
+        <div class="footer-actions">
+        <button type="button" id="plant-btn" class="footer-share-btn">ปลูกดอกไม้ของคุณ</button>
         <button id="share-btn" class="footer-share-btn">
           <svg
             width="16"
@@ -1330,6 +1172,7 @@
           </svg>
           แชร์การ์ดนี้
         </button>
+        </div>
         <button
           id="replay-envelope-btn"
           class="footer-replay-btn"
@@ -1350,6 +1193,7 @@
           </svg>
           เปิดซองอีกครั้ง
         </button>
+        </div>
       </footer>
     </div>
     <!-- /.snap-wrap -->

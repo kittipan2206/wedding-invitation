@@ -492,7 +492,7 @@ test.describe("Homepage — 3D envelope & petal names", () => {
     });
     await page.goto("/");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
-    await page.locator(".hero-name--first").click();
+    await page.locator(".hero-names .hero-name--first").click();
     await expect(page.locator(".petal-names-canvas")).toBeVisible();
     await expect(page.locator(".hero-names")).toHaveCSS("opacity", "0");
     // petals settle back into the real text
@@ -519,30 +519,97 @@ test.describe("Stationery touches", () => {
     await expect(page.locator("#cd-secs")).toHaveText(/^\d\d$/);
   });
 
-  test("the page closes by sealing the letter back in its envelope", async ({
+  test("the garden scrolls freely and petals stay behind the text", async ({
     page,
   }) => {
     await mockGAS(page);
-    await page.goto("/?goto=gallery&to=สมชาย");
-    await page.waitForTimeout(800);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const rest = await page.evaluate(async () => {
+      const w = document.querySelector(".snap-wrap");
+      w.scrollTo({ top: 300, behavior: "instant" });
+      await new Promise((d) => setTimeout(d, 700));
+      return w.scrollTop; // a snapping page would have moved on by itself
+    });
+    expect(Math.abs(rest - 300)).toBeLessThan(2);
+    await expect(page.locator(".petal-rain-particle").first()).toHaveCSS("z-index", "-1");
+    // today's rose is painted once the guest reaches the countdown
+    await page.locator("#bloom").scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const c = document.getElementById("bloom");
+          return c.getContext("2d").getImageData(200, 200, 40, 200).data.some((v) => v > 0);
+        }),
+      )
+      .toBe(true);
+  });
+
+  test("the arches open onto the details, and never hold the page", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const jump = (y) =>
+      page.evaluate((y) => {
+        const g = document.getElementById("gate");
+        const w = document.querySelector(".snap-wrap");
+        w.scrollTo({ top: g.offsetTop + y * innerHeight, behavior: "instant" });
+      }, y);
+    // arches are painted on one canvas: count the painted pixels
+    const painted = () =>
+      page.evaluate(() => {
+        const c = document.getElementById("gate-arches");
+        const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 400) if (d[i]) n++;
+        return n;
+      });
+    await jump(0);
+    await expect.poll(painted).toBeGreaterThan(50);
+    await jump(0.92); // under every arch: the words, but not the date yet
+    await expect(page.locator(".gate-line")).toHaveCSS("visibility", "visible");
+    await expect(page.locator("#day")).toHaveCSS("visibility", "hidden");
+    await jump(1.35); // the walk ends at the date, the words are gone
+    await expect(page.locator("#day-num")).toBeInViewport();
+    await expect(page.locator("#day")).toHaveCSS("opacity", "1");
+    await expect(page.locator("#day-num")).toHaveText("1");
+    await expect(page.locator(".gate-line")).toHaveCSS("visibility", "hidden");
+    // arches wider than the phone must not let the page slide sideways
+    await expect(page.locator(".snap-wrap")).toHaveCSS("overflow-x", "hidden");
+  });
+
+  test("each tap on the heart opens another flower", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=guestbook");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const heart = page.locator("#send-heart-btn");
+    await heart.click();
+    await heart.click();
+    await expect(page.locator(".wreath-flower")).toHaveCount(2);
+    await expect(page.locator("#heart-hint")).toContainText("10");
+  });
+
+  test("the page ends in a plain footer, one scroll past the gallery", async ({
+    page,
+  }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=gallery");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
     await page.evaluate(() => {
       const w = document.querySelector(".snap-wrap");
-      w.scrollTo({ top: w.scrollHeight });
+      w.scrollTo({ top: w.scrollHeight, behavior: "instant" });
     });
-    await expect(page.locator("#footer-env .env-to")).toHaveText(
-      "ถึง คุณสมชาย",
-    );
-    // mock event date is 2099-08-01
-    await expect(page.locator("#footer-farewell")).toHaveText(
-      "แล้วพบกันวันที่ 1 ส.ค. ♡",
-      { timeout: 8_000 },
-    );
-    // the sealed envelope reopens the invitation from the top
-    await page.click("#footer-env");
-    await expect(page).not.toHaveURL(/goto=/);
-    await expect(page.locator("#envelope-overlay")).toBeVisible({
-      timeout: 10_000,
+    await expect(page.locator("#footer-names")).toBeInViewport();
+    await expect(page.locator("#share-btn")).toBeInViewport();
+    await expect(page.locator("#guest-garden")).toHaveClass(/is-up/);
+    // no extra scroll runway between the gallery and the footer
+    const gap = await page.evaluate(() => {
+      const g = document.getElementById("gallery");
+      return document.querySelector("footer").offsetTop - (g.offsetTop + g.offsetHeight);
     });
+    expect(gap).toBeLessThan(2);
   });
 
   test("choosing attendance stamps the reply paper", async ({ page }) => {
@@ -556,7 +623,7 @@ test.describe("Stationery touches", () => {
     await expect(page.locator("#rsvp-stamp")).toContainText("เสียดายจัง");
   });
 
-  test("the illustrated map opens the venue in Google Maps", async ({
+  test("the paper map draws its roads and opens the venue in Google Maps", async ({
     page,
   }) => {
     await mockGAS(page);
@@ -565,35 +632,13 @@ test.describe("Stationery touches", () => {
     await expect(card).toBeVisible({ timeout: 10_000 });
     const nav = await page.locator("#map-navigate-btn").getAttribute("href");
     await expect(card).toHaveAttribute("href", nav);
-    await expect(card).toContainText("ไม่ตามมาตราส่วน");
-  });
-
-  test("3D finale: the letter folds into the envelope and seals on scroll, and reopens back up", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => (window.__ENVELOPE_MODE = "3d"));
-    await mockGAS(page);
-    await page.goto("/?goto=gallery");
-    const finale = page.locator("#finale");
-    await expect(finale).toHaveClass(/finale--3d/, { timeout: 10_000 });
-    const scrollTo = (screens) =>
-      page.evaluate((k) => {
-        const w = document.querySelector(".snap-wrap");
-        const f = document.getElementById("finale");
-        w.scrollTo({ top: f.offsetTop + innerHeight * k, behavior: "instant" });
-      }, screens);
-    await scrollTo(0);
-    // the drawn sheet (same canvas as the WebGL sheet) stands in for the text
-    await expect(page.locator("#finale-letter")).toHaveClass(
-      /finale-letter--drawn/,
-      { timeout: 15_000 },
-    );
-    await expect(finale.locator("canvas")).toHaveCount(1);
-    await scrollTo(2);
-    await expect(finale).toHaveClass(/finale--sealed/, { timeout: 10_000 });
-    await expect(page.locator("#footer-farewell")).toHaveText(/แล้วพบกันวันที่/);
-    await scrollTo(0);
-    await expect(finale).not.toHaveClass(/finale--sealed/, { timeout: 10_000 });
+    await expect(card).toContainText("34 กม.");
+    await expect(page.locator(".map-credit")).toContainText("OpenStreetMap");
+    // the road and its flowers are finished once the card has been scrolled by
+    await page.locator("#map-actions-alt").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    for (const road of await card.locator(".map-route-mask").all())
+      await expect(road).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
+    await expect(card.locator(".map-flower").last()).toBeVisible();
   });
 
   test("iPhone: the tilt pill asks for motion access and never opens the envelope", async ({

@@ -33,7 +33,9 @@ export function initScrollNav() {
         }
       });
     },
-    { threshold: 0.5 },
+    // whichever section crosses the middle of the screen (tall ones never
+    // reach a 50% visible ratio)
+    { rootMargin: "-50% 0px -50% 0px" },
   );
 
   els.forEach((el) => observer.observe(el));

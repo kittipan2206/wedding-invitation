@@ -115,7 +115,7 @@
   animation: petalFall 22s linear infinite;
 }
 
-.petal-rain-particle svg {
+.petal-rain-particle img {
   width: 100%;
   height: 100%;
   /* flutter: the petal turns edge-on and back as it falls */

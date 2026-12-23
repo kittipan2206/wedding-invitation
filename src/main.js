@@ -2,7 +2,6 @@ import "./styles/main.css";
 import { initEnvelope } from "./js/envelope.js";
 import { initPetals } from "./js/petals.js";
 import { initCountdown } from "./js/countdown.js";
-import { initFinale } from "./js/finale.js";
 import { initReveal } from "./js/reveal.js";
 import { initRsvp } from "./js/rsvp.js";
 import { initMusic } from "./js/music.js";
@@ -12,7 +11,8 @@ import { initCursorSparkle } from "./js/cursor-sparkle.js";
 import { initFullscreen } from "./js/fullscreen.js";
 import { initTypewriter } from "./js/typewriter.js";
 import { initGuestbook } from "./js/guestbook.js";
-import { initParallax } from "./js/parallax.js";
+import { initGarden } from "./js/garden.js";
+import { initScrollFeel } from "./js/scroll-feel.js";
 import { initScrollFX } from "./js/scroll-fx.js";
 import { initGalleryPreview } from "./js/gallery.js";
 import { fetchConfig, injectConfig } from "./js/config.js";
@@ -85,7 +85,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (cfg) applyMemoryMode(window.__weddingConfig);
 
   initCountdown();
-  initFinale();
   initReveal();
   initRsvp();
   initScrollNav();
@@ -94,8 +93,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCursorSparkle();
   initFullscreen();
   initGuestbook();
-  initParallax();
   initScrollFX();
+  initGarden();
+  initScrollFeel();
   initGalleryPreview();
   initHearts();
   initIcsButton();
