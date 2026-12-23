@@ -415,7 +415,6 @@
       <section id="details">
         <div class="garden garden--details" aria-hidden="true">
           <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-side-l g-at-mid" data-move="-14,-4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <!-- out-of-focus blooms close to the lens, sliding past quickly -->
         <div class="garden garden--front" aria-hidden="true">
@@ -498,6 +497,20 @@
           </svg>
           <span class="map-card-note">แตะแผนที่เพื่อเปิด Google Maps</span>
         </a>
+        </div>
+        <div class="travel-info reveal">
+          <div class="travel-item">
+            <strong>สนามบินหาดใหญ่</strong>
+            <span data-config="travel_airport">ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่พักแนะนำ</strong>
+            <span data-config="travel_hotel">โรงแรมในตัวเมืองสตูล ห่างจากงาน ~20 นาที</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่จอดรถ</strong>
+            <span data-config="travel_car">มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span>
+          </div>
         </div>
         <p class="map-credit">ถนน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ความสูง: Mapzen, USGS (SRTM, GMTED2010), NOAA (ETOPO1)</p>
         <div class="map-actions reveal">
@@ -618,45 +631,10 @@
           </button>
         </div>
 
-        <div style="height: 16px"></div>
-        <div class="travel-info reveal">
-          <h3 class="travel-info-heading">ข้อมูลการเดินทาง</h3>
-          <div class="travel-items">
-            <img class="vine vine--r" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>สนามบินหาดใหญ่ (HDY)</strong>
-                <span data-config="travel_airport"
-                  >ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span
-                >
-              </div>
-            </div>
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>ที่พักแนะนำ</strong>
-                <span data-config="travel_hotel"
-                  >โรงแรมในตัวเมืองสตูล ห่างจากงาน ~20 นาที</span
-                >
-              </div>
-            </div>
-            <div class="travel-item">
-              <div class="travel-item-text">
-                <strong>ที่จอดรถ</strong>
-                <span data-config="travel_car"
-                  >มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- RSVP -->
       <section id="rsvp">
-        <div class="garden garden--rsvp" aria-hidden="true">
-          <div class="g g-side-l g-at-top" data-move="-12,-4,1.05"><img src="/garden/corner-c.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-side-r g-at-low" data-move="-14,4,1.05"><img src="/garden/corner-b.webp" alt="" loading="lazy" decoding="async" /></div>
-        </div>
         <h2 class="rsvp-heading ink reveal reveal-delay-1">มางานของเรานะ</h2>
         <p class="rsvp-sub reveal reveal-delay-2" id="rsvp-deadline-text">
           กรุณาตอบรับภายในวันที่ 28 กุมภาพันธ์ 2569
@@ -957,17 +935,12 @@
       <section id="guestbook">
         <div class="garden garden--guestbook" aria-hidden="true">
           <div class="g g-side-r g-at-top" data-move="-12,4,1.05"><img src="/garden/corner-a.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-side-l g-at-low" data-move="-10,-4,1.05"><img src="/garden/corner-c.webp" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <h2 class="guestbook-heading ink reveal reveal-delay-1">ฝากคำอวยพร</h2>
         <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
           ฝากคำอวยพรให้นนท์ &amp; เมย์
         </p>
         <div class="heart-altar reveal reveal-delay-2">
-          <p class="heart-invite">ส่งความรักให้นนท์ &amp; เมย์</p>
-          <span class="heart-count-wrap" style="display: none"
-            ><svg class="inline-heart" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z" fill="currentColor"/></svg>&thinsp;<span id="heart-count">0</span>&thinsp;หัวใจ</span
-          >
           <div class="heart-ring">
             <div id="heart-wreath" class="heart-wreath" aria-hidden="true"></div>
             <button
@@ -976,19 +949,13 @@
               class="heart-tap-btn"
               aria-label="ส่งหัวใจให้บ่าวสาว"
             >
-              <svg class="heart-svg" width="92" height="92" viewBox="0 0 24 24" aria-hidden="true">
-                <defs>
-                  <radialGradient id="heart-fill" cx="0.34" cy="0.26" r="0.95">
-                    <stop offset="0" stop-color="#ffdfe3" />
-                    <stop offset="0.42" stop-color="#ef9bac" />
-                    <stop offset="1" stop-color="#b9506f" />
-                  </radialGradient>
-                </defs>
-                <path class="heart-path" d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.4L12 20.5Z" />
-              </svg>
+              <img class="heart-paper" src="/garden/heart.webp" width="520" height="520" alt="" decoding="async" />
             </button>
           </div>
           <p class="heart-hint" id="heart-hint" aria-live="polite">แตะหัวใจให้ดอกไม้บาน</p>
+          <span class="heart-count-wrap" style="display: none"
+            ><svg class="inline-heart" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z" fill="currentColor"/></svg>&thinsp;<span id="heart-count">0</span>&thinsp;หัวใจ</span
+          >
         </div>
         <!-- Empty slot on the blessing board — tap to write (expands into
              the composer paper via a hero transition) -->
@@ -1032,6 +999,7 @@
           <p id="guestbook-thanks-msg">
             คำอวยพรของท่านส่งถึงนนท์ &amp; เมย์แล้ว ♡
           </p>
+          <button type="button" id="see-garden-btn" class="see-garden-btn">ดูดอกไม้ของคุณในสวน</button>
         </div>
 
         <div id="guestbook-feed" class="guestbook-feed"></div>
@@ -1164,12 +1132,17 @@
       </section>
 
       <!-- FOOTER -->
-      <footer>
-        <div class="garden garden--footer" aria-hidden="true">
-          <div class="dusk-sun"></div>
-          <div class="g g-meadow g-far"><img src="/garden/meadow-back.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="g g-meadow g-close"><img src="/garden/meadow-front.webp" alt="" loading="lazy" decoding="async" /></div>
-          <div class="fireflies"></div>
+      <footer id="garden">
+        <!-- guest-garden.js: one flower per blessing, sideways when there are many -->
+        <div id="guest-garden" class="guest-garden" role="group" aria-label="สวนคำอวยพรจากแขก">
+          <div id="guest-garden-bed" class="guest-garden-bed"></div>
+        </div>
+        <div class="garden garden--grass" aria-hidden="true">
+          <div class="g g-meadow"><img src="/garden/grass.webp" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <div id="garden-note" class="garden-note" role="status" hidden>
+          <p class="garden-note-msg"></p>
+          <p class="garden-note-name"></p>
         </div>
         <div class="footer-inner reveal">
         <p class="footer-text">
@@ -1177,6 +1150,9 @@
           <span id="footer-names" class="footer-names name-lockup"></span>
         </p>
         <p id="footer-date" class="footer-sub">15 · 03 · 2569</p>
+        <p id="garden-hint" class="garden-hint">สวนนี้รอดอกแรกจากคุณ</p>
+        <div class="footer-actions">
+        <button type="button" id="plant-btn" class="footer-share-btn">ปลูกดอกไม้ของคุณ</button>
         <button id="share-btn" class="footer-share-btn">
           <svg
             width="16"
@@ -1196,6 +1172,7 @@
           </svg>
           แชร์การ์ดนี้
         </button>
+        </div>
         <button
           id="replay-envelope-btn"
           class="footer-replay-btn"

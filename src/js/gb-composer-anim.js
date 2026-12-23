@@ -64,7 +64,11 @@ export function openComposer() {
     }
   }
   setTimeout(
-    () => document.getElementById("gb-message")?.focus(),
+    () => {
+      // a quick guest may already be typing their name
+      if (!paper?.contains(document.activeElement) || document.activeElement.tagName === "BUTTON")
+        document.getElementById("gb-message")?.focus();
+    },
     reduceMotion() ? 0 : 460,
   );
 }

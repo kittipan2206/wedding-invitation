@@ -48,6 +48,16 @@ function hang(F, T, mat, { seed, tone, w = 1000, h = 900 }) {
   const done = []; for (let i = 0; i < 260 && done.length < 17; i++) { const x = Math.pow(r(), 1.3) * vw * 0.7, y = Math.pow(r(), 1.3) * 3.6 * (1 - x / (vw * 0.78)), s = (0.62 - x * 0.05) * (0.6 + r() * 0.5); if (s < 0.2 || done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + s) * 0.82)) continue; done.push({ x, y, s }); const set = s > 0.5 ? B.mid : B.small; k.put(set[Math.floor(r() * set.length)], ox + x, oy - y, 0.2 + r() * 0.4, s, [0.3 + (r() - 0.5) * 0.5, -0.25 + (r() - 0.5) * 0.4, 1], r() * 6); }
   return { scene: k.scene, w, h, view };
 }
+// nothing but green: the bed the guests' own flowers grow out of
+function grass(F, T, mat, { seed, colors, n = 1350, w = 3600, h = 310, tall = 2.6, view = 2.4 }) {
+  const k = kit(F, T, mat), r = F.rng(seed), vw = (view * w) / h, b = -view / 2;
+  for (let i = 0; i < n; i++) {
+    const z = -2 + (i / n) * 4, x = (r() - 0.5) * (vw + 1), wave = 0.7 + 0.3 * Math.sin(x * 0.55 + seed), L = tall * wave * (0.45 + r() * 0.6) * (1.1 - (i / n) * 0.45);
+    k.lay(F.leaf({ L, W: 0.05 + r() * 0.05, tilt: 0.02 + r() * 0.18, bend: 0.25 + r() * 0.7, seed: i, colors: LEAF[colors[Math.floor(r() * colors.length)]], nu: 10, nv: 6 }), x, b - 0.25, z, 1, (r() - 0.5) * 0.9);
+    if (i % 9 === 0) k.lay(k.greens[Math.floor(r() * 6)], x, b - 0.5, z, 0.7 + r() * 0.5, (r() - 0.5) * 0.8);
+  }
+  return { scene: k.scene, w, h, view };
+}
 function meadow(F, T, mat, { seed, tone, n = 230, w = 2400, h = 760, tall = 3.3, view = 5 }) {
   const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), vw = (view * w) / h, b = -view / 2;
   const heads = [B.mid[2], B.mid[4], B.mid[1], B.small[0], B.small[1], B.small[3], B.small[4], F.cosmos({ seed: 23, colors: PAL.butter }), B.small[2], B.big[0], B.big[1], B.mid[0]], heads0 = [];
@@ -91,6 +101,25 @@ function strewn(F, T, mat, { seed, tone, w, h, view }) {
 const single = (make, face = [0.16, 0.4, 1], w = 420) => (F, T, mat) => { const k = kit(F, T, mat); k.put(make(F), 0, 0, 0, 1, face, 0.4); return { scene: k.scene, w, h: w, view: 2.5 }; };
 const loose = (col, seed) => (F, T, mat) => { const k = kit(F, T, mat); k.put(F.petal({ L: 1, W: 0.42, k: 1.7, e: 0.5, tilt: 1.2, bend: 0.35, curl: 0.5, cup: 0.6, ruffle: 0.05, notch: 0.05, seed, colors: PAL[col], nu: 30, nv: 24 }).translate(0, 0, -0.45), 0, 0, 0, 1, [0.35, 0.4, 1], seed); return { scene: k.scene, w: 120, h: 120, view: 1.35 }; };
 
+// a heart cut from stacked sheets of paper, sealed with a rose
+function heart(F, T, mat) {
+  const k = kit(F, T, mat), g = new T.Group(), o = new T.Shape(); g.rotation.set(-0.16, 0.2, 0); k.scene.add(g);
+  o.moveTo(0, -1.02); o.bezierCurveTo(-0.5, -0.62, -1.18, -0.16, -1.18, 0.42); o.bezierCurveTo(-1.18, 0.86, -0.86, 1.08, -0.56, 1.08); o.bezierCurveTo(-0.3, 1.08, -0.1, 0.94, 0, 0.74); o.bezierCurveTo(0.1, 0.94, 0.3, 1.08, 0.56, 1.08); o.bezierCurveTo(0.86, 1.08, 1.18, 0.86, 1.18, 0.42); o.bezierCurveTo(1.18, -0.16, 0.5, -0.62, 0, -1.02);
+  ["#dd7f97", "#eda3b4", "#f6c0ca", "#fcdadd"].forEach((c, i) => {
+    const geo = new T.ExtrudeGeometry(o, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 3, curveSegments: 48 }), n = geo.attributes.position.count, col = new T.Color(c), a = new Float32Array(n * 3); for (let j = 0; j < n; j++) col.toArray(a, j * 3); geo.setAttribute("color", new T.BufferAttribute(a, 3));
+    const m = new T.Mesh(geo, mat), q = 1 - i * 0.12; m.castShadow = m.receiveShadow = true; m.scale.set(q, q, 1); m.position.set(0, i * 0.014, i * 0.13); g.add(m);
+  });
+  k.put(F.rose({ seed: 3, colors: PAL.rose }), -0.06, 0.12, 0.62, 0.4, [-0.1, 0.25, 1], 0.4);
+  return { scene: k.scene, w: 520, h: 520, view: 2.75 };
+}
+// one long-stemmed flower: a guest's place in the last meadow
+const stemmed = (make, seed, s = 1) => (F, T, mat) => {
+  const k = kit(F, T, mat), r = F.rng(seed), b = (r() - 0.5) * 0.7, top = 5.15, st = new T.Mesh(F.tube([k.V(b, -7, 0), k.V(b * 0.4 + 0.12, -0.5, 0), k.V(0, top, 0)], 0.055, "#8aa777"), mat); st.castShadow = st.receiveShadow = true; k.scene.add(st);
+  [[2.1, 1], [0.7, -1], [-1.1, 1], [-3, -1]].forEach(([y, side], i) => k.lay(F.leaf({ L: 1.25 + i * 0.2, W: 0.24, tilt: 0.3, bend: 0.5, seed: seed + i, colors: LEAF[["sage", "deep", "olive", "sage"][i]], nu: 14, nv: 8 }), b * 0.4, y, 0.05, 1, -side * (0.75 + r() * 0.3)));
+  k.put(make(F), 0, top, 0.12, s, [0.14 * (seed % 2 ? 1 : -1), 0.42, 1], seed);
+  return { scene: k.scene, w: 300, h: 1300, view: 13 };
+};
+
 export const BLOOM_FRAMES = 28;
 export const SHOTS = {
   "corner-a": (F, T, m) => corner(F, T, m, { seed: 11, tone: ["blush", "peach", "rose", "lilac"] }),
@@ -98,8 +127,8 @@ export const SHOTS = {
   "corner-c": (F, T, m) => corner(F, T, m, { seed: 47, tone: ["lilac", "blush", "cream", "sky"], reachX: 6.6, reachY: 6, thick: 2.1 }),
   "hang-a": (F, T, m) => hang(F, T, m, { seed: 5, tone: ["blush", "cream", "rose", "lilac"] }),
   "hang-b": (F, T, m) => hang(F, T, m, { seed: 17, tone: ["peach", "blush", "rose", "sky"] }),
-  "meadow-front": (F, T, m) => meadow(F, T, m, { seed: 13, tone: ["blush", "peach", "rose", "lilac"] }),
   "meadow-back": (F, T, m) => meadow(F, T, m, { seed: 37, tone: ["lilac", "blush", "cream", "sky"], n: 290, tall: 4, h: 700, view: 6 }),
+  grass: (F, T, m) => grass(F, T, m, { seed: 19, colors: ["sage", "deep", "olive", "sage"] }),
   // the arch you walk through between the countdown and the details
   gate: (F, T, m) => garland(F, T, m, { seed: 61, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 9.6), thick: (s) => 0.5 + 0.8 * (bump(s, 0.02, 0.13) + bump(s, 0.98, 0.13)) + 0.35 * bump(s, 0.42, 0.12), size: 0.66, tries: 4200, greens: 330, leafy: 0.95, w: 1400, h: 1700, view: 12.6 }),
   // round the couple's photo (3:4 arch): leaves behind it, flowers in front
@@ -111,6 +140,8 @@ export const SHOTS = {
   "day-front": (F, T, m) => garland(F, T, m, { seed: 58, tone: ["rose", "peach", "blush", "lilac"], pts: arcPath(4.5, 3.1, 158, 345), thick: (s) => 0.14 + 1.15 * bump(s, 0.3, 0.17) + 0.6 * bump(s, 0.78, 0.13), size: 0.78, tries: 3600, greens: 170, leafy: 0.8, w: 1400, h: 1400, view: 12.4 }),
   // the way to the venue: real Satun as a paper model
   map: satun,
+  heart,
+  "stem-1": stemmed((F) => F.rose({ seed: 3, colors: PAL.blush }), 1), "stem-2": stemmed((F) => F.cosmos({ seed: 4, colors: PAL.lilac }), 2), "stem-3": stemmed((F) => F.rose({ seed: 14, n: 44, colors: PAL.butter }), 3), "stem-4": stemmed((F) => F.anemone({ seed: 5, colors: PAL.white }), 4), "stem-5": stemmed((F) => F.rose({ seed: 21, n: 54, W: 0.46, colors: PAL.peach }), 5), "stem-6": stemmed((F) => F.cloudbloom({ seed: 7, palette: [PAL.sky, PAL.sky, PAL.white] }), 6, 0.95),
   // climbs the edge of a card: full at the foot, a leafy tendril at the tip
   vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
   liner: (F, T, m) => strewn(F, T, m, { seed: 7, tone: ["blush", "lilac", "cream", "sky"], w: 1120, h: 520, view: 5.2 }),

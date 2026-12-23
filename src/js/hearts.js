@@ -42,6 +42,25 @@ export function initHearts() {
   let flushTimer = null;
   const flowers = [];
 
+  // a garland of leaves is there from the start, one sprig from each spot to
+  // the next one up its side; taps open the flowers on it
+  const place = (el, [x, y]) => {
+    el.style.left = `${50 + x * 2.55}%`;
+    el.style.top = `${46 + y * 2.65}%`;
+    wreath?.appendChild(el);
+  };
+  WREATH.slice(0, -1).forEach((from, i) => {
+    for (const next of i ? [i + 2] : [1, 2]) {
+      const to = WREATH[Math.min(next, WREATH.length - 1)];
+      const leaf = document.createElement("img");
+      leaf.className = "wreath-leaf";
+      leaf.src = "/garden/one-leaf.webp";
+      leaf.alt = "";
+      leaf.style.rotate = `${(Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90}deg`;
+      place(leaf, from);
+    }
+  });
+
   // Capability probe — backend must answer {count: N} to unlock sending
   fetch(`${SHEET_URL}?type=hearts`, { redirect: "follow" })
     .then((res) => (res.ok ? res.json() : null))
@@ -67,28 +86,19 @@ export function initHearts() {
   function plant(animate = true) {
     const i = flowers.length;
     if (!wreath || i >= WREATH.length) return;
-    const [x, y] = WREATH[i];
     const el = document.createElement("div");
     el.className = "wreath-flower";
-    el.style.left = `${50 + x * 2.55}%`;
-    el.style.top = `${46 + y * 2.65}%`;
-    const out = (Math.atan2(y, x) * 180) / Math.PI + 90;
-    el.innerHTML =
-      `<img class="wreath-leaf" src="/garden/one-leaf.webp" alt="" style="rotate:${out - 62}deg" />` +
-      `<img class="wreath-leaf" src="/garden/one-leaf.webp" alt="" style="rotate:${out + 58}deg" />` +
-      `<img class="wreath-head" src="/garden/one-${KINDS[i % KINDS.length]}.webp" alt="" style="scale:${i % 3 ? 0.84 : 1.1}" />`;
-    wreath.appendChild(el);
+    el.innerHTML = `<img class="wreath-head" src="/garden/one-${KINDS[i % KINDS.length]}.webp" alt="" style="scale:${i % 3 ? 0.84 : 1.1}" />`;
+    place(el, WREATH[i]);
     flowers.push(el);
     if (!animate) return;
-    // leaves unfold first, then the head opens with a slow quarter-turn
-    gsap.from(el.querySelectorAll(".wreath-leaf"), { scale: 0, duration: 0.7, ease: "power3.out", stagger: 0.06 });
+    // the head opens with a slow quarter-turn
     gsap.from(el.querySelector(".wreath-head"), { scale: 0, rotation: -110, duration: 1.1, ease: "back.out(1.4)", delay: 0.08 });
   }
 
   for (let n = Math.min(WREATH.length, Number(localStorage.getItem(WREATH_KEY)) || 0); n > 0; n--)
     plant(false);
   hint();
-  btn.classList.toggle("heart-filled", flowers.length > 0);
 
   function flush() {
     if (!pending) return;
@@ -112,7 +122,6 @@ export function initHearts() {
 
   btn.addEventListener("click", () => {
     if (navigator.vibrate) navigator.vibrate(8);
-    btn.classList.add("heart-filled");
 
     const r = btn.getBoundingClientRect();
     const x = r.left + r.width / 2;

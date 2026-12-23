@@ -237,32 +237,6 @@ function initMap() {
     }, null, 1.25);
 }
 
-// Last scene, golden hour: the sun sinks behind a meadow that grows up to meet
-// the guest, the names catch the light, fireflies come out.
-function initDusk(scroller) {
-  const footer = document.querySelector("footer");
-  const flies = footer?.querySelector(".fireflies");
-  if (!flies) return;
-  const rnd = gsap.utils.random;
-  flies.innerHTML = Array.from({ length: 18 }, () =>
-    `<i style="left:${rnd(3, 97, 1)}%;top:${rnd(38, 94, 1)}%;--s:${rnd(5, 10, 1)}px;--x:${rnd(-60, 60, 1)}px;--y:${rnd(-90, -20, 1)}px;animation-duration:${rnd(5, 11, 0.1)}s;animation-delay:${rnd(-10, 0, 0.1)}s"></i>`,
-  ).join("");
-  new IntersectionObserver(
-    ([e]) => flies.classList.toggle("is-out", e.isIntersecting),
-    { root: scroller, threshold: 0.35 },
-  ).observe(footer);
-
-  gsap
-    .timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: { trigger: footer, start: "top 75%", end: "bottom bottom", scrub: GLIDE },
-    })
-    .fromTo(".dusk-sun", { yPercent: -46, scale: 0.8, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, duration: 1 }, 0)
-    .fromTo(".garden--footer .g-far", { yPercent: 70 }, { yPercent: 0, duration: 0.8, ease: "power2.out" }, 0.1)
-    .fromTo(".garden--footer .g-close", { yPercent: 105 }, { yPercent: 0, duration: 0.8, ease: "power2.out" }, 0.2)
-    .fromTo("#footer-names", { "--lit": "100%" }, { "--lit": "0%", duration: 0.55 }, 0.45);
-}
-
 export function initGarden() {
   const scroller = document.querySelector(".snap-wrap");
   if (!scroller) return;
@@ -304,7 +278,6 @@ export function initGarden() {
   initGate(scroller, still);
   if (still) return;
   initMap();
-  initDusk(scroller);
 
   // vines grow up the edge of a card as it arrives
   document.querySelectorAll(".vine").forEach((el) =>

@@ -170,4 +170,36 @@ test.describe("Guestbook — edge cases", () => {
     await submitBtn.click();
     await expect(submitBtn).toBeDisabled();
   });
+
+  test("each blessing is a flower that opens its note", async ({ page }) => {
+    await mockGAS(page, {
+      guestbook: [
+        { id: "2", name: "แขกใหม่", message: "<b>รักกันนานๆ</b>" },
+        { id: "1", name: "แขกเก่า", message: "ยินดีด้วย" },
+      ],
+    });
+    await page.goto("/?goto=garden");
+    await expect(page.locator(".guest-flower")).toHaveCount(2, { timeout: 10_000 });
+    await expect(page.locator("#garden-hint")).toContainText("2 คำอวยพร");
+    const note = page.locator("#garden-note");
+    await expect(note).toBeHidden();
+    await page.getByRole("button", { name: "อ่านคำอวยพรจาก แขกใหม่" }).click();
+    await expect(note).toContainText("<b>รักกันนานๆ</b>");
+    await expect(note).toContainText("จาก แขกใหม่");
+    await page.keyboard.press("Escape");
+    await expect(note).toBeHidden();
+  });
+
+  test("a sent blessing grows as the guest's own flower", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=guestbook");
+    await expect(page.locator("#garden-hint")).toContainText("รอดอกแรก");
+    await openComposer(page);
+    await page.fill("#gb-name", "น้องฟ้า");
+    await page.fill("#gb-message", "ขอให้มีความสุขมากๆ");
+    await page.click('#guestbook-form button[type="submit"]');
+    await expect(page.locator(".guest-flower.is-mine")).toHaveText("ของคุณ");
+    await page.locator("#see-garden-btn").click();
+    await expect(page.locator(".guest-flower.is-mine")).toBeInViewport({ timeout: 8_000 });
+  });
 });

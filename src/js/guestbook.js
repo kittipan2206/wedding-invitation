@@ -1,4 +1,5 @@
 import { burstBloom } from "./bloom.js";
+import { initGuestGarden, plantFlower, rememberMine, showGarden } from "./guest-garden.js";
 import {
   openComposer,
   closeComposer,
@@ -119,9 +120,17 @@ export function initGuestbook() {
 
   // Load remote entries
   renderLoading();
+  initGuestGarden();
   fetchEntries().then((entries) => {
     renderFeed(entries || []);
+    showGarden(entries);
   });
+  // left open on the venue screen (?goto=garden) the garden keeps growing
+  if (new URLSearchParams(location.search).get("goto") === "garden")
+    setInterval(async () => {
+      const entries = await fetchEntries();
+      if (entries) showGarden(entries);
+    }, 60_000);
 
   // Char counter
   const msgEl = document.getElementById("gb-message");
@@ -200,6 +209,8 @@ export function initGuestbook() {
     // card (gb-entry--new also presses the wax stamp on via CSS)
     const card = makeEntryEl({ name, message });
     card.classList.add("gb-entry--new");
+    rememberMine({ name, message });
+    plantFlower({ name, message });
     playGuestbookSendAnimation(card, () => {
       if (trigger) trigger.style.display = "none";
       if (thanks) thanks.style.display = "flex";

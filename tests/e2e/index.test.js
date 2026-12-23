@@ -603,7 +603,7 @@ test.describe("Stationery touches", () => {
     });
     await expect(page.locator("#footer-names")).toBeInViewport();
     await expect(page.locator("#share-btn")).toBeInViewport();
-    await expect(page.locator(".fireflies.is-out i").first()).toBeAttached();
+    await expect(page.locator("#guest-garden")).toHaveClass(/is-up/);
     // no extra scroll runway between the gallery and the footer
     const gap = await page.evaluate(() => {
       const g = document.getElementById("gallery");

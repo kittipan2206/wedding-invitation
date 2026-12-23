@@ -155,7 +155,8 @@
   enlarges the bouquets, as if walking in between them
 - Scrolling is free — the page never snaps to or holds on a section — and
   flower layers glide at their own pace, coming to rest just after the finger
-- The sky melts from blush to honey, mint, lilac and dusk as the guest scrolls,
+- The sky melts from blush to honey, mint, lilac and plain cream paper as the
+  guest scrolls,
   and loose petals fall behind the text (never over words or form fields)
 - Between the countdown and the details the guest walks through flower
   arches: each grows toward them as they scroll until they pass under it, and
@@ -272,8 +273,9 @@
 - Guests can write a congratulatory message with their name
 - Both name and message are required
 - Submitting a blessing triggers a flower-bloom burst animation
-- Each tap on the heart opens one more real flower round it (leaves first),
-  with a few petals tossed up; 12 taps close a heart-shaped wreath, which
+- The heart is layered paper sealed with a rose, inside a garland of leaves
+- Each tap on the heart opens one more real flower on the garland, with a
+  few petals tossed up; 12 taps close a heart-shaped wreath, which
   ripples as petals burst out. The line beneath says how many are left
 - The wreath is still there on the guest's next visit; taps after it is full
   still count and spin a flower
@@ -282,11 +284,30 @@
   treats unknown POSTs as RSVPs, so an unguarded send creates junk RSVP rows
   and Telegram notifications)
 - Submitting immediately shows the new message at the top of the feed (optimistic UI)
-- The thank-you state appears after submission
+- The thank-you state appears after submission, with a button that goes to
+  the guest's own flower in the garden
 - Existing messages from other guests are loaded and displayed
 - HTML special characters in messages are escaped (no XSS)
 - Thai characters render correctly in the feed
 - The submit button is disabled after the first click to prevent double submission
+
+### Guests' Garden (the ending)
+
+- Every blessing is one tall flower in the last meadow; they grow out of the
+  grass when the ending arrives. Nothing else in the scene is in bloom
+- Tapping a flower opens a small paper note with the message and the name;
+  tapping elsewhere, the same flower, or Escape closes it
+- The line under the date says how many blessings there are, or that the
+  garden is waiting for its first flower
+- The oldest flower stands in the middle and new ones join at the edges, so
+  no flower moves when another is planted; when there are more than fit, the
+  garden scrolls sideways
+- A guest who just sent a blessing sees their flower at once, labelled
+  "ของคุณ" (remembered on that device)
+- "ปลูกดอกไม้ของคุณ" goes to the blessing section
+- `/?goto=garden` opens straight on the garden and reloads the blessings
+  every minute, for the venue screen
+- With reduced motion the flowers simply stand there
 
 ### Photo Gallery (on main page)
 
@@ -326,9 +347,9 @@
 ### Footer
 
 - Couple names and date are displayed
-- Golden hour: the sun sinks behind a meadow that grows up as the guest
-  arrives, light travels across the names and fireflies come out
-  (reduced-motion: the finished scene, no fireflies)
+- Plain cream paper with a strip of green grass; the only flowers are the
+  guests' own (see Guests' Garden). No sunset, glow, fireflies or falling
+  petals here
 - Social share buttons work (if present)
 
 ---
