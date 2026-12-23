@@ -42,5 +42,5 @@ function shoot(scene, { w, h, view, samples = 72 }) {
   scene.traverse((o) => o.geometry?.dispose());
 }
 window.SHOTS = Object.keys(SHOTS); window.BLOOM_FRAMES = BLOOM_FRAMES;
-window.shoot = (name, over = {}) => { const s = typeof name === "number" ? bloomShot(F, THREE, petalMat, name) : SHOTS[name](F, THREE, petalMat, over); shoot(s.scene, { ...s, ...over }); return new Promise((r) => renderer.domElement.toBlob((b) => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(b); }, "image/png")); };
+window.shoot = (name, over = {}) => { const s = typeof name === "number" ? bloomShot(F, THREE, petalMat, name) : SHOTS[name](F, THREE, petalMat, over); shoot(s.scene, { ...s, ...over }); window.MARKS = s.marks; return new Promise((r) => renderer.domElement.toBlob((b) => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(b); }, "image/png")); };
 window.ready = true;

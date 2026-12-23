@@ -193,11 +193,13 @@
 - Under it, the same row shows ceremony time and lunch time
 - Venue card shows the location name
 - Dress code card shows the required attire
-- An illustrated map card (not to scale — it says so) shows the sea, the town
-  ("ตัวเมืองสตูล"), the way to Hat Yai airport and the venue. Scrolling draws
-  the road; flowers open where it has passed and the venue's rose opens when
-  it arrives (reduced-motion: already drawn). Tapping the
-  card opens the venue in Google Maps, same as "นำทางเลย"
+- The way to the venue is a layered-paper model of the real Satun: true
+  coast, hills and roads, with the town ("ตัวเมืองสตูล", 34 กม.) and Hat Yai
+  airport (86 กม.) marked with their driving distance. Scrolling draws both
+  drives; flowers open where they pass, and a flower arch grows on the venue
+  where they meet (reduced-motion: already drawn). Map data is credited below.
+  Tapping the
+  model opens the venue in Google Maps, same as "นำทางเลย"
 - A "Navigate" button opens Google Maps with the venue coordinates
 - A single smart "บันทึกปฏิทิน" button adapts to the guest's device:
   - Apple devices (iPhone/iPad, incl. iPadOS reporting as Mac) open the

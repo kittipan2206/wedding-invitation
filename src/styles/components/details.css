@@ -211,32 +211,22 @@
   box-shadow: inset 0 0 0 1px rgba(46, 42, 40, 0.12);
 }
 
-/* ── Garden map card (not to scale; garden.js draws the road on scroll) ── */
+/* ── The way to the venue: a paper model, roads drawn on it by garden.js ── */
 .map-card {
   display: block;
-  margin: 28px auto 0;
   text-decoration: none;
   color: inherit;
 }
-.map-card svg { display: block; width: 100%; height: auto; border-radius: 14px; }
-.map-card text { font-family: var(--font-sans); }
-.map-sea { fill: url(#map-sea-fill); }
-.map-foam { fill: #fffdf8; }
-.map-waves path { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; }
-.map-hill { fill: #cfe2c6; }
-.map-hill--far { fill: #dcebd3; }
-.map-town path { fill: #fffaf3; stroke: #b98a97; stroke-width: 1.2; stroke-linejoin: round; }
-.map-road { fill: none; stroke: #fffaf0; stroke-width: 9; stroke-linecap: round; }
-.map-route { fill: none; stroke: var(--color-rose); stroke-width: 2.6; stroke-dasharray: 1 6; stroke-linecap: round; }
-.map-route-mask { fill: none; stroke: #fff; stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.map-dotted { fill: none; stroke: #a8909c; stroke-width: 1.4; stroke-dasharray: 1 5; stroke-linecap: round; }
-/* a halo keeps the words clear of whatever grows behind them */
-.map-label,
-.map-sea-label { font-size: 13px; fill: var(--color-text); text-anchor: middle; paint-order: stroke; stroke: rgba(255, 253, 248, 0.85); stroke-width: 3px; stroke-linejoin: round; }
-.map-sea-label { font-size: 12px; fill: #4d7391; stroke: none; }
-.map-label--muted { font-size: 12px; fill: var(--color-muted); text-anchor: end; }
-.map-label--venue { font-size: 14px; font-weight: 500; fill: var(--color-rose); }
-.map-pin-glow { fill: rgba(255, 240, 236, 0.85); }
-.map-pin-wax { fill: #a84f6d; }
-.map-pin-heart { fill: #fff; }
-.map-card-note { display: block; margin-top: 10px; color: var(--color-muted); text-align: center; }
+.map-card svg { display: block; width: 100%; height: auto; overflow: visible; }
+.map-route { fill: none; stroke: #a84f6d; stroke-width: 9; stroke-dasharray: 1 19; stroke-linecap: round; stroke-linejoin: round; }
+.map-route-mask { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* a halo keeps the words clear of whatever stands behind them */
+.map-label { font-family: var(--font-sans); font-size: 50px; font-weight: 500; fill: var(--color-text); text-anchor: middle; paint-order: stroke; stroke: rgba(255, 253, 248, 0.92); stroke-width: 14px; stroke-linejoin: round; }
+.map-km { font-size: 44px; font-weight: 400; }
+.map-label--venue { font-size: 56px; fill: #9c3f60; }
+.map-card-note { display: block; margin-top: 4px; color: var(--color-muted); text-align: center; }
+@media (min-width: 900px) {
+  .map-label { font-size: 34px; stroke-width: 10px; }
+  .map-label--venue { font-size: 40px; }
+  .map-km { font-size: 30px; }
+}

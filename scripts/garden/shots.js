@@ -1,3 +1,4 @@
+import { satun } from "./satun.js";
 // What to photograph. Each shot returns { scene, w, h, view } — view = world
 // height of the frame; a big rose is about 1 unit in radius.
 export const PAL = {
@@ -108,6 +109,8 @@ export const SHOTS = {
   // arm behind the numerals and its lower arm across their feet
   "day-back": (F, T, m) => garland(F, T, m, { seed: 41, tone: ["blush", "cream", "peach", "lilac"], pts: arcPath(4.5, 4.1, -28, 152), thick: (s) => 0.12 + 0.95 * bump(s, 0.3, 0.17) + 0.35 * bump(s, 0.7, 0.12), size: 0.72, tries: 3000, greens: 170, leafy: 0.85, w: 1400, h: 1400, view: 12.4 }),
   "day-front": (F, T, m) => garland(F, T, m, { seed: 58, tone: ["rose", "peach", "blush", "lilac"], pts: arcPath(4.5, 3.1, 158, 345), thick: (s) => 0.14 + 1.15 * bump(s, 0.3, 0.17) + 0.6 * bump(s, 0.78, 0.13), size: 0.78, tries: 3600, greens: 170, leafy: 0.8, w: 1400, h: 1400, view: 12.4 }),
+  // the way to the venue: real Satun as a paper model
+  map: satun,
   // climbs the edge of a card: full at the foot, a leafy tendril at the tip
   vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
   liner: (F, T, m) => strewn(F, T, m, { seed: 7, tone: ["blush", "lilac", "cream", "sky"], w: 1120, h: 520, view: 5.2 }),

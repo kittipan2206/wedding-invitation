@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { burstBloom } from "./bloom.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONFIG_DEFAULTS } from "./config.js";
 
@@ -209,24 +210,31 @@ function initGate(scroller, still) {
   });
 }
 
-// The road to the venue is drawn by the scroll; flowers open where it passes
-// and the venue's rose opens when it gets there.
+// The two drives are drawn over the paper model by the scroll; flowers open
+// where they pass, and the venue's arch grows when they meet there.
 function initMap() {
   const card = document.getElementById("map-card");
-  const mask = card?.querySelector(".map-route-mask");
-  if (!mask) return;
-  const bloom = { scale: 1, rotation: 0, duration: 0.22, ease: "back.out(1.8)" };
+  const masks = card?.querySelectorAll(".map-route-mask");
+  if (!masks?.length) return;
+  const bloom = { scale: 1, rotation: 0, duration: 0.2, ease: "back.out(1.8)" };
   const bud = { scale: 0, rotation: -120, transformOrigin: "50% 50%" };
+  const arch = card.querySelector(".map-gate");
   const tl = gsap
     .timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: card, start: "top 78%", end: "bottom 78%", scrub: GLIDE },
+      scrollTrigger: { trigger: card, start: "top 70%", end: "bottom 90%", scrub: GLIDE },
     })
-    .fromTo(card.querySelector("svg"), { rotationX: 26, transformPerspective: 900, transformOrigin: "50% 100%" }, { rotationX: 0, duration: 0.7 }, 0)
-    .fromTo(mask, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
+    .fromTo(card.querySelector("svg"), { rotationX: 30, scale: 0.92, transformPerspective: 1100, transformOrigin: "50% 100%" }, { rotationX: 0, scale: 1, duration: 0.6 }, 0)
+    .fromTo(masks, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
   card.querySelectorAll(".map-flower").forEach((f) => tl.fromTo(f, bud, bloom, +f.dataset.at));
-  tl.fromTo(card.querySelector(".map-pin"), bud, { ...bloom, duration: 0.3 }, 0.95)
-    .fromTo(card.querySelector(".map-label--venue"), { opacity: 0 }, { opacity: 1, duration: 0.15 }, 1.1);
+  tl.fromTo(card.querySelector(".map-glow"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.9)
+    .fromTo(arch, { scale: 0, transformOrigin: "50% 93%" }, { scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.95)
+    .fromTo(card.querySelector(".map-label--venue"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 1.18)
+    .call(() => {
+      if (tl.scrollTrigger.direction < 0) return;
+      const r = arch.getBoundingClientRect();
+      burstBloom(r.left + r.width / 2, r.top + r.height / 2, { n: 14, reach: 90 });
+    }, null, 1.25);
 }
 
 // Last scene, golden hour: the sun sinks behind a meadow that grows up to meet

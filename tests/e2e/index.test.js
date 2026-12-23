@@ -623,7 +623,7 @@ test.describe("Stationery touches", () => {
     await expect(page.locator("#rsvp-stamp")).toContainText("เสียดายจัง");
   });
 
-  test("the illustrated map opens the venue in Google Maps", async ({
+  test("the paper map draws its roads and opens the venue in Google Maps", async ({
     page,
   }) => {
     await mockGAS(page);
@@ -632,10 +632,12 @@ test.describe("Stationery touches", () => {
     await expect(card).toBeVisible({ timeout: 10_000 });
     const nav = await page.locator("#map-navigate-btn").getAttribute("href");
     await expect(card).toHaveAttribute("href", nav);
-    await expect(card).toContainText("ไม่ตามมาตราส่วน");
+    await expect(card).toContainText("34 กม.");
+    await expect(page.locator(".map-credit")).toContainText("OpenStreetMap");
     // the road and its flowers are finished once the card has been scrolled by
     await page.locator("#map-actions-alt").evaluate((e) => e.scrollIntoView({ block: "center" }));
-    await expect(card.locator(".map-route-mask")).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
+    for (const road of await card.locator(".map-route-mask").all())
+      await expect(road).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
     await expect(card.locator(".map-flower").last()).toBeVisible();
   });
 
