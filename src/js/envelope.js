@@ -10,7 +10,9 @@
 //                  draws the envelope, flies the card onto the letter and
 //                  dissolves the letter away; the DOM here keeps the tap
 //                  target, the readable letter and all reading logic.
-// opts.onClosing — called the moment the guest closes the letter (the pen
+// opts.onRead() — called in idle time once the letter is written, to get the
+// page behind it ready.
+// opts.onClosing(origin) — called the moment the guest closes the letter (the pen
 //                  starts on the hero's names).
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
@@ -32,7 +34,7 @@ gsap.registerPlugin(Flip);
 
 const PARTICLE_COLORS = ["#f9c8d4", "#ed93b1", "#d4537e", "#c9b8e8"];
 
-export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
+export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {}) {
   const overlay = document.getElementById("envelope-overlay");
   if (!overlay) {
     onComplete(false);
@@ -351,30 +353,33 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     document.removeEventListener("keydown", onLetterKeydown);
     overlay.removeEventListener("click", onOverlayTap);
     const origin = closeOrigin(e);
-    // back to exactly where the hero's own flowers stand
-    gsap.to(lowFlowers, { yPercent: 0, duration: 1.1, ease: "power2.out", overwrite: true });
+    // to exactly where the hero's own flowers stand, in one move: on a phone with
+    // its bars showing the hero is taller than the screen, so that is lower down
+    const hero = document.getElementById("hero");
+    const below = hero ? hero.offsetHeight - overlay.clientHeight : 0;
+    gsap.to(lowFlowers, { yPercent: 0, y: below, duration: 0.9, ease: "power2.inOut", overwrite: true });
     wireLetterTilt(false);
 
     if (scene && !reduceMotion) {
       // the sheet settles flat first — the WebGL copy is drawn untilted
       letterTiltTo(0, 0, 0.18).then(() => {
-        onClosing?.();
+        onClosing?.(origin);
         // WebGL repaints overlay + sheet and melts them away from the
         // tap; the DOM keeps only the text floating above, which fades out
         const rect = letter.getBoundingClientRect();
         const done = scene.dissolve(origin, rect);
         overlay.classList.add("env-dissolving");
         gsap.to(letter, { opacity: 0, duration: 0.45, ease: "power1.in" });
-        gsap.to(overlay.querySelector(".env-controls"), {
-          opacity: 0,
-          duration: 0.3,
-        });
+        // …and the bouquets hand over to the hero's, standing on the same spot
+        gsap.to(overlay.querySelector(".env-garden"), { opacity: 0, duration: 0.25, delay: 0.95, ease: "none" });
+        // (the music button stays: the page's own stands on the same spot)
+        gsap.to(overlay.querySelector("#env-fullscreen-btn"), { opacity: 0, duration: 0.3 });
         done.then(() => finish(false));
       });
       return;
     }
 
-    onClosing?.();
+    onClosing?.(origin);
     // The letter grows toward the viewer and melts into the invitation
     gsap
       .timeline({ onComplete: () => finish(false) })
@@ -414,8 +419,10 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
 
   function revealLetterText() {
     revealTl = gsap.timeline({
+      paused: true,
       onComplete: () => {
         revealed = true;
+        if (onRead) whenIdle(() => closing || onRead());
       },
     });
     // a long name is written faster, not for longer
@@ -490,6 +497,7 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
       ease: "power2.inOut",
     });
     revealLetterText();
+    revealTl.play();
     wireReadingState();
   }
 
@@ -623,14 +631,19 @@ export function initEnvelope(onComplete, { scene = null, onClosing } = {}) {
     letter.classList.add("env-letter--open");
     overlay.appendChild(letter);
     gsap.set(letterInner, { display: "none" });
-    gsap.set(letter, { clearProps: "transform", zIndex: 9, visibility: "hidden" });
+    // see-through, not hidden: the browser paints the sheet during the flight,
+    // so showing it on landing costs nothing (painting it then dropped frames)
+    gsap.set(letter, { clearProps: "transform", zIndex: 9, opacity: 0.001, pointerEvents: "none" });
     const target = letter.getBoundingClientRect();
     applyLetterPaper(target); // no-op unless the layout changed since init
+    // working out the pen strokes now, not as the paper lands: it dropped frames
+    revealLetterText();
     gsap.to([label, skipBtn], { opacity: 0, duration: 0.4, delay: 0.15 });
     scene.open(target).then(() => {
-      gsap.set(letter, { visibility: "visible" });
-      scene.handOff();
-      revealLetterText();
+      gsap.set(letter, { opacity: 1, clearProps: "pointerEvents" });
+      // the drawn sheet stays under the real one until that has been painted
+      requestAnimationFrame(() => requestAnimationFrame(() => scene.handOff()));
+      revealTl.play();
       wireReadingState();
     });
   }

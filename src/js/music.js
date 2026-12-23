@@ -1,9 +1,11 @@
+import { whenIdle } from "./paper.js";
+
 // One Web Audio context. iOS only starts it inside a user gesture (envelope
 // tap / music button), so it is resumed on every use.
 let ctx = null;
 function getAudioCtx() {
   if (ctx) {
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     return ctx;
   }
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -57,9 +59,9 @@ export function initMusic() {
   let gainNode = null;
 
   function ensureGraph() {
-    if (gainNode || !sameOrigin) return;
-    const ac = getAudioCtx();
-    if (!ac) return;
+    if (!sameOrigin) return;
+    const ac = getAudioCtx(); // wakes it when this runs inside a tap
+    if (!ac || gainNode) return;
     try {
       const src = ac.createMediaElementSource(audio);
       gainNode = ac.createGain();
@@ -70,6 +72,10 @@ export function initMusic() {
       gainNode = null;
     }
   }
+
+  // Opening the sound system takes a phone up to a third of a second: done here,
+  // silent, so the envelope answers the tap at once
+  whenIdle(ensureGraph);
 
   let playing = false;
   let fadeRaf = null; // current element-volume fade frame

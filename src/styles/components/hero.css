@@ -3,7 +3,7 @@
    ══════════════════════════════ */
 
 #hero {
-  min-height: 100svh;
+  min-height: calc(100 * var(--vh, 1svh));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,7 +58,7 @@
 .hero-arch-pic {
   /* capped by height too: a wide-but-short laptop window (~800px tall)
      otherwise pushed the date into the scroll hint */
-  width: min(clamp(124px, 30vw, 168px), 19svh);
+  width: min(clamp(124px, 30vw, 168px), calc(19 * var(--vh, 1svh)));
   aspect-ratio: 3 / 4;
   object-fit: cover;
   border-radius: 999px 999px 16px 16px;

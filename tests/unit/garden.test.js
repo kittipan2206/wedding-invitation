@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { bloomProgress, gateLayer, petalAt } from "../../src/js/garden.js";
+import { archOpen, bloomProgress, butterflyAt, gateLayer, petalAt } from "../../src/js/garden.js";
+import { headProgress } from "../../src/js/flowers-open.js";
 import { springStep } from "../../src/js/scroll-feel.js";
 
 describe("bloomProgress", () => {
@@ -53,5 +54,24 @@ describe("petalAt", () => {
     const to = petalAt(p, 1, 400, 800);
     expect(to.alpha).toBe(1);
     expect(to.x > 0 && to.x < 400 && to.y > 0 && to.y < 800).toBe(true);
+  });
+});
+
+describe("the garden opens as the guest comes near", () => {
+  it("flowers at the feet of an arch open first, and all are open by the end", () => {
+    expect(headProgress(0, 0)).toBe(0);
+    expect(headProgress(0.3, 0)).toBe(1);
+    expect(headProgress(0.3, 1)).toBe(0);
+    expect(headProgress(1, 1)).toBe(1);
+  });
+  it("an arch is only leaves from afar and in full flower when walked through", () => {
+    expect(archOpen(5, 0)).toBe(0);
+    expect(archOpen(5, 5)).toBe(1);
+  });
+  it("butterflies fly at first and are at rest at the end, each in its own place", () => {
+    expect([0, 1].map((i) => butterflyAt(i, 0).perched)).toEqual([false, false]);
+    const end = [0, 1].map((i) => butterflyAt(i, 99));
+    expect(end.every((b) => b.perched)).toBe(true);
+    expect(end[0].x).not.toBe(end[1].x);
   });
 });

@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { burstBloom } from "./bloom.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONFIG_DEFAULTS } from "./config.js";
+import { opener } from "./flowers-open.js";
 import { curtainUp } from "./platform.js";
 
 // The garden: photographed 3D flowers (scripts/garden → public/garden) on
@@ -119,6 +120,31 @@ export function petalAt(p, q, w, h) {
   };
 }
 
+// An arch is green from afar; its flowers open as the guest walks up to it
+export const archOpen = (z, eye) => gsap.utils.clamp(0, 1, (eye - z + 2.3) / 1.1);
+
+// Petals the arch lets go as the guest passes under it: [across, depth, start, turn]
+const SHOWER = PETALS.slice(0, 22).map((p) => [p.off * 0.34, 0.12 + p.late * 0.7, p.late * 0.45, p.turn]);
+
+// The two butterflies fly a little ahead, crossing over, and come to rest on the
+// flowers of the date. x and y are in widths of the date's wreath, d is distance
+const PERCH = [{ x: 0.2, y: -0.335, turn: 22 }, { x: 0.335, y: -0.225, turn: 52 }];
+export function butterflyAt(i, eye) {
+  const smooth = (a, b) => { const t = gsap.utils.clamp(0, 1, (eye - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const land = smooth(2.5, EYE_END - 0.12);
+  const away = 1 - smooth(-1.15, -0.1);
+  const fly = (e) => ({ x: Math.sin(e * 2.3 + i * 2.6) * 0.24 + away * (i ? 1 : -1), y: Math.sin(e * 3.7 + i * 1.7) * 0.11 - 0.04 + away * 0.3 });
+  const at = fly(eye), next = fly(eye + 0.02);
+  const mix = (a, b) => a + (b - a) * land;
+  return {
+    x: mix(at.x, PERCH[i].x),
+    y: mix(at.y, PERCH[i].y),
+    d: mix(1.35, DAY_Z - eye),
+    turn: mix(gsap.utils.clamp(-48, 48, (next.x - at.x) * 2600), PERCH[i].turn),
+    perched: land > 0.985,
+  };
+}
+
 const loadPicture = (src) =>
   new Promise((done, fail) => {
     const img = Object.assign(new Image(), { onload: () => done(img), onerror: fail });
@@ -145,7 +171,18 @@ function initGate(scroller, still) {
   const day = document.getElementById("day");
   const front = gate.querySelector(".day-flowers--front");
   const eye = { at: still ? EYE_END : -1.2 };
+  const hills = gate.querySelector(".gate-hills");
+  const stage = gate.querySelector(".day-stage");
+  const pair = [0, 1].map(() => {
+    const el = document.createElement("div");
+    el.className = "butterfly";
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = "<i></i><i></i><b></b>";
+    cv.after(el);
+    return el;
+  });
   let arch = null;
+  let openArch = null;
   let bed = null;
   let petals = [];
 
@@ -156,6 +193,15 @@ function initGate(scroller, still) {
     // the date: small and hazy through the arches, in front once they are passed
     gsap.set(day, { scale: 1 / d, autoAlpha: gsap.utils.clamp(0, 1, 1.45 - d * 0.13), zIndex: eye.at < ARCHES[0] ? 0 : 2 });
     gsap.set(front, { rotation: (Math.min(d, 3) - 1) * -9 });
+
+    // so far away that they hardly come nearer
+    gsap.set(hills, { scale: 1 + (eye.at + 1.2) * 0.04 });
+    const span = stage.offsetWidth;
+    pair.forEach((el, i) => {
+      const b = butterflyAt(i, eye.at);
+      gsap.set(el, { x: (b.x * span) / b.d, y: (b.y * span) / b.d, rotation: b.turn, fontSize: (span * 0.078) / b.d });
+      el.classList.toggle("is-perched", b.perched);
+    });
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
@@ -191,7 +237,24 @@ function initGate(scroller, still) {
         return;
       }
       ctx.setTransform(z === 2 ? -scale : scale, 0, 0, scale, w / 2, h / 2);
-      ctx.drawImage(arch, -wide / 2, -tall * 0.45, wide, tall);
+      const p = archOpen(z, eye.at);
+      ctx.drawImage(p < 1 && openArch ? openArch(p) : arch, -wide / 2, -tall * 0.45, wide, tall);
+    });
+    ARCHES.forEach((z) => {
+      const q = (eye.at - z + 0.95) / 1.1; // from one step before the arch
+      if (q <= 0) return;
+      SHOWER.forEach(([across, depth, start, turn], i) => {
+        const t = gsap.utils.clamp(0, 1, (q - start) / 0.6);
+        const { scale, opacity } = gateLayer(z + depth, eye.at);
+        const img = petals[i % 3];
+        if (!t || !opacity || !img?.naturalWidth) return;
+        const x = (across + Math.sin(t * 5 + turn) * 0.03) * wide;
+        const y = (-0.36 + (FEET + 0.36) * t * (0.4 + 0.6 * t)) * tall;
+        ctx.globalAlpha = opacity * Math.min(1, t * 6);
+        ctx.setTransform(scale, 0, 0, scale * (t === 1 ? 0.45 : 1), w / 2 + x * scale, h / 2 + y * scale);
+        ctx.rotate(turn + t * 4);
+        ctx.drawImage(img, -crumb * 0.6, -crumb * 0.6, crumb * 1.2, crumb * 1.2);
+      });
     });
     const q = (eye.at - 2.8) / (EYE_END - 2.8);
     if (q <= 0) return;
@@ -220,9 +283,8 @@ function initGate(scroller, still) {
       io.disconnect();
       await curtainUp;
       petals = [1, 2, 3].map((n) => Object.assign(new Image(), { onload: draw, src: `/garden/petal-${n}.webp` }));
-      const img = new Image();
-      img.onload = () => {
-        // the feet melt into the grass
+      // the feet melt into the grass
+      const melt = (img) => {
         const c = document.createElement("canvas");
         c.width = img.naturalWidth;
         c.height = img.naturalHeight;
@@ -234,10 +296,16 @@ function initGate(scroller, still) {
         x.globalCompositeOperation = "destination-in";
         x.fillStyle = g;
         x.fillRect(0, 0, c.width, c.height);
-        arch = c;
-        draw();
+        return c;
       };
-      img.src = "/garden/gate.webp";
+      loadPicture("/garden/gate.webp").then(async (img) => {
+        arch = melt(img);
+        draw();
+        if (still) return;
+        const leaves = await loadPicture("/garden/gate-leaves.webp");
+        openArch = opener(arch, "gate", { leaves: melt(leaves), width: 1050 });
+        draw();
+      });
       // one strip of flower bed, its lower edge melting into the lawn
       const [grass, stems] = await Promise.all(["grass", "meadow-back"].map((n) => loadPicture(`/garden/${n}.webp`)));
       const c = document.createElement("canvas");
@@ -336,6 +404,21 @@ export function initGarden() {
       end: "bottom 60%",
       toggleClass: { targets: music, className: "music-btn--tucked" },
     });
+
+  // The browser's own bars wear the colour of what lies under them: the garden's
+  // pink, or paper (Safari takes it from the page, others from the meta tag)
+  const bar = document.querySelector('meta[name="theme-color"]');
+  const dress = (colour) => {
+    document.body.style.backgroundColor = colour;
+    bar?.setAttribute("content", colour);
+  };
+  ScrollTrigger.create({
+    trigger: "#details",
+    start: "top 40%",
+    // not onToggle: the last pixel of the page would count as having left the paper
+    onEnter: () => dress("#fffaf3"),
+    onLeaveBack: () => dress("#f8dedb"),
+  });
 
   // photos, wishes and config arrive late and change the page's height
   let t;

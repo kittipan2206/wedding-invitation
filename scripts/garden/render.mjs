@@ -7,8 +7,11 @@ const b = await chromium.launch({ args: ["--use-angle=metal", "--enable-gpu", "-
 p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => /error|warn/.test(m.type()) && console.log(m.text().slice(0, 300)));
 await p.goto((process.env.GARDEN_URL || "http://localhost:5199") + "/scripts/garden/studio.html"); await p.waitForFunction("window.ready", null, { timeout: 20000 });
 const frames = await p.evaluate("[...Array(BLOOM_FRAMES).keys()]");
-for (const n of want.length ? want.filter((n) => n !== "near").flatMap((n) => (n === "bloom" ? frames : n)) : [...(await p.evaluate("SHOTS")), ...frames]) { const t = Date.now(), png = Buffer.from(await p.evaluate((n) => shoot(n), n), "base64"); if (process.env.PNG) writeFileSync(`${out}/${n}.png`, png); const i = await (n === "liner" ? sharp(png).flatten({ background: "#efe2f1" }) : sharp(png)).resize(typeof n === "number" ? 420 : null).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(`${out}/${typeof n === "number" ? "bloom-" + String(n).padStart(2, "0") : n}.webp`); console.log(n, i.width + "x" + i.height, Math.round(i.size / 1024) + "KB", Date.now() - t + "ms"); }
-if (want.includes("map")) console.log("marks for index.html:", JSON.stringify(await p.evaluate("MARKS")));
+const marks = {};
+for (const n of want.length ? want.filter((n) => n !== "near").flatMap((n) => (n === "bloom" ? frames : n)) : [...(await p.evaluate("SHOTS")), ...frames]) { const t = Date.now(), png = Buffer.from(await p.evaluate((n) => shoot(n), n), "base64"); marks[n] = await p.evaluate("MARKS"); if (process.env.PNG) writeFileSync(`${out}/${n}.png`, png); const i = await (n === "liner" ? sharp(png).flatten({ background: "#efe2f1" }) : sharp(png)).resize(typeof n === "number" ? 420 : null).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(`${out}/${typeof n === "number" ? "bloom-" + String(n).padStart(2, "0") : n}.webp`); console.log(n, i.width + "x" + i.height, Math.round(i.size / 1024) + "KB", Date.now() - t + "ms"); }
+// flowers the site opens one by one (src/js/flower-heads.json)
+if (marks.gate && marks["frame-front"]) writeFileSync("src/js/flower-heads.json", JSON.stringify({ gate: marks.gate, frame: marks["frame-front"] }));
+if (want.includes("map")) console.log("marks for index.html:", JSON.stringify(marks.map));
 await b.close();
 // shallow depth of field: blooms so close to the lens they are out of focus
 // (blurred here once; a live CSS blur would cost every phone a repaint)

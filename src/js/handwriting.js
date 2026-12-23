@@ -24,31 +24,30 @@ export function loadScriptFont() {
 
 // ── Zhang–Suen thinning on a binary grid (1 = ink) ──
 export function thin(img, w, h) {
-  const at = (x, y) => img[y * w + x];
+  // only the ink is visited, and it shrinks every pass
+  let ink = [];
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) if (img[y * w + x]) ink.push(y * w + x);
+  const ring = [-w, 1 - w, 1, w + 1, w, w - 1, -1, -w - 1]; // clockwise from north
+  const p = new Uint8Array(8);
   let changed = true;
   while (changed) {
     changed = false;
     for (let step = 0; step < 2; step++) {
       const del = [];
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          if (!at(x, y)) continue;
-          const p = [
-            at(x, y - 1), at(x + 1, y - 1), at(x + 1, y), at(x + 1, y + 1),
-            at(x, y + 1), at(x - 1, y + 1), at(x - 1, y), at(x - 1, y - 1),
-          ];
-          const b = p.reduce((s, v) => s + v, 0);
-          if (b < 2 || b > 6) continue;
-          let a = 0;
-          for (let i = 0; i < 8; i++) if (!p[i] && p[(i + 1) % 8]) a++;
-          if (a !== 1) continue;
-          if (step === 0 ? p[0] * p[2] * p[4] || p[2] * p[4] * p[6] : p[0] * p[2] * p[6] || p[0] * p[4] * p[6])
-            continue;
-          del.push(y * w + x);
-        }
+      for (const i of ink) {
+        let b = 0, a = 0;
+        for (let k = 0; k < 8; k++) b += p[k] = img[i + ring[k]];
+        if (b < 2 || b > 6) continue;
+        for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) & 7]) a++;
+        if (a !== 1) continue;
+        if (step === 0 ? p[0] * p[2] * p[4] || p[2] * p[4] * p[6] : p[0] * p[2] * p[6] || p[0] * p[4] * p[6])
+          continue;
+        del.push(i);
       }
+      if (!del.length) continue;
       del.forEach((i) => (img[i] = 0));
-      if (del.length) changed = true;
+      ink = ink.filter((i) => img[i]);
+      changed = true;
     }
   }
   return img;
@@ -210,11 +209,13 @@ export function writeTween(el, text, { color, real = false } = {}) {
   });
 }
 
-// The couple's names in the hero, one after the other; then the small things
+// The couple's names in the hero, one after the other; then the small things.
+// Returns the timeline
 export function writeNames(delay = 0) {
   const names = [...document.querySelectorAll(".hero-names .hero-name")];
   if (!names.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const tl = gsap.timeline({ delay });
   names.forEach((el) => tl.add(writeTween(el, el.textContent, { real: true }).duration(1.1), ">-0.05"));
   tl.from(".hero-names .ampersand, .hero-names .names-th", { autoAlpha: 0, duration: 0.8 }, "-=0.5");
+  return tl;
 }
