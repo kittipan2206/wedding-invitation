@@ -11,21 +11,28 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Trirong:wght@300;400&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&family=Charm&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Trirong:wght@300;400;500&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&family=Charm&family=Charmonman:wght@700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/components/shared.css" />
+    <link rel="stylesheet" href="/src/styles/components/garden.css" />
     <link rel="stylesheet" href="/src/styles/components/card.css" />
     <script type="module" src="/src/js/send-invites.js"></script>
   </head>
   <body class="card-page">
+    <div class="garden" aria-hidden="true">
+      <div class="g g-tl g-hang"><img src="/garden/hang-a.webp" alt="" /></div>
+      <div class="g g-tr g-hang"><img src="/garden/hang-b.webp" alt="" /></div>
+      <div class="g g-bl"><img src="/garden/corner-a.webp" alt="" /></div>
+      <div class="g g-br"><img src="/garden/corner-b.webp" alt="" /></div>
+    </div>
     <main class="invite-tool">
       <header class="invite-head">
-        <p class="invite-couple" id="invite-couple">นนท์ &amp; เมย์</p>
+        <div class="name-lockup" id="invite-couple"><span class="hero-name hero-name--first foil">นนท์</span> <span class="ampersand-wrap" aria-hidden="true"><span class="ampersand">&amp;</span></span> <span class="hero-name hero-name--second foil">เมย์</span></div>
         <h1 class="invite-title">ส่งการ์ดเชิญ</h1>
         <p class="invite-sub">
-          พิมพ์ชื่อแขก แล้วส่งซองที่จ่าหน้าถึงเขาทาง LINE — เว้นว่างไว้เพื่อส่งลงกลุ่ม
+          พิมพ์ชื่อแขก แล้วส่งการ์ดที่เขียนชื่อเขาไปทางแชท<br />ถ้าจะส่งลงกลุ่ม ให้เว้นชื่อว่างไว้
         </p>
       </header>
 
@@ -40,15 +47,15 @@
           placeholder="เช่น ต้น หรือ คุณสมชาย และครอบครัว"
         />
 
-        <p class="invite-label invite-label--gap">ตัวอย่างใน LINE</p>
+        <p class="invite-label invite-label--gap">ตัวอย่างที่จะเห็นในแชทหรือ Facebook</p>
         <div class="line-preview">
           <img
             id="line-preview-img"
             class="line-preview-img"
-            src="/og-envelope.png"
+            src="/og-cover.jpg"
             width="1200"
             height="630"
-            alt="ซองจดหมายที่จะแสดงในแชท"
+            alt="รูปที่จะแสดงในแชท"
           />
           <div class="line-preview-text">
             <p class="line-preview-title" id="line-preview-title"></p>
@@ -74,7 +81,7 @@
       <section class="invite-paper invite-paper--card">
         <p class="invite-label">การ์ดรูปภาพ</p>
         <p class="invite-hint">
-          สำหรับพิมพ์ หรือส่งให้ผู้ใหญ่ที่สะดวกดูเป็นรูป — มี QR เปิดการ์ดของแขกคนนั้น
+          สำหรับพิมพ์ หรือส่งให้ผู้ใหญ่ดูเป็นรูป มี QR เปิดการ์ดของแขกคนนั้น
         </p>
         <img
           id="card-thumb"

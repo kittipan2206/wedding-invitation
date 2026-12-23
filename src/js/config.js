@@ -20,7 +20,7 @@ export const CONFIG_DEFAULTS = {
   travel_airport: "ระยะทางประมาณ 1-2 ชั่วโมงจากสนามบิน",
   travel_hotel: "โรงแรมในตัวเมือง ห่างจากงานประมาณ 20 นาที",
   travel_car: "มีที่จอดรถสำหรับแขก ไม่มีค่าใช้จ่าย",
-  og_image: "https://siriwan.kittipan.net/og-envelope.png",
+  og_image: "https://siriwan.kittipan.net/og-cover.jpg",
 };
 
 // Normalize values that Google Sheets auto-converted to ISO datetime strings.
@@ -57,8 +57,8 @@ export function normalizeConfigValues(data) {
 }
 
 // The couple's names as one drawn piece: two lines over a pale "&"
-// (.name-lockup in garden.css). Reads as "นนท์ & เมย์".
-const nameLockup = (c) =>
+// (.name-lockup in garden.css; paper.js drawNames is the canvas twin). Reads as "นนท์ & เมย์".
+export const nameLockup = (c) =>
   `<span class="hero-name hero-name--first foil">${c.groom_name}</span> ` +
   `<span class="ampersand-wrap" aria-hidden="true"><span class="ampersand">&amp;</span></span> ` +
   `<span class="hero-name hero-name--second foil">${c.bride_name}</span>`;

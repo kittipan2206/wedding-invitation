@@ -1,4 +1,6 @@
 import { qrDataUrl } from "./qr.js";
+import { fetchConfig, injectConfig } from "./config.js";
+import { kindOf } from "./guest-garden.js";
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
@@ -10,7 +12,8 @@ const PAGE_ROTATE_MS = 20_000; // auto-rotate every 20 s
 function getPageSize() {
   const w = window.innerWidth;
   if (w <= 700) return 3; // mobile: 1 col × 3 rows
-  if (w <= 1024) return 4; // tablet: 2 col × 2 rows
+  // tablet, or a photo beside the blessings: 2 col × 2 rows
+  if (w <= 1024 || document.body.classList.contains("has-photos")) return 4;
   return 6; // TV/desktop: 3 col × 2 rows
 }
 
@@ -18,6 +21,7 @@ let PAGE_SIZE = getPageSize();
 
 let allEntries = [];
 let knownKeys = new Set();
+let polled = false; // has the first list arrived?
 let currentPage = 0;
 let pageTimer = null;
 let transitioning = false;
@@ -59,6 +63,10 @@ async function fetchEntries() {
   }
 }
 
+// The same flower the blessing planted in the site's garden
+const flowerImg = (e) =>
+  `<img class="display-flower" src="/garden/stem-${kindOf(e)}.webp" alt="" />`;
+
 // ── Featured card builder (pinned top) ──────────────────────────────────────────────
 
 function buildFeaturedCard(e, isNew) {
@@ -66,11 +74,10 @@ function buildFeaturedCard(e, isNew) {
   card.className = "featured-card" + (isNew ? " featured-card--new" : "");
   card.dataset.key = entryKey(e);
   card.innerHTML = `
-    <span class="featured-label">❖ ล่าสุด</span>
-    <div class="featured-avatar">${escHtml(Array.from(e.name)[0] || "♡")}</div>
+    ${flowerImg(e)}
     <div class="display-card-body">
-      <p class="featured-name">${escHtml(e.name)}</p>
       <p class="featured-msg">${escHtml(e.message)}</p>
+      <p class="featured-name">จาก ${escHtml(e.name)}</p>
     </div>`;
   if (isNew) {
     setTimeout(() => card.classList.remove("featured-card--new"), 60_000);
@@ -84,7 +91,7 @@ function renderFeatured(newKeys = new Set()) {
 
   if (allEntries.length === 0) {
     el.innerHTML =
-      '<p class="display-empty" style="padding:20px 0">ยังไม่มีคำอวยพร ♡</p>';
+      '<p class="display-empty">สแกน QR แล้วเป็นคนแรกที่ฝากคำอวยพร</p>';
     featuredKey = null;
     return;
   }
@@ -103,9 +110,9 @@ function initQrCode() {
   const img = document.getElementById("display-qr");
   if (!img) return;
   const url = window.location.origin + "/?goto=guestbook";
-  // Themed local render (2× the 140px CSS size for TV sharpness);
+  // Themed local render, big enough for a 4K screen;
   // fall back to the old external API so the venue screen never lacks a QR
-  qrDataUrl(url, 280).then((dataUrl) => {
+  qrDataUrl(url, 560).then((dataUrl) => {
     img.src =
       dataUrl ||
       `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(url)}&bgcolor=ffffff&color=2e2a28&margin=6`;
@@ -119,11 +126,11 @@ function buildCard(e, isNew) {
   card.className = "display-card" + (isNew ? " display-card--new" : "");
   card.dataset.key = entryKey(e);
   card.innerHTML = `
-    ${isNew ? '<span class="card-badge">✦ ใหม่</span>' : ""}
-    <div class="display-avatar">${escHtml(Array.from(e.name)[0] || "♡")}</div>
+    ${isNew ? '<span class="card-badge">ใหม่</span>' : ""}
+    ${flowerImg(e)}
     <div class="display-card-body">
-      <p class="display-card-name">${escHtml(e.name)}</p>
       <p class="display-card-msg">${escHtml(e.message)}</p>
+      <p class="display-card-name">จาก ${escHtml(e.name)}</p>
     </div>`;
 
   if (isNew) {
@@ -206,6 +213,15 @@ function updateTimestamp() {
   }
 }
 
+// Screen size changed, or the photo column appeared: start from page one
+function applyPageSize() {
+  PAGE_SIZE = getPageSize();
+  currentPage = 0;
+  renderPage();
+  updatePageDots();
+  resetPageTimer();
+}
+
 // ── Page rotation with fade ───────────────────────────────────────────────────
 
 async function transitionToPage(page) {
@@ -245,14 +261,17 @@ async function poll() {
   if (!entries) return;
 
   // Find new entries
+  // (what is already there when the screen starts is not news)
   const newKeys = new Set();
+  const first = !polled;
+  polled = true;
   entries.forEach((e) => {
     const k = entryKey(e);
-    if (!knownKeys.has(k)) newKeys.add(k);
+    if (!first && !knownKeys.has(k)) newKeys.add(k);
     knownKeys.add(k);
   });
 
-  const changed = newKeys.size > 0 || entries.length !== allEntries.length;
+  const changed = first || newKeys.size > 0 || entries.length !== allEntries.length;
   if (!changed) return; // nothing new → no DOM update, no flicker
 
   allEntries = entries;
@@ -269,33 +288,16 @@ async function poll() {
   resetPageTimer();
 }
 
-// ── Floating petals ───────────────────────────────────────────────────────────
-
-function spawnPetals() {
-  const colors = ["#F9C8D4", "#C9B8E8", "#B8E8D8", "#F8D8B8"];
-  for (let i = 0; i < 14; i++) {
-    const el = document.createElement("div");
-    el.className = "petal";
-    el.style.cssText = `
-      left: ${Math.random() * 100}vw;
-      background: ${colors[i % colors.length]};
-      width:  ${7 + Math.random() * 8}px;
-      height: ${7 + Math.random() * 8}px;
-      animation-duration: ${9 + Math.random() * 14}s;
-      animation-delay:    ${Math.random() * 12}s;
-    `;
-    document.body.appendChild(el);
-  }
-}
-
 // ── Photo Slideshow ───────────────────────────────────────────────────────────
 
-// Request high-res version from Google Photos (lh3.googleusercontent.com)
-// Append =w3840 for 4K width — prevents blurring on portrait photos with cover crop
+// Ask Google Photos (lh3.googleusercontent.com) for as many pixels as the print
+// shows: half the screen's width on wide screens, all of it on narrow ones
 function toHiRes(url) {
   if (!url || !url.includes("googleusercontent.com")) return url;
-  // Strip any existing size param (=wXXX, =sXXX, =hXXX) then append =w3840
-  return url.replace(/=[wsh]\d+$/, "") + "=w3840";
+  // Strip any existing size param (=wXXX, =sXXX, =hXXX) then append ours
+  const share = window.innerWidth > 1024 ? 0.5 : 1;
+  const w = Math.ceil(window.innerWidth * window.devicePixelRatio * share);
+  return `${url.replace(/=[wsh]\d+$/, "")}=w${w}`;
 }
 
 async function fetchPhotos() {
@@ -350,23 +352,15 @@ function preloadImage(url, timeoutMs = 8000) {
 function initSlideshow() {
   const layerA = document.getElementById("slide-a");
   const layerB = document.getElementById("slide-b");
-  const bgGrad = document.getElementById("bg-gradient");
   if (!layerA || !layerB) return;
 
-  // Restart CSS animation by forcing reflow.
-  // Uses 3-tier z-index to ensure the INCOMING layer always wins during crossfade:
-  //   incoming = 2  (always on top, regardless of DOM order)
-  //   outgoing = 1  (underneath, fades out / snaps away after 1.6s)
-  //   inactive = 0  (hidden, waiting)
-  // Previously both layers were set to z-index:1, so DOM order decided —
-  // #slide-b always beat #slide-a → alternating fade / no-fade pattern.
-  function activateLayer(layer, url) {
-    layer.querySelector(".slide-blur").style.backgroundImage = `url('${url}')`;
-    layer.querySelector(".slide-sharp").style.backgroundImage = `url('${url}')`;
-    layer.style.zIndex = "2"; // incoming on top
-    layer.className = "slide";
-    void layer.offsetWidth;
-    layer.className = "slide slide--active";
+  // Two prints on top of each other; CSS cross-fades whichever is active.
+  // The photo is already preloaded, so it is decoded before it shows.
+  async function show(layer, other, url) {
+    layer.src = url;
+    await layer.decode().catch(() => {});
+    layer.classList.add("slide--active");
+    other.classList.remove("slide--active");
   }
 
   // Silently preload an image into browser cache (fire-and-forget)
@@ -386,15 +380,16 @@ function initSlideshow() {
 
     // Preload first image before revealing — no gray flash on first slide
     const firstLoaded = await preloadImage(photos[0].url);
-    if (!firstLoaded) return; // network issue — stay on gradient
+    if (!firstLoaded) return; // network issue — blessings keep the full width
 
-    if (bgGrad) bgGrad.style.display = "none";
+    document.body.classList.add("has-photos");
+    applyPageSize();
 
     let idx = 0;
     let useA = true;
     let paused = false;
 
-    activateLayer(layerA, photos[0].url);
+    show(layerA, layerB, photos[0].url);
     // Prefetch second image early
     if (photos.length > 1) prefetch(photos[1].url);
 
@@ -413,13 +408,7 @@ function initSlideshow() {
 
       // Wait for image to be ready before transitioning
       await preloadImage(url);
-
-      prevLayer.style.zIndex = "1"; // downgrade outgoing to middle tier immediately
-      activateLayer(nextLayer, url); // incoming gets z-index:2 — always on top
-      setTimeout(() => {
-        prevLayer.className = "slide";
-        prevLayer.style.zIndex = "0"; // fully retire
-      }, 1600);
+      await show(nextLayer, prevLayer, url);
 
       idx = nextIdx;
       useA = !useA;
@@ -460,7 +449,12 @@ function updateNavButtons() {
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 document.addEventListener("DOMContentLoaded", () => {
-  spawnPetals();
+  fetchConfig().then((cfg) => {
+    injectConfig(cfg);
+    const c = window.__weddingConfig;
+    document.getElementById("display-couple").textContent =
+      `${c.groom_name} & ${c.bride_name}`;
+  });
 
   // Only start slideshow if enabled
   if (isSlideshowEnabled()) {
@@ -471,7 +465,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const toggleBtn = document.getElementById("slideshow-toggle");
   if (toggleBtn) {
     const enabled = isSlideshowEnabled();
-    toggleBtn.textContent = enabled ? "🖼" : "🎨";
+    toggleBtn.textContent = enabled ? "▣" : "▢";
     toggleBtn.title = enabled ? "ปิดสไลด์รูป" : "เปิดสไลด์รูป";
     toggleBtn.addEventListener("click", toggleSlideshow);
   }
@@ -532,12 +526,6 @@ document.addEventListener("DOMContentLoaded", () => {
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      PAGE_SIZE = getPageSize();
-      currentPage = 0;
-      renderPage();
-      updatePageDots();
-      resetPageTimer();
-    }, 150);
+    resizeTimer = setTimeout(applyPageSize, 150);
   });
 });

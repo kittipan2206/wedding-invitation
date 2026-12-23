@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:wght@400;500&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=Charmonman:wght@700&display=swap"
     rel="stylesheet" />
   <script type="module" src="/src/js/admin.js"></script>
+  <link rel="stylesheet" href="/src/styles/components/garden.css" />
   <style>
     *,
     *::before,
@@ -24,18 +25,20 @@
 
     :root {
       --pink: #F9C8D4;
-      --lavender: #C9B8E8;
+      --lavender: #c98ba0;
       --mint: #B8E8D8;
       --peach: #F8D8B8;
-      --text: #2e2a28;
-      --muted: #8A7F7A;
-      --glass: rgba(255, 255, 255, 0.82);
-      --glass-border: 1.5px solid rgba(255, 255, 255, 0.9);
-      --shadow: 0 4px 36px rgba(0, 0, 0, 0.06);
+      --text: #43303f;
+      --plum: #54384f;
+      --gold: #a84f6d;
+      --muted: #786470;
+      --glass: #fffcf8;
+      --glass-border: 1px solid rgba(120, 70, 90, 0.16);
+      --shadow: 0 2px 6px rgba(140, 80, 100, 0.06), 0 14px 40px rgba(140, 80, 100, 0.1);
       --radius-md: 14px;
       --radius-lg: 20px;
-      --serif: 'Cormorant Garamond', Georgia, serif;
-      --sans: 'DM Sans', system-ui, sans-serif;
+      --serif: 'Trirong', Georgia, serif;
+      --sans: 'DM Sans', 'IBM Plex Sans Thai Looped', system-ui, sans-serif;
       --sidebar-w: 220px;
       --bnav-h: 64px;
     }
@@ -46,7 +49,7 @@
       font-family: var(--sans);
       color: var(--text);
       -webkit-font-smoothing: antialiased;
-      background: #fcf9f4;
+      background: #fffaf1;
     }
 
     /* ── Auth Screen ─────────────────────────────────────────── */
@@ -56,14 +59,20 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fbdfe0 0%, #fdeee6 46%, #fff8ee 100%);
     }
 
     .auth-card {
+      display: flex;
+      flex-direction: column;
       background: var(--glass);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: var(--glass-border);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.09);
+      box-shadow: 0 24px 80px rgba(140, 80, 100, 0.18);
       border-radius: var(--radius-lg);
       padding: 48px 40px;
       width: 100%;
@@ -71,24 +80,28 @@
       text-align: center;
     }
 
+    /* the couple's names first, "Admin" under them */
     .auth-title {
-      font-family: var(--serif);
-      font-size: 28px;
-      font-weight: 400;
-      font-style: italic;
-      margin-bottom: 6px;
+      order: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 24px;
     }
 
     .auth-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 32px;
+      order: -1;
+      font-family: 'Charmonman', 'Trirong', serif;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.7;
+      color: #8d3a57;
     }
 
     .auth-input {
       width: 100%;
       padding: 12px 16px;
-      border: 1.5px solid rgba(201, 184, 232, 0.4);
+      border: 1.5px solid rgba(190, 130, 150, 0.4);
       border-radius: var(--radius-md);
       font-size: 15px;
       font-family: var(--sans);
@@ -96,7 +109,6 @@
       color: var(--text);
       outline: none;
       text-align: center;
-      letter-spacing: 0.2em;
       margin-bottom: 14px;
       transition: border-color 0.2s;
     }
@@ -115,7 +127,7 @@
     .btn-primary {
       width: 100%;
       padding: 12px;
-      background: #4a3a48;
+      background: var(--plum);
       border: none;
       border-radius: var(--radius-md);
       color: #fff;
@@ -157,7 +169,6 @@
     .admin-brand {
       font-family: var(--serif);
       font-size: 18px;
-      font-style: italic;
     }
 
     .admin-layout {
@@ -186,10 +197,9 @@
     .sidebar-logo {
       font-family: var(--serif);
       font-size: 17px;
-      font-style: italic;
       color: var(--text);
       padding: 0 10px 24px;
-      border-bottom: 1px solid rgba(201, 184, 232, 0.2);
+      border-bottom: 1px solid rgba(190, 130, 150, 0.2);
       margin-bottom: 16px;
     }
 
@@ -225,12 +235,12 @@
     }
 
     .tab-item:hover {
-      background: rgba(201, 184, 232, 0.12);
+      background: rgba(190, 130, 150, 0.12);
       color: var(--text);
     }
 
     .tab-item.active {
-      background: rgba(74, 58, 72, 0.08);
+      background: rgba(84, 56, 79, 0.08);
       color: var(--text);
       font-weight: 500;
     }
@@ -246,7 +256,7 @@
 
     .sidebar-footer {
       padding-top: 16px;
-      border-top: 1px solid rgba(201, 184, 232, 0.2);
+      border-top: 1px solid rgba(190, 130, 150, 0.2);
     }
 
     .sidebar-back {
@@ -262,7 +272,7 @@
     }
 
     .sidebar-back:hover {
-      background: rgba(201, 184, 232, 0.12);
+      background: rgba(190, 130, 150, 0.12);
       color: var(--text);
     }
 
@@ -270,7 +280,7 @@
       width: 100%;
       padding: 8px;
       background: none;
-      border: 1.5px solid rgba(201, 184, 232, 0.35);
+      border: 1.5px solid rgba(190, 130, 150, 0.35);
       border-radius: 10px;
       font-size: 12px;
       color: var(--muted);
@@ -314,7 +324,6 @@
       font-family: var(--serif);
       font-size: clamp(22px, 3vw, 30px);
       font-weight: 400;
-      font-style: italic;
     }
 
     .panel-desc {
@@ -370,7 +379,7 @@
     .form-textarea {
       width: 100%;
       padding: 10px 14px;
-      border: 1.5px solid rgba(201, 184, 232, 0.35);
+      border: 1.5px solid rgba(190, 130, 150, 0.35);
       border-radius: 10px;
       font-size: 14px;
       font-family: var(--sans);
@@ -420,7 +429,7 @@
     /* ── Buttons ─────────────────────────────────────────────── */
     .btn-save {
       padding: 10px 28px;
-      background: #4a3a48;
+      background: var(--plum);
       border: none;
       border-radius: 999px;
       color: #fff;
@@ -446,8 +455,8 @@
 
     .btn-secondary {
       padding: 10px 20px;
-      background: rgba(201, 184, 232, 0.18);
-      border: 1.5px solid rgba(201, 184, 232, 0.5);
+      background: rgba(190, 130, 150, 0.18);
+      border: 1.5px solid rgba(190, 130, 150, 0.5);
       border-radius: 999px;
       color: var(--text);
       font-size: 14px;
@@ -458,7 +467,7 @@
     }
 
     .btn-secondary:hover {
-      background: rgba(201, 184, 232, 0.32);
+      background: rgba(190, 130, 150, 0.32);
       border-color: var(--lavender);
     }
 
@@ -491,7 +500,7 @@
     .btn-outline {
       padding: 9px 20px;
       background: transparent;
-      border: 1.5px solid rgba(201, 184, 232, 0.5);
+      border: 1.5px solid rgba(190, 130, 150, 0.5);
       border-radius: 999px;
       font-size: 13px;
       color: var(--muted);
@@ -501,7 +510,7 @@
     }
 
     .btn-outline:hover {
-      background: rgba(201, 184, 232, 0.12);
+      background: rgba(190, 130, 150, 0.12);
       border-color: var(--lavender);
       color: var(--text);
     }
@@ -526,7 +535,7 @@
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      border: 1.5px solid rgba(201, 184, 232, 0.3);
+      border: 1.5px solid rgba(190, 130, 150, 0.3);
       background: transparent;
       cursor: pointer;
       display: flex;
@@ -538,7 +547,7 @@
     }
 
     .btn-icon:hover {
-      background: rgba(201, 184, 232, 0.18);
+      background: rgba(190, 130, 150, 0.18);
       border-color: var(--lavender);
       color: var(--text);
     }
@@ -555,7 +564,7 @@
     }
 
     .btn-icon--vis.active {
-      background: rgba(201, 184, 232, 0.2);
+      background: rgba(190, 130, 150, 0.2);
       color: var(--text);
     }
 
@@ -599,7 +608,7 @@
     }
 
     .summary-card--guests .summary-num {
-      color: #7b5ea7;
+      color: var(--gold);
     }
 
     /* ── Tab loading overlay ─────────────────────────────────── */
@@ -627,7 +636,7 @@
     .tab-spinner {
       width: 28px;
       height: 28px;
-      border: 3px solid rgba(201, 184, 232, 0.3);
+      border: 3px solid rgba(190, 130, 150, 0.3);
       border-top-color: var(--lavender);
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
@@ -660,7 +669,7 @@
       display: flex;
       gap: 10px;
       padding: 16px 20px;
-      border-bottom: 1px solid rgba(201, 184, 232, 0.15);
+      border-bottom: 1px solid rgba(190, 130, 150, 0.15);
       flex-wrap: wrap;
     }
 
@@ -694,12 +703,12 @@
       text-transform: uppercase;
       color: var(--muted);
       white-space: nowrap;
-      border-bottom: 1px solid rgba(201, 184, 232, 0.15);
+      border-bottom: 1px solid rgba(190, 130, 150, 0.15);
     }
 
     .data-table td {
       padding: 11px 16px;
-      border-bottom: 1px solid rgba(201, 184, 232, 0.08);
+      border-bottom: 1px solid rgba(190, 130, 150, 0.08);
       vertical-align: middle;
       max-width: 220px;
     }
@@ -746,7 +755,7 @@
     }
 
     .status-badge--hidden {
-      background: rgba(201, 184, 232, 0.2);
+      background: rgba(190, 130, 150, 0.2);
       color: var(--muted);
     }
 
@@ -756,7 +765,6 @@
       padding: 48px 24px;
       font-family: var(--serif);
       font-size: 18px;
-      font-style: italic;
       color: var(--muted);
       opacity: 0.6;
     }
@@ -766,7 +774,6 @@
       padding: 32px;
       color: var(--muted);
       font-size: 14px;
-      font-style: italic;
       opacity: 0.7;
     }
 
@@ -867,7 +874,7 @@
       font-size: 13px;
       color: var(--lavender);
       background: none;
-      border: 1.5px solid rgba(201, 184, 232, 0.4);
+      border: 1.5px solid rgba(190, 130, 150, 0.4);
       border-radius: 999px;
       padding: 5px 14px;
       cursor: pointer;
@@ -876,7 +883,7 @@
     }
 
     .refresh-btn:hover {
-      background: rgba(201, 184, 232, 0.12);
+      background: rgba(190, 130, 150, 0.12);
     }
 
     #photo-list {
@@ -891,7 +898,7 @@
       gap: 14px;
       align-items: center;
       padding: 12px 14px;
-      border: 1.5px solid rgba(201, 184, 232, 0.2);
+      border: 1.5px solid rgba(190, 130, 150, 0.2);
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.55);
       transition: opacity 0.2s, border-color 0.2s;
@@ -902,7 +909,7 @@
     }
 
     .photo-item:hover {
-      border-color: rgba(201, 184, 232, 0.45);
+      border-color: rgba(190, 130, 150, 0.45);
     }
 
     .photo-thumb {
@@ -910,7 +917,7 @@
       height: 56px;
       object-fit: cover;
       border-radius: 8px;
-      background: rgba(201, 184, 232, 0.2);
+      background: rgba(190, 130, 150, 0.2);
       display: block;
     }
 
@@ -918,8 +925,8 @@
       width: 72px;
       height: 56px;
       border-radius: 8px;
-      background: linear-gradient(135deg, rgba(249, 200, 212, 0.3), rgba(201, 184, 232, 0.25));
-      border: 1.5px dashed rgba(201, 184, 232, 0.4);
+      background: linear-gradient(135deg, rgba(249, 200, 212, 0.3), rgba(190, 130, 150, 0.25));
+      border: 1.5px dashed rgba(190, 130, 150, 0.4);
     }
 
     .photo-info {
@@ -957,7 +964,7 @@
       font-weight: 600;
       padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(201, 184, 232, 0.22);
+      background: rgba(190, 130, 150, 0.22);
       color: var(--muted);
     }
 
@@ -1130,7 +1137,7 @@
     }
 
     .bnav-item.active {
-      color: #7b5ea7;
+      color: var(--gold);
     }
 
     .bnav-item svg {
@@ -1219,6 +1226,12 @@
 
   <!-- Auth Gate -->
   <div id="auth-screen">
+    <div class="garden" aria-hidden="true">
+        <div class="g g-tl g-hang"><img src="/garden/hang-a.webp" alt="" /></div>
+        <div class="g g-tr g-hang"><img src="/garden/hang-b.webp" alt="" /></div>
+      <div class="g g-bl"><img src="/garden/corner-a.webp" alt="" /></div>
+      <div class="g g-br"><img src="/garden/corner-b.webp" alt="" /></div>
+    </div>
     <div class="auth-card">
       <h1 class="auth-title">Admin</h1>
       <p id="auth-sub" class="auth-sub">นนท์ &amp; เมย์</p>

@@ -1,43 +1,50 @@
-// Renders the link-preview envelope from the real three.js scene.
+// Renders the link-preview pictures (what LINE, Facebook, Messenger … show for
+// a shared link) from the site's own lettering and paper flowers.
 //   npm run dev -- --port 5199   (in another shell)
-//   node scripts/og-capture.mjs [baseUrl]
-// Writes public/og-envelope.png (the generic preview) and
-// og/envelope-to.png (blank address line — api/og-image.js writes the
-// guest's name onto it). Re-run after changing the envelope's look.
-// OG_MOCKUP_TO=ต้น OG_MOCKUP_OUT=dir also renders a fully 3D-addressed one.
+//   npm run og:capture
+// public/og-cover.jpg  the invitation, for anyone
+// og/cover-to.jpg      the same with room at the top: api/og-image.js writes
+//                      "ถึง คุณ…" there
+// public/og-album.jpg  the gallery, and every link after the wedding day
+// Bump the "garden-N" tag in api/og.js afterwards so crawlers refetch.
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
+import { CONFIG_DEFAULTS, nameLockup } from "../src/js/config.js";
 
 const BASE = process.argv[2] || "http://localhost:5199";
+const INVITE = "ขอเรียนเชิญร่วมงานแต่งงาน";
 const SHOTS = [
-  { file: "public/og-envelope.png", query: "", capture: { reserveTo: false } },
-  { file: "og/envelope-to.png", query: "", capture: { reserveTo: true } },
-  ...(process.env.OG_MOCKUP_TO
-    ? [{
-        file: `${process.env.OG_MOCKUP_OUT || "."}/mockup-to.png`,
-        query: `?to=${encodeURIComponent(process.env.OG_MOCKUP_TO)}`,
-        capture: {},
-      }]
-    : []),
+  { file: "public/og-cover.jpg", line: INVITE, top: 16 },
+  { file: "og/cover-to.jpg", line: INVITE, top: 92, size: 152 },
+  { file: "public/og-album.jpg", line: "ช่วงเวลาพิเศษของเรา", top: 16 },
 ];
-const LOOK = { zoom: Number(process.env.OG_ZOOM || 2.5), y: 0, tilt: JSON.parse(process.env.OG_TILT || "[0,0]") };
 
-const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
-for (const shot of SHOTS) {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
-  await page.addInitScript((c) => {
-    window.__ENVELOPE_MODE = "3d";
-    window.__OG_CAPTURE = c;
-  }, { ...LOOK, ...shot.capture });
-  await page.goto(`${BASE}/${shot.query}`);
-  await page.waitForSelector("#envelope-overlay canvas", { timeout: 30_000 });
-  await page.addStyleTag({
-    content: `.envelope-label,.env-skip,#env-music-btn,#env-fullscreen-btn,#page-loader{display:none!important}`,
-  });
-  await page.waitForTimeout(2500); // tilt eases in, textures upload
-  const png = await page.screenshot();
-  await sharp(png).resize(1200, 630, { kernel: "lanczos3" }).png().toFile(shot.file);
-  console.log("wrote", shot.file);
-  await page.close();
-}
+const html = ({ line, top, size = 184 }) => `<!doctype html><html lang="th"><head><base href="${BASE}/">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charmonman:wght@700&family=Cormorant+Garamond:ital,wght@1,400&family=Trirong:wght@400;500&display=block">
+<link rel="stylesheet" href="/src/styles/components/garden.css">
+<style>
+  * { margin: 0; box-sizing: border-box; animation: none !important; }
+  body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: radial-gradient(ellipse 620px 420px at 50% 46%, #fffdf8 30%, #fdeee6 100%); text-align: center; }
+  .f { position: absolute; max-width: none; }
+  .name-lockup { --s: ${size}px; position: absolute; left: 50%; top: ${top}px; translate: -50% 0; }
+  p { position: absolute; left: 0; right: 0; bottom: 62px; font: 500 52px "Trirong", serif; color: #4a3a48; }
+</style></head><body>
+<img class="f" src="/garden/hang-a.webp" style="width:430px;left:-70px;top:-46px"><img class="f" src="/garden/hang-b.webp" style="width:430px;right:-70px;top:-46px;transform:scaleX(-1)">
+<img class="f" src="/garden/corner-a.webp" style="width:600px;left:-96px;bottom:-60px"><img class="f" src="/garden/corner-b.webp" style="width:600px;right:-96px;bottom:-60px;transform:scaleX(-1)">
+<div class="name-lockup">${nameLockup(CONFIG_DEFAULTS)}</div><p>${line}</p></body></html>`;
+
+const browser = await chromium.launch();
+await Promise.all(
+  SHOTS.map(async (shot) => {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
+    await page.goto(`${BASE}/robots.txt`);
+    await page.setContent(html(shot), { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const { size } = await sharp(await page.screenshot())
+      .resize(1200, 630, { kernel: "lanczos3" })
+      .jpeg({ quality: 88, chromaSubsampling: "4:4:4" })
+      .toFile(shot.file);
+    console.log("wrote", shot.file, `${Math.round(size / 1024)} KB`);
+  }),
+);
 await browser.close();

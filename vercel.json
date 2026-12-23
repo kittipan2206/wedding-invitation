@@ -10,7 +10,11 @@
       "includeFiles": "og/**"
     }
   },
-  "rewrites": [{ "source": "/", "destination": "/api/og" }],
+  "redirects": [{ "source": "/og-envelope.png", "destination": "/og-cover.jpg", "permanent": true }],
+  "rewrites": [
+    { "source": "/", "destination": "/api/og" },
+    { "source": "/:page(card|gallery|display|admin)", "destination": "/:page.html" }
+  ],
   "git": {
     "deploymentEnabled": {
       "main": true

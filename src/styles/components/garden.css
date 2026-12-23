@@ -243,6 +243,9 @@
   white-space: nowrap;
   background-image: linear-gradient(180deg, #b0506f 10%, #7a3049 90%);
   background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   filter: none;
 }
 .name-lockup .hero-name--first { left: -0.3em; }

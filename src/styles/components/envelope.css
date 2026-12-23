@@ -202,7 +202,7 @@
   position: absolute;
   left: 16px;
   right: 16px;
-  top: 144px;
+  top: 152px;
   text-align: center;
   pointer-events: none;
   z-index: 4;
@@ -210,7 +210,7 @@
 
 /* a handwritten "ถึง คุณ…" line: clear of the wax seal's rim */
 .env-address:has(.env-to[style*="block"]) {
-  top: 150px;
+  top: 142px;
 }
 
 .env-to {
@@ -226,15 +226,15 @@
 }
 
 .env-couple {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 19px;
-  font-weight: 500;
+  font-family: "Charmonman", "Trirong", serif;
+  font-size: 18px;
+  font-weight: 700;
   color: #b27f72; /* rose-gold foil, flat in the CSS fallback */
 }
 
 .env-to[style*="block"] + .env-couple {
-  font-size: 17px;
+  font-size: 14px;
+  margin-top: 9px;
 }
 
 /* ── Flap: parent rotates (GSAP), two clipped faces + backface culling

@@ -113,6 +113,34 @@ test.describe("Display page (/display.html)", () => {
     expect(bodyText).toMatch(/นนท์|เมย์/);
   });
 
+  test("shows each blessing with its flower, and marks only later ones as new", async ({
+    page,
+  }) => {
+    const list = [
+      { name: "ป้าแดง", message: "ขอให้รักกันยืนยาว" },
+      { name: "บอล", message: "ยินดีด้วย <b>เพื่อน</b>" },
+    ];
+    await page.clock.install();
+    await mockGAS(page, { photos: [] });
+    // the venue screen asks for the guestbook with the bare URL
+    await page.route(/script\.google\.com[^?]*$/, (r) =>
+      r.request().method() === "GET" ? r.fulfill({ json: list }) : r.fallback(),
+    );
+    await page.goto("/display.html");
+    await expect(page.locator(".featured-msg")).toHaveText("ขอให้รักกันยืนยาว");
+    await expect(page.locator(".display-card-msg")).toHaveText("ยินดีด้วย <b>เพื่อน</b>");
+    await expect(page.locator(".display-flower")).toHaveCount(2);
+    await expect(page.locator(".card-badge, .featured-card--new")).toHaveCount(0);
+    // the cards stay clear of the names and the QR code above them
+    const head = await page.locator(".display-header").boundingBox();
+    const card = await page.locator(".featured-card").boundingBox();
+    expect(card.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+
+    list.unshift({ name: "มิ้น", message: "พี่เมย์สวยมาก" });
+    await page.clock.runFor(31_000);
+    await expect(page.locator(".featured-card--new .featured-msg")).toHaveText("พี่เมย์สวยมาก");
+  });
+
   test("photos cycle automatically — slide changes without interaction", async ({
     page,
   }) => {
