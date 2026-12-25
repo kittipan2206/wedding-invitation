@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { mockGAS } from "./helpers/mock-gas.js";
+import { DEFAULT_CONFIG, mockGAS } from "./helpers/mock-gas.js";
 
 test.describe("Send invites (/card.html)", () => {
   test("previews the LINE message addressed to the typed guest", async ({
@@ -51,7 +51,7 @@ test.describe("Send invites (/card.html)", () => {
     await page.fill("#guest-name", "คุณสมชาย และครอบครัว");
     await expect(page.locator("#card-thumb")).toHaveAttribute(
       "src",
-      /^data:image\/png/,
+      /^data:image\/jpeg/,
       { timeout: 15_000 },
     );
     await expect(page.locator("#download-card-btn")).toBeEnabled();
@@ -72,22 +72,72 @@ test.describe("Send invites (/card.html)", () => {
     const download = page.waitForEvent("download");
     await button.click(); // waits until the new card is ready
     const file = await download;
-    expect(file.suggestedFilename()).toBe("การ์ดเชิญ-มิ้น.png");
+    expect(file.suggestedFilename()).toBe("การ์ดเชิญ-มิ้น.jpg");
     const saved = (await readFile(await file.path())).toString("base64");
     expect(before.endsWith(saved)).toBe(false);
   });
 
-  test("a flower that fails to load can be tried again", async ({ page }) => {
+  test("a card whose picture fails to load can be tried again", async ({ page }) => {
     await mockGAS(page);
     let offline = true;
-    await page.route("**/garden/hang-a.webp", (r) => (offline ? r.abort() : r.continue()));
+    await page.route("**/cards/vellum.webp", (r) => (offline ? r.abort() : r.continue()));
     await page.goto("/card.html");
     const button = page.locator("#download-card-btn");
     await expect(button).toHaveText("วาดการ์ดไม่สำเร็จ แตะเพื่อลองใหม่", { timeout: 15_000 });
     offline = false;
     await button.click();
     await expect(button).toHaveText("ดาวน์โหลดการ์ดรูปภาพ", { timeout: 15_000 });
-    await expect(page.locator("#card-thumb")).toHaveAttribute("src", /^data:image\/png/);
+    await expect(page.locator("#card-thumb")).toHaveAttribute("src", /^data:image\/jpeg/);
+  });
+
+  test("the card comes in the look and language the couple picks, and remembers it", async ({ page }) => {
+    await mockGAS(page);
+    await page.addInitScript(() => (navigator.canShare = undefined));
+    await page.goto("/card.html");
+    const button = page.locator("#download-card-btn");
+    const looks = page.locator(".card-theme:visible");
+    await expect(button).toBeEnabled({ timeout: 15_000 });
+    await expect(looks).toHaveCount(8);
+    const first = await page.locator("#card-thumb").getAttribute("src");
+
+    await page.getByRole("radio", { name: "ทะเลสตูล" }).check();
+    await expect(button).toBeDisabled();
+    await expect(button).toBeEnabled({ timeout: 15_000 });
+    const sea = await page.locator("#card-thumb").getAttribute("src");
+    expect(sea).not.toBe(first);
+
+    await page.getByRole("radio", { name: "English" }).check();
+    // the mocked wedding is on another day than the one drawn on "วันของเรา"
+    await expect(looks).toHaveCount(5);
+    await expect(page.getByRole("radio", { name: "วันของเรา" })).toHaveCount(0);
+    await page.getByRole("radio", { name: "เกาะยามเช้า" }).check();
+    await expect(button).toBeEnabled({ timeout: 15_000 });
+
+    await page.reload();
+    await expect(page.getByRole("radio", { name: "เกาะยามเช้า" })).toBeChecked();
+    await expect(looks).toHaveCount(5);
+  });
+
+  test("a change in the sheet that arrives late redraws the card", async ({ page }) => {
+    await mockGAS(page);
+    let answer;
+    const held = new Promise((ok) => (answer = ok));
+    await page.route("**/script.google.com/**type=config**", async (route) => {
+      await held;
+      await route.fulfill({ json: { ...DEFAULT_CONFIG, event_time_ceremony: "10:00" } });
+    });
+    await page.addInitScript(
+      (data) => localStorage.setItem("weddingConfig", JSON.stringify({ data, ts: Date.now() })),
+      DEFAULT_CONFIG,
+    );
+    await page.goto("/card.html");
+    const button = page.locator("#download-card-btn");
+    const thumb = page.locator("#card-thumb");
+    await expect(button).toBeEnabled({ timeout: 15_000 });
+    const before = await thumb.getAttribute("src");
+    answer();
+    await expect.poll(() => thumb.getAttribute("src"), { timeout: 15_000 }).not.toBe(before);
+    await expect(button).toBeEnabled();
   });
 });
 

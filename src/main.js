@@ -23,7 +23,7 @@ import { initPetalNames } from "./js/petal-names.js";
 import { openHero, prepareHero } from "./js/hero-open.js";
 import { placeHeroPhoto } from "./js/hero-photo.js";
 import { applyPaperVars, whenIdle } from "./js/paper.js";
-import { salutation } from "./js/letter.js";
+import { guestInUrl, salutation } from "./js/letter.js";
 import { fontsReady, raiseCurtain, want3D } from "./js/platform.js";
 import { own } from "./js/home.js";
 
@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       raiseCurtain();
     });
 
-  const guestName = params.get("to");
+  const guestName = guestInUrl();
   if (guestName) {
     // Address the envelope front to the guest — first thing they see
     // (handwritten "ถึง คุณ…", same rule as the letter and link previews)

@@ -12,7 +12,14 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Safari starts modules before style sheets are in: the picture card
+         waits for this one (card-themes.js), or it draws in a fallback face -->
+    <script>
+      window.__fontsCss = new Promise((done) => (window.__fontsDone = done));
+    </script>
     <link
+      onload="__fontsDone()"
+      onerror="__fontsDone()"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Trirong:wght@300;400;500&family=IBM+Plex+Sans+Thai+Looped:wght@400;500&family=Charm&family=Pinyon+Script&display=swap"
       rel="stylesheet"
     />
@@ -89,9 +96,17 @@
           id="card-thumb"
           class="card-thumb"
           width="1080"
-          height="1350"
+          height="1512"
           alt="ตัวอย่างการ์ดรูปภาพ"
         />
+        <fieldset class="card-themes" id="card-themes-box">
+          <legend class="invite-label">เลือกธีมการ์ด</legend>
+          <div class="card-langs">
+            <label><input type="radio" name="card-lang" value="th" checked /><span>ภาษาไทย</span></label>
+            <label><input type="radio" name="card-lang" value="en" /><span lang="en">English</span></label>
+          </div>
+          <div class="card-themes-grid" id="card-themes"></div>
+        </fieldset>
         <button id="download-card-btn" class="btn-invite" type="button" disabled>
           ดาวน์โหลดการ์ดรูปภาพ
         </button>

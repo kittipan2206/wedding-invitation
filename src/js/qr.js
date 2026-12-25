@@ -38,11 +38,29 @@ export function styledQrOptions(data, size) {
   };
 }
 
+// The picture card's code: one ink straight on the card, no seal and no panel,
+// so that it stays coarse enough to read off a phone
+export function printedQrOptions(data, size, ink) {
+  const square = { type: "square", color: ink };
+  return {
+    width: size,
+    height: size,
+    type: "canvas",
+    data,
+    margin: 0,
+    qrOptions: { errorCorrectionLevel: "M" },
+    dotsOptions: square,
+    cornersSquareOptions: square,
+    cornersDotOptions: square,
+    backgroundOptions: { color: "transparent" },
+  };
+}
+
 // Render to a PNG data URL. Returns null on failure — callers pick their own
 // fallback (e.g. the old api.qrserver.com URL) so a QR always appears.
-export async function qrDataUrl(data, size = 280) {
+export async function qrDataUrl(data, size = 280, ink = null) {
   try {
-    const qr = new QRCodeStyling(styledQrOptions(data, size));
+    const qr = new QRCodeStyling(ink ? printedQrOptions(data, size, ink) : styledQrOptions(data, size));
     const blob = await qr.getRawData("png");
     if (!blob) return null;
     return await new Promise((resolve) => {

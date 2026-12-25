@@ -1,6 +1,7 @@
 import fs from "fs";
 import { test, expect } from "@playwright/test";
 import { mockGAS, DEFAULT_CONFIG } from "./helpers/mock-gas.js";
+import { qrLink } from "../../src/js/letter.js";
 
 test.describe("Homepage — page load", () => {
   test("loads without console errors and shows couple names", async ({
@@ -65,6 +66,12 @@ test.describe("Homepage — URL parameters", () => {
     await expect(to).toHaveText("ถึง คุณสมชาย"); // as in the letter
     // on the envelope: only the guest's name
     await expect(page.locator("#envelope-overlay .env-couple")).toBeHidden();
+  });
+
+  test("?g= from a card's QR code greets the guest the same way", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto(qrLink("", "สมชาย"));
+    await expect(page.locator(".env-to").first()).toHaveText("ถึง คุณสมชาย");
   });
 
   test("?to= (empty) addresses nobody", async ({ page }) => {

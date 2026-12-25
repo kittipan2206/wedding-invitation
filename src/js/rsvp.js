@@ -3,7 +3,7 @@
 import { own } from "./home.js";
 import { playRsvpSendAnimation } from "./rsvp-send-anim.js";
 import { downloadIcs } from "./ics.js";
-import { clipName } from "./letter.js";
+import { clipName, guestInUrl } from "./letter.js";
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
@@ -153,7 +153,7 @@ export function initRsvp() {
   // An invite link already knows who it was sent to
   const nameField = document.getElementById("guest-name");
   if (nameField && !nameField.value)
-    nameField.value = clipName(new URLSearchParams(window.location.search).get("to"));
+    nameField.value = clipName(guestInUrl());
 
   // onBlur validation
   document.getElementById("guest-name")?.addEventListener("blur", function () {

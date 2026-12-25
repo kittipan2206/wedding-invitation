@@ -85,8 +85,7 @@ export const coupleNames = (c) => names(c).join(" & ");
 export const scriptNames = (c) => names(c, "_en").join(" & ");
 
 // …and as one drawn piece: two stepped lines of copperplate, the "&" in the
-// step, the Thai names small beneath (.name-lockup in garden.css; paper.js
-// drawNames is the canvas twin)
+// step, the Thai names small beneath (.name-lockup in garden.css)
 export const nameLockup = (c) => {
   const [first, second] = names(c, "_en");
   return (
@@ -397,4 +396,7 @@ export function injectConfig(cfg) {
   document
     .querySelector('meta[name="twitter:description"]')
     ?.setAttribute("content", metaDesc);
+
+  // pages that draw pictures from these facts (card.html) start over
+  document.dispatchEvent(new Event("weddingconfig"));
 }

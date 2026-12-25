@@ -16,7 +16,7 @@
 //                  starts on the hero's names).
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
-import { letterContent } from "./letter.js";
+import { guestInUrl, letterContent } from "./letter.js";
 import { autoplayMusic } from "./music.js";
 import { letterPaper, canvasURL, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
@@ -63,7 +63,7 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
   const c = window.__weddingConfig;
   const namesEl = overlay.querySelector(".env-letter-names");
   if (namesEl && c) namesEl.textContent = scriptNames(c);
-  const guestName = new URLSearchParams(window.location.search).get("to");
+  const guestName = guestInUrl();
   const content = letterContent(c, guestName);
   const dateEl = overlay.querySelector(".letter-date");
   const toEl = overlay.querySelector(".letter-to");

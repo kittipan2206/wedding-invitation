@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<!-- The picture cards at full size. render.mjs photographs them for the
+     site; open /scripts/card/cards.html (?to for a guest's name) to look. -->
+<head><meta charset="utf-8"><title>การ์ดรูปภาพ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Trirong:wght@300;400;500&family=Pinyon+Script&family=Charm&family=Scheherazade+New&display=block">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e4e0db;display:flex;flex-wrap:wrap;gap:30px}
+/* Thai type scale, 3 units = 1 point. What leads, in this order:
+   names 128-252, the one focal point · the date's figures half of that at most · guest 66 · time and place 37 ·
+   the rest 33, in the soft ink */
+.card{--ink:#43303f;--plum:#6d2c44;--soft:#7d5a68;--hair:#c98f79;--foil:linear-gradient(112deg,#b27a66,#e9c2ae 24%,#bd8570 46%,#efcfbf 68%,#b0755f);position:relative;flex:none;width:1080px;height:1512px;overflow:hidden;font:400 32px/1.55 Trirong,serif;color:var(--ink);text-align:center}
+.card>*{position:absolute}canvas{left:0;top:0}
+b,i{font-weight:inherit;font-style:inherit}
+/* paper and flowers */
+.f{max-width:none;filter:saturate(.88)}.m{transform:scaleX(-1)}.c{left:0;right:0}
+.lift{filter:saturate(.88) drop-shadow(-6px 12px 12px #6d2c4433)}.fl{position:absolute;max-width:none}
+.grain{inset:0;opacity:.28;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .28 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* the lettering that never changes */
+.bis{font:400 80px/1 "Scheherazade New",serif;color:var(--plum);flex:none}
+.nm{font:400 var(--s)/.86 "Pinyon Script",cursive;white-space:nowrap}
+.nm span{position:relative;display:inline-block;padding:.3em;margin:-.3em;background:linear-gradient(var(--plum),var(--plum));-webkit-background-clip:text;color:transparent;filter:url(#press)}
+.nm .a{display:block;width:max-content;margin:-.3em auto;left:-.6em}.nm .b{left:.24em;margin-top:-.1em}
+.nm i{position:relative;left:.34em;margin-right:-.4em;font:italic 400 .5em/1 "Cormorant Garamond",serif;vertical-align:.12em;padding:.1em;background:var(--foil);-webkit-background-clip:text;color:transparent;filter:drop-shadow(1px 1.6px 0 #fff) drop-shadow(-.6px -1px .6px #7a534880)}
+.nm.one{display:flex;align-items:baseline;line-height:1;height:.95em}.nm.one i{left:0;margin:0 .12em 0 .1em;vertical-align:0;align-self:center}
+.nmw{--s:var(--s0);height:calc(var(--s)*1.81);width:calc(var(--s)*2.86);flex:none}.to .nmw{--s:var(--s1)}.nmw .nm{position:relative;left:.16em;top:.058em}
+/* the words */
+.col{display:flex;flex-direction:column;align-items:center}.col .one{margin-bottom:.2em}.lf{text-align:left}
+.inv{font-size:33px;line-height:1.5;color:var(--soft)}body:not(.to) .inv{font-size:38px}
+.inv em{display:none;font:400 66px/1.5 Charm,serif;color:var(--plum)}.to .inv em{display:block}
+.num{font:400 var(--d)/.68 "Cormorant Garamond",serif;font-variant-numeric:lining-nums;letter-spacing:-.045em;color:var(--plum);filter:url(#press)}
+.scr{font:400 calc(var(--d)*.4)/1.25 Charm,serif;color:var(--plum);white-space:nowrap}.cap{font-size:36px;line-height:1.3;color:var(--soft);white-space:nowrap}.cap u{display:inline-block;width:40px;height:2px;margin:0 16px;vertical-align:middle;background:var(--foil)}
+.tri{display:flex;justify-content:center}.tri>div{padding:0 42px;min-width:216px}.tri .cap{margin-top:16px;font-size:33px}
+.tri>div+div,.two>:first-child{border:solid var(--hair);border-image:linear-gradient(transparent,var(--hair) 14% 86%,transparent) 1}.tri>div+div{border-width:0 0 0 2px}.two>:first-child{border-width:0 2px 0 0}
+.flank{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:32px;width:100%}.flank .scr{text-align:right}.flank .yr{text-align:left;font:300 calc(var(--d)*.3)/1 Trirong,serif;color:var(--plum)}
+.lap{display:flex;align-items:center;gap:30px}
+.det,.two{font-size:37px;line-height:1.5;white-space:nowrap}.at{font-weight:500;color:var(--plum)}.at+p{color:var(--soft)}p+.at{margin-top:14px}
+.two{display:flex;width:100%}.two>div{flex:1;padding:0 34px;text-align:left}.two>:first-child{text-align:right}.two.l{width:auto}.two.l>div{flex:none;padding:0 0 0 24px}.two.l>:first-child{text-align:left;padding:0 24px 0 0}
+/* the code: on the centre line (mid), beside its words (side), on the right margin (end) */
+.q{display:block;width:198px;height:198px;flex:none}.q img{display:block;width:100%}
+.rs{text-align:center;font-size:30px;line-height:1.4;white-space:nowrap;color:var(--soft)}.rs .q{margin:0 auto 12px}
+.rs.end{text-align:right}.rs.end .q{margin-right:0}
+.foot{display:flex;align-items:center;text-align:left}.foot .det{padding-right:44px;margin-right:44px;border-right:2px solid;border-image:linear-gradient(transparent,#c98f79 20% 80%,transparent) 1}
+.ends{display:flex;justify-content:space-between;align-items:flex-end}
+/* one theme only */
+#ruby{--ink:#f6e6dc;--plum:#f0d5c8;--soft:#e2c0b1;background:radial-gradient(ellipse 820px 980px at 50% 38%,#6b2d46,#451829)}
+#ruby .grain{opacity:.5}#ruby .bis,#ruby .nm span,#ruby .num span,#en-evening .bis,#en-evening .nm span,#en-evening .dt span{background:linear-gradient(160deg,#fbe8d9 18%,#d9a58c 48%,#f8dfcf 74%);-webkit-background-clip:text;color:transparent}
+#ruby .nm span,#ruby .nm i,#ruby .num,#en-evening .nm span,#en-evening .nm i,#en-evening .dt span{filter:url(#foil)}#ruby .nm i,#en-evening .nm i{background:#dcaa92;-webkit-background-clip:text}#ruby .inv em{color:#fbe8d9}
+#ruby .q,#en-evening .q{width:224px;height:224px;padding:13px;background:#efd8ca;border-radius:3px}
+#toile{--hair:#7f97b8}#light{--hair:#bda68f}#sea{--hair:#bd9550}
+#fern .last{display:flex;align-items:center;gap:52px;border-top:2px solid;border-image:var(--foil) 1;padding-top:36px}
+#fern .words{left:90px;right:90px;top:684px;bottom:84px;display:flex;flex-direction:column;justify-content:space-between}
+#toile .nm span{filter:none}#toile .col{background:radial-gradient(closest-side,#f8f5eef2 72%,#f8f5ee00)}
+/* English. Sizes: names 172-248 · date 92-112 · guest 74 · asking 46 · facts 40 · small capitals 27 */
+.lab{font:500 27px/1.4 "Cormorant Garamond",serif;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);white-space:nowrap}.col>.lab,.sc .lab{margin-right:-.2em}
+.ask{font:italic 400 46px/1.25 "Cormorant Garamond",serif;color:var(--soft)}.ask s{text-decoration:none}.ask em,.to-only{display:none}.to .ask s{display:none}.to .to-only{display:block}
+.to .ask em{display:block;font:400 74px/1.2 "Pinyon Script",Charm,cursive;color:var(--plum);white-space:nowrap}
+.dt{font-weight:400;line-height:.95;color:var(--plum);white-space:nowrap}.dt span{display:inline-block;font-variant-numeric:lining-nums;letter-spacing:.02em}
+.facts{font:500 40px/1.3 "Cormorant Garamond",serif;color:var(--ink);white-space:nowrap}.facts .pl{margin-top:10px;color:var(--soft)}
+.sc{text-align:center}.sc .q{margin:0 auto 14px}.sc.left{text-align:left}.sc.left .q{margin-left:0}.foot .facts{margin-top:14px}
+.stack{display:flex;flex-direction:column;justify-content:space-between}
+.fig{font:400 560px/.8 "Cormorant Garamond",serif;font-variant-numeric:lining-nums;letter-spacing:-.05em;color:var(--plum);filter:url(#press)}
+#en-horizon .col .lab{margin-top:34px}#en-horizon .one{margin-top:22px}#en-horizon .ask{margin-top:4px}#en-horizon .dt{margin-top:28px}
+/* render.mjs: only what never changes */
+.bare [data-k],.bare .q img{visibility:hidden}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><filter id="press" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-.7" dy="-1.1"/><feGaussianBlur stdDeviation="1" result="a"/><feFlood flood-color="#7a5348" flood-opacity="0.32"/><feComposite in2="a" operator="in" result="rim"/>
+<feOffset in="SourceAlpha" dx=".9" dy="1.9"/><feGaussianBlur stdDeviation=".5" result="b"/><feFlood flood-color="#fff" flood-opacity="1"/><feComposite in2="b" operator="in" result="light"/>
+<feOffset in="SourceAlpha" dx="1.4" dy="2.4"/><feGaussianBlur stdDeviation="1.7" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="#2a0712" flood-opacity="0.6"/><feComposite in2="d" operator="in" result="inner"/>
+<feMerge><feMergeNode in="rim"/><feMergeNode in="light"/><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter><filter id="foil" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-.7" dy="-1.1"/><feGaussianBlur stdDeviation="1" result="a"/><feFlood flood-color="#16040b" flood-opacity="0.6"/><feComposite in2="a" operator="in" result="rim"/>
+<feOffset in="SourceAlpha" dx=".9" dy="1.9"/><feGaussianBlur stdDeviation=".5" result="b"/><feFlood flood-color="#a8647f" flood-opacity="0.5"/><feComposite in2="b" operator="in" result="light"/>
+<feOffset in="SourceAlpha" dx="1" dy="1.7"/><feGaussianBlur stdDeviation="1.1" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="#6b3524" flood-opacity="0.5"/><feComposite in2="d" operator="in" result="inner"/>
+<feMerge><feMergeNode in="rim"/><feMergeNode in="light"/><feMergeNode in="SourceGraphic"/><feMergeNode in="inner"/></feMerge></filter><filter id="blind" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-.7" dy="-1.1"/><feGaussianBlur stdDeviation="1" result="a"/><feFlood flood-color="#8f7264" flood-opacity="0.1"/><feComposite in2="a" operator="in" result="rim"/>
+<feOffset in="SourceAlpha" dx=".9" dy="1.9"/><feGaussianBlur stdDeviation=".5" result="b"/><feFlood flood-color="#fff" flood-opacity="1"/><feComposite in2="b" operator="in" result="light"/>
+<feOffset in="SourceAlpha" dx="1.6" dy="2.6"/><feGaussianBlur stdDeviation="2" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="#8a6a5c" flood-opacity="0.42"/><feComposite in2="d" operator="in" result="inner"/>
+<feFlood flood-color="#f6eee5"/><feComposite in2="SourceAlpha" operator="in" result="body"/><feMerge><feMergeNode in="rim"/><feMergeNode in="light"/><feMergeNode in="body"/><feMergeNode in="inner"/></feMerge></filter><filter id="lay" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="-5" stdDeviation="9" flood-color="#33514d" flood-opacity=".28"/></filter></defs></svg>
+<script type="module" src="./cards.js"></script>
+</body></html>
