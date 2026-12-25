@@ -226,6 +226,8 @@ test.describe("Homepage — event details", () => {
     await page.goto("/?goto=rsvp");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
 
+    await expect(page.locator("p:has(> #dc-time)")).toHaveText("เริ่มงาน 11:00 น. เป็นต้นไป");
+    await expect(page.locator("body")).not.toContainText("อาหาร"); // the sheet still holds a meal time
     await expect(page.locator("#dc-venue")).toContainText("สตูล");
     await expect(page.locator("#dc-dress")).toContainText("Pastel");
   });

@@ -59,7 +59,7 @@ describe("injectConfig — detail cards", () => {
   beforeEach(() => {
     document.body.innerHTML = `
       <div id="dc-date"></div>
-      <div id="dc-time"></div>
+      <span id="dc-time"></span>
       <div id="dc-venue"></div>
       <div id="dc-dress"></div>
     `;
@@ -74,9 +74,9 @@ describe("injectConfig — detail cards", () => {
     expect(document.getElementById("dc-date").textContent).toBe("วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570");
   });
 
-  it("shows ceremony and lunch times in dc-time", () => {
+  it("sets the one time there is, when the day starts", () => {
     injectConfig({ event_time_ceremony: "11:00", event_time_lunch: "12:00" });
-    expect(document.getElementById("dc-time").textContent).toBe("11:00 เริ่มงาน12:00 รับประทานอาหาร");
+    expect(document.getElementById("dc-time").textContent).toBe("11:00");
   });
 
   it("splits venue into location + province on separate lines when format matches", () => {

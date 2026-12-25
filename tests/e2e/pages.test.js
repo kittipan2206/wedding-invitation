@@ -132,6 +132,24 @@ test.describe("Send invites (/card.html)", () => {
     await expect(page.getByRole("radio", { name: "English" })).toBeChecked();
   });
 
+  test("a phone writes the card's words more heavily than a Mac, which thickens them itself", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/card.html");
+    const ink = (userAgent) =>
+      page.evaluate(async (value) => {
+        Object.defineProperty(navigator, "userAgent", { value, configurable: true });
+        Object.defineProperty(navigator, "maxTouchPoints", { value: 0, configurable: true });
+        const { THEMES, drawInviteCard } = await import("/src/js/card-themes.js");
+        const { CONFIG_DEFAULTS } = await import("/src/js/config.js");
+        const card = await drawInviteCard(CONFIG_DEFAULTS, "", THEMES[0]);
+        const { data } = card.getContext("2d").getImageData(0, 0, card.width, card.height);
+        return data.reduce((sum, v) => sum + 255 - v, 0);
+      }, userAgent);
+    const mac = await ink("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)");
+    expect(await ink("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)")).toBeGreaterThan(mac);
+    expect(await ink("Mozilla/5.0 (Linux; Android 14; Pixel 8)")).toBeGreaterThan(mac);
+  });
+
   test("a change in the sheet that arrives late redraws the card", async ({ page }) => {
     await mockGAS(page);
     let answer;

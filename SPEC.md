@@ -282,8 +282,9 @@ are invited to. Photos, blessings, hearts and music are shared.
 ### Event Details
 
 - The date row shows the full Thai date format
-- Under it the two times stand side by side, the hour large and what happens
-  then beneath it: "09:00 เริ่มงาน", "13:00 รับประทานอาหาร"
+- Under it the one time there is: "เริ่มงาน 09:00 น. เป็นต้นไป". No meal time is
+  given anywhere, on the page or on a picture card; one that is still in the
+  sheet is ignored
 - Venue card shows the location name
 - Dress code card shows the required attire
 - The way to the venue is a layered-paper model of the real Satun: true
@@ -520,23 +521,25 @@ as well as `/card.html` (same for gallery, display and admin).
     the next guest
   - Every Thai card says the same in short lines: Bismillah, the couple's names,
     "เมย์ & นนท์ ขอเรียนเชิญ", the guest's name, "ร่วมงานวาลีมะห์", the date,
-    "เริ่มงาน 09.00 น.", "เลี้ยงอาหาร 13.00 น.", "บ้านเจ้าสาว",
+    "เริ่มงาน 09.00 น." with "เป็นต้นไป" under it, "บ้านเจ้าสาว",
     the place without the words ตำบล อำเภอ จังหวัด, and one QR code
-    "แผนที่และตอบรับ". Date, times, place and event follow the admin page
+    "แผนที่และตอบรับ". Date, time, place and event follow the admin page
   - The date is set, not just written: three columns of figures with their words
     below (14 วันอาทิตย์ | 03 มีนาคม | 70 2570), or 14 with the month in handwriting
     beside it; on "ทะเลสตูล" the 14 stands in the rising sun. Its figures are about
     half as tall as the names, never the first thing seen
   - The English cards use few words: "invite NAME to their walimah" ("invite you…"
-    without a name), the date as 14.03.2027, the hours in words ("Sunday at nine",
-    "Lunch at one"), "The Bride's Home, Satun, Thailand" and "Map & RSVP". The
-    place is part of the picture; date and hours follow the admin page. The look
+    without a name), the date as 14.03.2027, the hour in words ("Sunday morning",
+    "from nine o'clock"), "The Bride's Home, Satun, Thailand" and "Map & RSVP". The
+    place is part of the picture; date and hour follow the admin page. The look
     that has the date in its picture is not offered once the date has changed.
     A guest's name is written as typed, without an added "คุณ"
   - Sizes tell what matters, in clear steps: the names (or the date, on
     "วันของเรา"), then the date, the guest, time and place; the asking words, the
     small capitals and Bismillah stay quiet
   - Nothing covers or touches the Bismillah. A long name shrinks to fit
+  - The card looks the same whichever device draws it: the words written on top
+    are as heavy as the ones in the picture
   - The code opens the guest's own link in a short form, `/?g=…`, because a code
     with a Thai name spelled out is too dense for a phone camera. `/?g=` greets
     the guest exactly as `/?to=NAME` does; a damaged one opens the plain invitation

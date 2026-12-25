@@ -210,7 +210,6 @@ export async function mockGAS(page, overrides = {}) {
         body: JSON.stringify({
           groom_name: "นนท์", bride_name: "เมย์",
           event_date_iso: "2026-03-15", event_time_ceremony: "11:00",
-          event_time_lunch: "12:00",
           venue_name: "ตำบลแป-ระ อำเภอท่าแพ จังหวัดสตูล",
           dress_code: "Pastel Formal",
           rsvp_deadline_display: "28 กุมภาพันธ์ 2569",

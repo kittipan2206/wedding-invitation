@@ -213,7 +213,6 @@ const EV_FIELDS = {
   "ev-date-iso": "event_date_iso",
   "ev-date-display": "event_date_display",
   "ev-time-ceremony": "event_time_ceremony",
-  "ev-time-lunch": "event_time_lunch",
   "ev-venue": "venue_name",
   "ev-maps-url": "venue_maps_url",
   "ev-maps-embed": "venue_maps_embed",
