@@ -7,6 +7,7 @@
 import { shortDate } from "./config.js";
 import layout from "./card-layout.json";
 import { clipName, politeName, qrLink } from "./letter.js";
+import { isApple, isIOS } from "./platform.js";
 import { qrDataUrl } from "./qr.js";
 
 // ink: the colour of the QR code; foil: the big figures in metal instead of ink;
@@ -38,14 +39,15 @@ const SCALE = 1.5; // 324 dots an inch, enough for a print shop
 const say = (iso, language, part) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(language, { [part]: "long", timeZone: "UTC" });
 
-// "09:00" → "nine", "13:30" → "half past one": hours in words, as formal
-// invitations have them (and this font's figure one looks like a capital I)
+// "09:00" → morning, "nine o’clock"; "13:30" → afternoon, "half past one": the
+// hour in words, as formal invitations have it (and this font's figure one
+// looks like a capital I)
 const HOURS = "twelve one two three four five six seven eight nine ten eleven".split(" ");
 function spoken(time) {
   const [h, m] = String(time).split(":").map(Number);
   const hour = HOURS[h % 12];
-  const said = { 0: hour, 15: `quarter past ${hour}`, 30: `half past ${hour}`, 45: `quarter to ${HOURS[(h + 1) % 12]}` }[m];
-  return `${said ?? String(time)}${h >= 17 ? " in the evening" : ""}`;
+  const said = { 0: `${hour} o’clock`, 15: `quarter past ${hour}`, 30: `half past ${hour}`, 45: `quarter to ${HOURS[(h + 1) % 12]}` }[m];
+  return { part: h < 12 ? "morning" : h < 17 ? "afternoon" : "evening", hour: said ?? String(time) };
 }
 
 // Everything on a card that can change, by the name its place has in the layout
@@ -53,9 +55,10 @@ export function cardText(c, guestName = "") {
   const iso = c.event_date_iso;
   const [year, mm, dd] = iso.split("-");
   const buddhist = String(Number(year) + 543);
-  const clock = (time) => String(time).replace(":", ".");
+  const clock = String(c.event_time_ceremony).replace(":", ".");
   const week = say(iso, "th-TH", "weekday");
-  const day = `${say(iso, "en-GB", "weekday")} at ${spoken(c.event_time_ceremony)}`;
+  const { part, hour } = spoken(c.event_time_ceremony);
+  const when = `${say(iso, "en-GB", "weekday")} ${part}`;
   return {
     guest: politeName(guestName),
     event: `ร่วม${c.event_name}`,
@@ -65,16 +68,15 @@ export function cardText(c, guestName = "") {
     week,
     mon: say(iso, "th-TH", "month"),
     year: buddhist,
-    start: `เริ่มงาน ${clock(c.event_time_ceremony)} น.`,
-    time: `${week} ${clock(c.event_time_ceremony)} น.`,
-    meal: `เลี้ยงอาหาร ${clock(c.event_time_lunch)} น.`,
+    start: `เริ่มงาน ${clock} น.`,
+    time: `${week} ${clock} น.`,
     place: c.venue_name.replace(/[\s,]+/g, " ").trim().replace(/(^| )(ตำบล|อำเภอ|จังหวัด)/g, "$1"),
     // English: a Latin name takes no "คุณ"
     guest_en: clipName(guestName),
     date_en: shortDate(iso).replaceAll(" ", ""),
-    when_en: day,
-    lunch_en: `Lunch at ${spoken(c.event_time_lunch)}`,
-    both_en: `${day}, lunch at ${spoken(c.event_time_lunch)}`,
+    when_en: when,
+    from_en: `from ${hour}`,
+    both_en: `${when}, from ${hour}`,
   };
 }
 
@@ -151,6 +153,10 @@ export async function drawInviteCard(c, guestName, theme, origin = window.locati
   ctx.drawImage(paper, 0, 0, canvas.width, canvas.height);
   ctx.drawImage(code, Math.round(qr.x * SCALE), Math.round(qr.y * SCALE));
   ctx.scale(SCALE, SCALE);
+  // A Mac thickens small letters by itself, and the words in the pictures were
+  // photographed on one. Any other device writes them bare, up to a fifth
+  // lighter: written three times on the same spot they come within 7%
+  const times = isApple() && !isIOS() ? 1 : 3;
   for (const run of runs) {
     if (run.n) {
       drawFigures(ctx, digits, text[run.k], run, theme.foil);
@@ -162,7 +168,8 @@ export async function drawInviteCard(c, guestName, theme, origin = window.locati
     font(size);
     ctx.fillStyle = run.c;
     // placed by its left edge: Safari centres Thai on a canvas too far right
-    ctx.fillText(text[run.k], run.x - ctx.measureText(text[run.k]).width * run.a, run.y);
+    const left = run.x - ctx.measureText(text[run.k]).width * run.a;
+    for (let n = times; n--; ) ctx.fillText(text[run.k], left, run.y);
   }
   return canvas;
 }

@@ -16,7 +16,6 @@ export const CONFIG_DEFAULTS = {
   event_date_display: "วันอาทิตย์ที่ 14 มีนาคม พ.ศ. 2570",
   event_date_iso: "2027-03-14",
   event_time_ceremony: "09:00",
-  event_time_lunch: "13:00",
   venue_name: "ตำบลแป-ระ, อำเภอท่าแพ, จังหวัดสตูล",
   venue_maps_url: "https://maps.app.goo.gl/7PQxdmqd1pa38qa4A",
   dress_code: "สีพาสเทล",
@@ -302,8 +301,7 @@ export function injectConfig(cfg) {
   });
 
   const dcTime = document.getElementById("dc-time");
-  if (dcTime)
-    dcTime.innerHTML = `<span><b>${c.event_time_ceremony}</b> เริ่มงาน</span><span><b>${c.event_time_lunch}</b> รับประทานอาหาร</span>`;
+  if (dcTime) dcTime.textContent = c.event_time_ceremony;
 
   const dcVenue = document.getElementById("dc-venue");
   if (dcVenue) {

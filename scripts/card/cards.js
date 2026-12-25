@@ -22,6 +22,7 @@ const names = (s, to) => `<div class="nmw" style="--s0:${s}px;--s1:${to || s * 0
 const line1 = (s, st = "") => `<h1 class="nm one" style="--s:${s}px;${st}"><span>May</span><i>&amp;</i><span>Non</span></h1>`;
 // Thai: short lines, and five clear steps of size (see the type scale in cards.html)
 const inv = (st = "") => `<div class="inv" style="${st}"><p>เมย์ &amp; นนท์ ขอเรียนเชิญ</p>${live("guest", "em")}<p>${live("event")}</p></div>`;
+const when = (k = "start") => `<p class="at">${live(k)}</p><p>เป็นต้นไป</p>`;
 const where = `<p class="at">บ้านเจ้าสาว</p><p>${live("place")}</p>`;
 // The date, set three ways: columns of figures with their words below; one big
 // figure between the month and the year; one big figure beside them
@@ -29,7 +30,7 @@ const num = (k = "day") => `<p class="num">${live(k)}</p>`;
 const tri = (d) => `<div class="tri" style="--d:${d}px">${[["day", "week"], ["mm", "mon"], ["yy", "year"]].map(([n, w]) => `<div>${num(n)}<p class="cap">${live(w)}</p></div>`).join("")}</div>`;
 const flank = (d, st = "") => `<div class="flank" style="--d:${d}px;${st}"><p class="scr">${live("mon")}</p>${num()}<p class="yr">${live("year")}</p></div>`;
 const lap = (d, st = "") => `<div class="lap" style="--d:${d}px;${st}">${num()}<div><p class="scr">${live("mon")}</p><p class="cap">${live("week")}<u></u>${live("year")}</p></div></div>`;
-const two = (at = "", first = "start") => `<div class="two ${at}"><div><p>${live(first)}</p><p>${live("meal")}</p></div><div>${where}</div></div>`;
+const two = (at = "", k) => `<div class="two ${at}"><div>${when(k)}</div><div>${where}</div></div>`;
 const code = `<span class="q"><img alt=""></span>`;
 const rsvp = (at = "") => `<div class="rs ${at}">${code}<p>แผนที่และตอบรับ</p></div>`;
 const col = (st, ...x) => `<div class="col" style="justify-content:space-between;${st}">${x.join("")}</div>`;
@@ -84,7 +85,7 @@ add("ruby", "",
 // ── Vellum: tracing paper over a bed of roses ──
 add("vellum", "--ink:#4a3440;--plum:#74304a;--soft:#785463;background:#e9efe2",
   bed(11) + `<div style="left:84px;top:84px;width:912px;height:1344px;background:#fffdfbd1;backdrop-filter:blur(9px);box-shadow:0 0 0 1.5px #ffffffb0,0 16px 44px #4a243040"></div>` + grain(0.16) +
-  col("inset:134px 130px 122px", bis(), names(252, 226), inv(), tri(126), `<div class="foot"><div class="det"><p>${live("start")}</p><p>${live("meal")}</p>${where}</div>${rsvp()}</div>`) +
+  col("inset:134px 130px 122px", bis(), names(252, 226), inv(), tri(126), `<div class="foot"><div class="det">${when()}${where}</div>${rsvp()}</div>`) +
   fl("one-leaf", 150, 1330, 230, -150, "saturate(.8)") + fl("one-leaf", 70, 1250, 220, -20, "saturate(.8)") + fl("one-pink", 96, 1392, 250, 20) + fl("one-pink", 216, 1452, 150, 80, CREAM) + fl("one-lilac", 60, 1250, 120, 10, "saturate(.6) brightness(1.08)"));
 
 // ── Light: morning sun on bare paper ──
@@ -160,7 +161,7 @@ add("sea", "--ink:#33494a;--plum:#3f6263;--soft:#4c6667;--foil:linear-gradient(1
 const HOSTS = `<p class="lab">Together with their families</p>`;
 const ask = (st = "") => `<div class="ask" style="${st}"><p>invite<s> you to their walimah</s></p>${live("guest_en", "em")}<p class="to-only">to their walimah</p></div>`;
 const date = (size, st = "") => `<p class="dt" style="font-size:${size}px;${st}">${live("date_en")}</p>`;
-const facts = (st = "") => `<div class="facts" style="${st}"><p>${live("when_en")}</p><p>${live("lunch_en")}</p><p class="pl">The Bride’s Home<br>Satun, Thailand</p></div>`;
+const facts = (st = "") => `<div class="facts" style="${st}"><p>${live("when_en")}</p><p>${live("from_en")}</p><p class="pl">The Bride’s Home<br>Satun, Thailand</p></div>`;
 const scan = (at = "") => `<div class="sc ${at}">${code}<p class="lab">Map &amp; RSVP</p></div>`;
 const EN = (st) => `font-family:'Cormorant Garamond',serif;${st}`;
 const PORCELAIN = "grayscale(1) contrast(.62) brightness(1.42) sepia(.1)";
@@ -212,7 +213,7 @@ const box = (el, from) => { const a = el.getBoundingClientRect(), b = from.getBo
 const r1 = (n) => Math.round(n * 10) / 10;
 // Where each live word stands: anchor x (a = 0 left, .5 centre, 1 right),
 // baseline y, the room it may take (w), font with $ for its size
-const ROOM = { when_en: 390, place: 296 }; // for "half past ten", and a longer address short of the code
+const ROOM = { when_en: 390, from_en: 390, place: 296 }; // for "Wednesday afternoon", "from half past ten", and a longer address short of the code
 function measure(card) {
   const runs = [...card.querySelectorAll("[data-k]")].filter((el) => el.getClientRects().length).map((el) => {
     const s = getComputedStyle(el), k = el.dataset.k;

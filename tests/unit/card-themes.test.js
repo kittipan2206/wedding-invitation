@@ -20,22 +20,27 @@ describe("the words on a picture card", () => {
       year: "2570",
       start: "เริ่มงาน 09.00 น.",
       time: "วันอาทิตย์ 09.00 น.",
-      meal: "เลี้ยงอาหาร 13.00 น.",
       place: "แป-ระ ท่าแพ สตูล",
     });
   });
 
-  it("are few in English: a plain date and the hours in words", () => {
+  it("never give a meal time, even while the sheet still holds one", () => {
+    const words = Object.values(cardText(cfg({ event_time_lunch: "13:00" }))).join(" ");
+    expect(words).not.toMatch(/อาหาร|13[.:]00|lunch|\bone\b/i);
+  });
+
+  it("are few in English: a plain date and the hour in words", () => {
     expect(cardText(cfg(), "Mr. James")).toMatchObject({
       guest_en: "Mr. James",
       date_en: "14.03.2027",
-      when_en: "Sunday at nine",
-      lunch_en: "Lunch at one",
-      both_en: "Sunday at nine, lunch at one",
+      when_en: "Sunday morning",
+      from_en: "from nine o’clock",
+      both_en: "Sunday morning, from nine o’clock",
     });
-    const late = cardText(cfg({ event_time_ceremony: "10:30", event_time_lunch: "18:00" }));
-    expect(late.when_en).toBe("Sunday at half past ten");
-    expect(late.lunch_en).toBe("Lunch at six in the evening");
+    const said = (event_time_ceremony) => cardText(cfg({ event_time_ceremony })).both_en;
+    expect(said("10:30")).toBe("Sunday morning, from half past ten");
+    expect(said("13:00")).toBe("Sunday afternoon, from one o’clock");
+    expect(said("18:15")).toBe("Sunday evening, from quarter past six");
   });
 
   it("shorten a place only by ตำบล อำเภอ จังหวัด in front of a name", () => {

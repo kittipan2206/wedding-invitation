@@ -6,7 +6,7 @@ export const DEFAULT_CONFIG = {
   event_date_iso: "2099-08-01",
   event_date_display: "วันเสาร์ที่ 1 สิงหาคม พ.ศ. 2642",
   event_time_ceremony: "11:00",
-  event_time_lunch: "12:00",
+  event_time_lunch: "12:00", // still in the live sheet; nothing may show it
   venue_name: "ตำบลแป-ระ อำเภอท่าแพ จังหวัดสตูล",
   dress_code: "Pastel Formal",
   rsvp_deadline_iso: "2099-02-28",
