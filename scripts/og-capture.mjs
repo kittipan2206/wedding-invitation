@@ -12,7 +12,7 @@ import sharp from "sharp";
 import { CONFIG_DEFAULTS, nameLockup } from "../src/js/config.js";
 
 const BASE = process.argv[2] || "http://localhost:5199";
-const INVITE = "ขอเรียนเชิญร่วมงานแต่งงาน";
+const INVITE = `ขอเรียนเชิญร่วม${CONFIG_DEFAULTS.event_name}`;
 const SHOTS = [
   { file: "public/og-cover.jpg", line: INVITE, top: 46 },
   { file: "og/cover-to.jpg", line: INVITE, top: 106, size: 172 },

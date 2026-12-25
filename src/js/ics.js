@@ -1,7 +1,7 @@
 // Apple Calendar (.ics) support — builds an RFC 5545 file client-side.
 // Google Calendar guests use the existing link button; iPhone guests download
 // this file and iOS offers "Add to Calendar" natively.
-import { CONFIG_DEFAULTS } from "./config.js";
+import { CONFIG_DEFAULTS, coupleNames } from "./config.js";
 import { isIOS, isLineApp } from "./platform.js";
 
 const SITE_URL = "https://non-may.vercel.app";
@@ -40,7 +40,7 @@ export function buildIcs(cfg, now = new Date()) {
   const ceremony = /^\d{1,2}:\d{2}/.test(c.event_time_ceremony || "")
     ? c.event_time_ceremony
     : "11:00";
-  const couple = `${c.groom_name} & ${c.bride_name}`;
+  const couple = coupleNames(c);
   const stamp = now.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
 
   // Same event window as the Google Calendar button (ceremony start → 16:00).
@@ -58,9 +58,9 @@ export function buildIcs(cfg, now = new Date()) {
     `DTSTAMP:${stamp}`,
     `DTSTART:${icsUtcStamp(datePart, ceremony)}`,
     `DTEND:${icsUtcStamp(datePart, "16:00")}`,
-    `SUMMARY:${icsEscape(`งานแต่งงาน ${couple}`)}`,
+    `SUMMARY:${icsEscape(`${c.event_name} ${couple}`)}`,
     `DESCRIPTION:${icsEscape(
-      `ขอเรียนเชิญร่วมงานแต่งงาน ${couple}\n${SITE_URL}`,
+      `ขอเรียนเชิญร่วม${c.event_name} ${couple}\n${SITE_URL}`,
     )}`,
     `LOCATION:${icsEscape(c.venue_name)}`,
     `URL:${SITE_URL}`,

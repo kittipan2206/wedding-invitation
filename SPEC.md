@@ -28,6 +28,30 @@
 
 ---
 
+## Two Invitations, One Site
+
+The wedding is two days. Each has its own link; a guest sees only the day they
+are invited to. Photos, blessings, hearts and music are shared.
+
+| Link | Day | Names | Garden |
+|------|-----|-------|--------|
+| `/` | the walimah at the bride's home | bride first ("May & Non") | pastel, rose ink |
+| `/non` | the party at the groom's home | groom first ("Non & May") | the same flowers in blue, navy ink |
+
+- Everything that names the couple or the event follows the link: envelope,
+  letter, hero, form, page title, calendar entry
+- The day at the groom's home is a set of values of its own; the sheet can change
+  any of them with the same key behind `non_` (`non_event_date_iso`, …)
+- Opening one envelope, or replying to one day, leaves the other untouched
+- **Bismillah** heads both cards, as one composed piece of thuluth; the ayah is in
+  nastaliq, which leans like the names. When the letter closes it is written first,
+  from right to left, before the names. Nothing stands over it; it is never on
+  the envelope, never scattered into petals
+- **Ayah** (Ar-Rum 30:21, with its meaning in Thai) on plain paper after the hero
+  of both cards: ink runs along it from right to left with the scroll
+- With reduced motion both are simply there
+- `/non` works on the dev server only, until its date and place are known
+
 ## Persona: Guest — Main Page (`/`)
 
 ### Page Load
@@ -35,7 +59,7 @@
 - The page shows a loading screen while fetching config from the server
 - After loading, the couple's names and event details are displayed correctly
 - If the server is unreachable, the page still loads using default values (no crash)
-- The page title reads "{Groom} & {Bride} — ขอเรียนเชิญร่วมงานแต่งงาน"
+- The page title reads "{Host} & {Partner} — ขอเรียนเชิญร่วม{event}"
 
 ### URL Parameters
 
@@ -107,7 +131,7 @@
 - The expanded letter shows a short personal note before the invitation
 - The wedding date appears top-right like a real letterhead
 - The letter is a smooth ivory sheet with square-cut corners and the
-  couple's names ("Non & May") pressed in rose-gold foil at the top centre;
+  couple's names pressed in rose-gold foil at the top centre;
   it casts a soft shadow
 - With `?to=NAME` the salutation "ถึง คุณNAME" is handwritten onto the
   paper stroke by stroke in a Thai script hand (no doubled "คุณ" when the
@@ -148,30 +172,39 @@
 
 ### Hero Section
 
-- Couple names are one drawn piece: "Non" / "& May" in copperplate on two
-  stepped lines, with "นนท์ & เมย์" small beneath. No ornament. As the letter
+- Couple names are one drawn piece: "May" / "& Non" (whoever hosts first) in
+  copperplate on two stepped lines, with the Thai names, the event and the home
+  small beneath. No ornament. As the letter
   melts away a pen writes them, one name after the other, in about two seconds
   (reduced motion, and returning visitors: already written). The footer closes
   with the same piece, without the Thai line
 - The English spelling lives in `config.js` (`groom_name_en`, `bride_name_en`);
   the Thai names come from the config sheet
-- Under the names the date in figures, "28 . 02 . 2027" (from
+- Under the names the date in figures, "14 . 03 . 2027" (from
   `event_date_iso`): the same to every guest. The full Thai date is in the
   letter, past the arches and on the details card
 - Tapping the names scatters them into petals that swirl and reassemble
   into the names (repeatable; ignored while already animating; disabled
   under reduced-motion preference)
-- A couple photo appears above the names in an arch grown with leaves behind
-  and flowers in front; any portrait photo fits. It shows config
-  `hero_photo_url`; until that is set, a temporary photo chosen by the couple
-  (`TEMP` in `hero-photo.js`). Without a gallery the names stand alone
-- With `?to=NAME` the hero greets "ถึง คุณNAME", same wording as the letter
-- As the letter melts away the garden opens, in about four seconds: petals blow
-  from the guest's finger, the bouquets sway, the long stems grow up, leaves climb
-  the photo arch and its flowers open one by one, then the names are written, the
+- The first screen holds a small Bismillah, the couple's photo, the names, the
+  event, the date and two links. All of it is in view without scrolling on any
+  phone, also an old short one with the browser's bars showing (from 320 × 470
+  up); lettering, bouquets and gaps shrink with the height that is left
+- Where less than 640 px of height is left, the photo would crowd the rest: there
+  it waits below, larger, between the ayah and the countdown. This is decided
+  once, when the page opens
+- The photo stands in an arch grown with leaves behind and flowers in front; any
+  portrait photo fits. It shows config `hero_photo_url`; until that is set, a
+  temporary photo chosen by the couple (`TEMP` in `hero-photo.js`). Without a
+  gallery, or when the photo cannot load, there is no frame
+- With `?to=NAME` the envelope and the letter are addressed to "ถึง คุณNAME"
+- As the letter melts away the garden opens, in about six seconds: petals blow
+  from the guest's finger, the bouquets sway, the long stems grow up, then the names are written, the
   date comes up like ink through paper and one last petal settles beside it.
   Nothing waits for it: the guest can scroll or tap at any time (reduced-motion,
   returning visitors and the skip button: the finished page is simply there)
+- When the photo is first in view, leaves climb its arch and the flowers open
+  one by one (reduced motion, returning visitors: already open)
 - Under the date two small links, "แผนที่" and "ตอบรับ", glide to the map and to
   the RSVP form without changing the address (gone after the wedding day)
 - The whole page is a walk through a pastel flower garden: the names stand
@@ -204,7 +237,7 @@
   swing once and settle. Cards, forms and text stay still, and text is fully
   there within half a second of coming into view. A mouse wheel or trackpad glides; touch
   scrolling is the phone's own, untouched
-- Flowers keep to a few places: the photo arch and the four corners of the hero,
+- Flowers keep to a few places: the four corners of the hero, the photo arch,
   the arches, one bouquet at the top of the details and of the guestbook, one
   vine up the details card and one up the reply form. None float on their own
 - On a phone the music button tucks to the side from the details to the gallery

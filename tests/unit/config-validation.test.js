@@ -113,8 +113,8 @@ describe("CONFIG_DEFAULTS", () => {
     ).toBe(CONFIG_DEFAULTS.event_date_display);
   });
 
-  it("closes RSVP before the wedding day", () => {
-    expect(CONFIG_DEFAULTS.rsvp_deadline_iso < CONFIG_DEFAULTS.event_date_iso).toBe(true);
+  it("never takes replies past the wedding day", () => {
+    expect(CONFIG_DEFAULTS.rsvp_deadline_iso <= CONFIG_DEFAULTS.event_date_iso).toBe(true);
   });
 });
 

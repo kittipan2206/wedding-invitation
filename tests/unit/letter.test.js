@@ -62,13 +62,13 @@ describe("clipName — ?to= values made safe to show", () => {
 describe("invite links + preview titles (og.js and the send-invites page)", () => {
   it("addresses the preview title to the guest", () => {
     expect(previewTitle("นนท์ & เมย์", "วันอาทิตย์ที่ 28", "ต้น")).toBe(
-      "ถึง คุณต้น — นนท์ & เมย์ ขอเรียนเชิญร่วมงานแต่งงาน",
+      "ถึง คุณต้น — นนท์ & เมย์ ขอเรียนเชิญร่วมงานวาลีมะห์",
     );
   });
 
   it("keeps the date in the generic title", () => {
     expect(previewTitle("นนท์ & เมย์", "วันอาทิตย์ที่ 28", " ")).toBe(
-      "นนท์ & เมย์ — ขอเรียนเชิญร่วมงานแต่งงาน วันอาทิตย์ที่ 28",
+      "นนท์ & เมย์ — ขอเรียนเชิญร่วมงานวาลีมะห์ วันอาทิตย์ที่ 28",
     );
   });
 

@@ -12,21 +12,23 @@ import { initFullscreen } from "./js/fullscreen.js";
 import { initGuestbook } from "./js/guestbook.js";
 import { initGarden } from "./js/garden.js";
 import { initScrollFeel } from "./js/scroll-feel.js";
-import { initScrollFX } from "./js/scroll-fx.js";
 import { initAlbum } from "./js/album.js";
 import { initGalleryPreview } from "./js/gallery.js";
-import { fetchConfig, injectConfig } from "./js/config.js";
+import { coupleNames, fetchConfig, injectConfig } from "./js/config.js";
 import { applyMemoryMode } from "./js/memory-mode.js";
 import { initHearts } from "./js/hearts.js";
 import { initIcsButton } from "./js/ics.js";
 import { initSmartCalendar } from "./js/smart-calendar.js";
 import { initPetalNames } from "./js/petal-names.js";
 import { openHero, prepareHero } from "./js/hero-open.js";
+import { placeHeroPhoto } from "./js/hero-photo.js";
 import { applyPaperVars, whenIdle } from "./js/paper.js";
 import { salutation } from "./js/letter.js";
 import { fontsReady, raiseCurtain, want3D } from "./js/platform.js";
+import { own } from "./js/home.js";
 
 
+const OPENED = own("envelope_opened");
 const THREE_D_BUDGET_MS = 4000; // past this, the classic CSS envelope plays
 
 function afterEnvelope(opening = false) {
@@ -47,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // purpose: the envelope IS the invitation experience — a guest who comes
   // back days later should get it again.
   const gotoSection = params.get("goto");
-  const alreadyOpened = sessionStorage.getItem("envelope_opened") === "1";
+  const alreadyOpened = sessionStorage.getItem(OPENED) === "1";
   const playEnvelope = !gotoSection && !alreadyOpened;
   // Download the 3D envelope while the loader waits on config — free time
   const scene3d = playEnvelope && want3D() ? import("./js/envelope3d.js") : null;
@@ -56,6 +58,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Falls back to defaults silently if GAS is unreachable
   const cfg = await fetchConfig();
   injectConfig(cfg);
+  placeHeroPhoto();
 
   const hideLoader = () =>
     fontsReady().then(() => {
@@ -69,12 +72,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const guestName = params.get("to");
   if (guestName) {
-    const greet = document.querySelector(".guest-greeting");
-    const nameEl = document.querySelector(".guest-name");
-    if (greet && nameEl) {
-      nameEl.textContent = salutation(guestName).replace(/^ถึง\s*/, "");
-      greet.style.display = "block";
-    }
     // Address the envelope front to the guest — first thing they see
     // (handwritten "ถึง คุณ…", same rule as the letter and link previews)
     const envTo = document.querySelector(".env-to");
@@ -82,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       envTo.textContent = salutation(guestName);
       envTo.style.display = "block";
     }
-    document.title = `${guestName} — นนท์ & เมย์ Wedding Invitation`;
+    document.title = `${guestName} — ${coupleNames(window.__weddingConfig)}`;
   }
 
   // After the wedding day, the site flips to a keepsake-album layout — only
@@ -99,7 +96,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   initCursorSparkle();
   initFullscreen();
   initGuestbook();
-  initScrollFX();
   initGarden();
   initScrollFeel();
   initAlbum();
@@ -113,7 +109,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   // top (keeps ?to= personalization, drops ?goto= so the envelope plays)
   const replayBtn = document.getElementById("replay-envelope-btn");
   replayBtn?.addEventListener("click", () => {
-    sessionStorage.removeItem("envelope_opened");
+    sessionStorage.removeItem(OPENED);
     const u = new URL(window.location.href);
     u.searchParams.delete("goto");
     u.hash = "";
@@ -161,7 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       () => {
         // The personal letter is part of the envelope sequence itself —
         // by the time this fires the guest has read and closed it
-        sessionStorage.setItem("envelope_opened", "1");
+        sessionStorage.setItem(OPENED, "1");
         afterEnvelope(opening);
       },
       {

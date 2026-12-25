@@ -1,12 +1,13 @@
 // (confetti retired — the mail-away envelope in rsvp-send-anim.js is the
 // celebratory moment now, and it's on-theme)
+import { own } from "./home.js";
 import { playRsvpSendAnimation } from "./rsvp-send-anim.js";
 import { downloadIcs } from "./ics.js";
 import { clipName } from "./letter.js";
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
-const STORAGE_KEY = "rsvp_submitted_v1";
+const STORAGE_KEY = own("rsvp_submitted_v1");
 const SEND_TIMEOUT_MS = 20_000;
 const COMING = "ยินดีเข้าร่วม";
 

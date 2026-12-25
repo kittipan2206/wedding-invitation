@@ -5,6 +5,12 @@ export const PAL = {
   blush: ["#f0949f", "#f9c3c8", "#fde4e0"], rose: ["#d4627f", "#ec94a9", "#f9cad2"], peach: ["#ee8f6e", "#fab999", "#fde0cc"], cream: ["#f0cf95", "#fbebcb", "#fffaf0"],
   lilac: ["#9d84cf", "#c5b1ea", "#e6dbf8"], sky: ["#7fa6e0", "#aecbf3", "#dbe9fb"], butter: ["#eeb042", "#fad67c", "#fdeebb"], mint: ["#7dbf9d", "#b4dfc6", "#e2f5e8"], white: ["#eadfce", "#fdf8f1", "#ffffff"],
 };
+// The groom's home has the same garden grown in blue (studio.html?pal=blue)
+const BLUE = new URLSearchParams(location.search).get("pal") === "blue";
+if (BLUE) Object.assign(PAL, {
+  blush: ["#6f9fd2", "#a6caec", "#deedfa"], rose: ["#41699f", "#7299cb", "#bcd3ec"], peach: ["#8fb2d8", "#c4dbf0", "#edf5fc"],
+  lilac: ["#7f98d0", "#b3c6eb", "#e3ebf9"], sky: ["#5f9fce", "#a0cdea", "#ddf0f9"], butter: ["#e6bd6a", "#f7dfa6", "#fdf3d6"],
+});
 export const LEAF = { sage: ["#7d9b7c", "#9db795", "#bfd0ae"], deep: ["#4f7a5c", "#6b9670", "#92b586"], silver: ["#8faea2", "#b2cabb", "#d3e0d2"], olive: ["#8c9a5c", "#aab878", "#cfd6a0"] };
 
 const kit = (F, T, mat) => {
@@ -42,9 +48,9 @@ function corner(F, T, mat, { seed, tone, reachX = 7.4, reachY = 6.4, thick = 2.5
 }
 const lerpA = (a, b, t) => a + (b - a) * t;
 // greenery hanging in from the top-left corner with a few small blooms
-function hang(F, T, mat, { seed, tone, w = 1000, h = 900 }) {
+function hang(F, T, mat, { seed, tone, lean = 0, w = 1000, h = 900 }) {
   const k = kit(F, T, mat), B = blooms(F, tone), r = F.rng(seed), view = 7, vw = (view * w) / h, ox = -vw / 2, oy = view / 2;
-  for (let i = 0; i < 46; i++) { const t = r(), l = 1 - t, x = t * vw * 0.74 * (0.5 + r() * 0.5), y = -Math.pow(r(), 1.6) * 3.4 * l; k.lay(k.greens[Math.floor(r() * 6)], ox + x, oy + y + 0.35, -0.5 - r() * 0.8, 0.8 + r() * 0.55, Math.PI + 0.75 - t * 0.55 + (r() - 0.5) * 0.8); }
+  for (let i = 0; i < 46; i++) { const t = r(), l = 1 - t, x = t * vw * 0.74 * (0.5 + r() * 0.5), y = -Math.pow(r(), 1.6) * 3.4 * l; k.lay(k.greens[Math.floor(r() * 6)], ox + x, oy + y + 0.35, -0.5 - r() * 0.8, 0.8 + r() * 0.55, Math.PI + Math.min(lean ? lean * (1 - (2.7 * x) / vw) : 9, 0.75 - t * 0.55 + (r() - 0.5) * 0.8)); }
   const done = []; for (let i = 0; i < 260 && done.length < 17; i++) { const x = Math.pow(r(), 1.3) * vw * 0.7, y = Math.pow(r(), 1.3) * 3.6 * (1 - x / (vw * 0.78)), s = (0.62 - x * 0.05) * (0.6 + r() * 0.5); if (s < 0.2 || done.some((d) => Math.hypot(d.x - x, d.y - y) < (d.s + s) * 0.82)) continue; done.push({ x, y, s }); const set = s > 0.5 ? B.mid : B.small; k.put(set[Math.floor(r() * set.length)], ox + x, oy - y, 0.2 + r() * 0.4, s, [0.3 + (r() - 0.5) * 0.5, -0.25 + (r() - 0.5) * 0.4, 1], r() * 6); }
   return { scene: k.scene, w, h, view };
 }
@@ -108,7 +114,7 @@ const loose = (col, seed) => (F, T, mat) => { const k = kit(F, T, mat); k.put(F.
 function heart(F, T, mat) {
   const k = kit(F, T, mat), g = new T.Group(), o = new T.Shape(); g.rotation.set(-0.16, 0.2, 0); k.scene.add(g);
   o.moveTo(0, -1.02); o.bezierCurveTo(-0.5, -0.62, -1.18, -0.16, -1.18, 0.42); o.bezierCurveTo(-1.18, 0.86, -0.86, 1.08, -0.56, 1.08); o.bezierCurveTo(-0.3, 1.08, -0.1, 0.94, 0, 0.74); o.bezierCurveTo(0.1, 0.94, 0.3, 1.08, 0.56, 1.08); o.bezierCurveTo(0.86, 1.08, 1.18, 0.86, 1.18, 0.42); o.bezierCurveTo(1.18, -0.16, 0.5, -0.62, 0, -1.02);
-  ["#dd7f97", "#eda3b4", "#f6c0ca", "#fcdadd"].forEach((c, i) => {
+  (BLUE ? ["#5f86bd", "#8fb0dc", "#b5cdec", "#d8e6f7"] : ["#dd7f97", "#eda3b4", "#f6c0ca", "#fcdadd"]).forEach((c, i) => {
     const geo = new T.ExtrudeGeometry(o, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 3, curveSegments: 48 }), n = geo.attributes.position.count, col = new T.Color(c), a = new Float32Array(n * 3); for (let j = 0; j < n; j++) col.toArray(a, j * 3); geo.setAttribute("color", new T.BufferAttribute(a, 3));
     const m = new T.Mesh(geo, mat), q = 1 - i * 0.12; m.castShadow = m.receiveShadow = true; m.scale.set(q, q, 1); m.position.set(0, i * 0.014, i * 0.13); g.add(m);
   });
@@ -146,14 +152,16 @@ export const SHOTS = {
   "corner-b": (F, T, m) => corner(F, T, m, { seed: 29, tone: ["rose", "blush", "peach", "sky"], reachX: 6.4, reachY: 7.2 }),
   "corner-c": (F, T, m) => corner(F, T, m, { seed: 47, tone: ["lilac", "blush", "cream", "sky"], reachX: 6.6, reachY: 6, thick: 2.1 }),
   "hang-a": (F, T, m) => hang(F, T, m, { seed: 5, tone: ["blush", "cream", "rose", "lilac"] }),
-  "hang-b": (F, T, m) => hang(F, T, m, { seed: 17, tone: ["peach", "blush", "rose", "sky"] }),
+  // lean: the furthest stems hang down instead of reaching in, for the Bismillah
+  // stands between the two bouquets
+  "hang-b": (F, T, m) => hang(F, T, m, { seed: 17, lean: 0.35, tone: ["peach", "blush", "rose", "sky"] }),
   "meadow-back": (F, T, m) => meadow(F, T, m, { seed: 37, tone: ["lilac", "blush", "cream", "sky"], n: 290, tall: 4, h: 700, view: 6 }),
   grass: (F, T, m) => grass(F, T, m, { seed: 19, colors: ["sage", "deep", "olive", "sage"] }),
   // the arch you walk through between the countdown and the details
   gate: (F, T, m, o) => garland(F, T, m, { seed: 61, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 9.6), thick: (s) => 0.5 + 0.8 * (bump(s, 0.02, 0.13) + bump(s, 0.98, 0.13)) + 0.35 * bump(s, 0.42, 0.12), size: 0.66, tries: 4200, greens: 330, leafy: 0.95, w: 1400, h: 1700, view: 12.6, ...o }),
   // the same arch before its flowers open
   "gate-leaves": (F, T, m) => SHOTS.gate(F, T, m, { ghost: true }),
-  "wing-1": wing(["#5f86c9", "#93b4ea", "#eaf1fc"]), "wing-2": wing(["#c65f80", "#ea93aa", "#fdeceb"]),
+  "wing-1": wing(["#5f86c9", "#93b4ea", "#eaf1fc"]), "wing-2": wing(BLUE ? ["#8d7fc4", "#b9aee4", "#efecfb"] : ["#c65f80", "#ea93aa", "#fdeceb"]),
   // round the couple's photo (3:4 arch): leaves behind it, flowers in front
   "frame-back": (F, T, m) => garland(F, T, m, { seed: 71, tone: ["blush", "cream", "rose", "sky"], pts: archPath(2.8, 7.7), thick: (s) => 0.5 + 0.5 * bump(s, 0.1, 0.14) + 0.4 * bump(s, 0.62, 0.12), greens: 230, leafy: 0.9, heads: false, w: 1000, h: 1180, view: 12 }),
   "frame-front": (F, T, m) => garland(F, T, m, { seed: 83, tone: ["blush", "peach", "rose", "lilac"], pts: archPath(3.05, 8.1, 3), thick: (s) => 0.98 * bump(s, 0.12, 0.1) + 0.5 * bump(s, 0.93, 0.06) + 0.56 * bump(s, 0.63, 0.075), bare: 0.2, floor: -4.75, size: 0.66, tries: 3600, greens: 70, leafy: 0.62, w: 1000, h: 1180, view: 12 }),

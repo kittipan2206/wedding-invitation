@@ -3,7 +3,7 @@
 //    /api/og-image + the same title api/og.js serves)
 //  - the guest's link, sent via LINE's share sheet or copied
 //  - an image card with the site's flowers, drawn on canvas (no html2canvas)
-import { fetchConfig, injectConfig, nameLockup, scriptNames } from "./config.js";
+import { coupleNames, fetchConfig, injectConfig, nameLockup, scriptNames } from "./config.js";
 import { qrDataUrl } from "./qr.js";
 import { copyText } from "./smart-calendar.js";
 import {
@@ -13,7 +13,7 @@ import {
   previewTitle,
   salutation,
 } from "./letter.js";
-import { drawNames } from "./paper.js";
+import { drawNames, fillCentred } from "./paper.js";
 
 const ORIGIN = window.location.origin;
 const COVER = "/og-cover.jpg";
@@ -96,17 +96,16 @@ export async function drawInviteCard(c, guestName) {
   const line = (text, y, font, color, max = 400) => {
     ctx.font = font;
     ctx.fillStyle = color;
-    ctx.textAlign = "center";
-    ctx.fillText(text, CW / 2, y, max);
+    fillCentred(ctx, text, CW / 2, y, max);
   };
 
   if (to) line(to, 62, `400 26px ${SCRIPT}`, INK_PEN, 236);
   drawNames(ctx, c, CW / 2, to ? 94 : 62, to ? 95 : 112);
 
-  line("ขอเรียนเชิญร่วมงานแต่งงาน", 344, `500 19px ${SERIF}`, INK);
+  line(`ขอเรียนเชิญร่วม${c.event_name}`, 344, `500 19px ${SERIF}`, INK);
   line(c.event_date_display, 378, `500 21px ${SERIF}`, ROSE);
   line(
-    `เริ่มพิธี ${c.event_time_ceremony} น. · รับประทานอาหาร ${c.event_time_lunch} น.`,
+    `เริ่มงาน ${c.event_time_ceremony} น. · รับประทานอาหาร ${c.event_time_lunch} น.`,
     408,
     `400 15px ${SANS}`,
     INK,
@@ -196,7 +195,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   injectConfig(await fetchConfig());
   const cfg = () => window.__weddingConfig;
   $("invite-couple").innerHTML = nameLockup(cfg());
-  document.title = `ส่งการ์ดเชิญ — ${cfg().groom_name} & ${cfg().bride_name}`;
+  document.title = `ส่งการ์ดเชิญ — ${coupleNames(cfg())}`;
 
   let drawToken = 0;
   let slow = 0;
@@ -222,7 +221,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const link = inviteLink(ORIGIN, name);
     const c = cfg();
     $("line-preview-title").textContent = previewTitle(
-      `${c.groom_name} & ${c.bride_name}`,
+      coupleNames(c),
       c.event_date_display,
       name,
     );

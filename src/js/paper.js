@@ -8,6 +8,9 @@
 //    between them is pixel-identical.
 // Deterministic (seeded), so every guest gets the same sheet.
 
+import { coupleNames, scriptNames } from "./config.js";
+import { BLUE } from "./home.js";
+
 export const TILE = 256; // CSS px per tile
 export const LETTER_MARGIN = 90; // shadow room around the letter, CSS px
 const SCALE = 2;
@@ -105,7 +108,17 @@ function cardEdge(w, h) {
   return p;
 }
 
-// Couple's names pressed in rose-gold foil, top centre — the envelope's foil again
+// Rose gold, or blue steel at the groom's home
+export const FOIL = BLUE ? ["#bdd0e8", "#7f9fca", "#54769f"] : ["#ecc9bd", "#c98f80", "#a86f63"];
+
+// Safari puts Thai on a canvas to the right of where textAlign "center" says
+// (iOS 26): measure the line and place it by its left edge instead
+export function fillCentred(ctx, text, x, y, max = 1e4) {
+  ctx.textAlign = "left";
+  ctx.fillText(text, x - Math.min(ctx.measureText(text).width, max) / 2, y, max);
+}
+
+// Couple's names pressed in foil, top centre — the envelope's foil again
 export function foilMonogram(ctx, w, text, size = w > 480 ? 38 : 31, y = size * 1.7) {
   const font = `400 ${size}px "Pinyon Script", cursive`;
   ctx.save();
@@ -115,9 +128,7 @@ export function foilMonogram(ctx, w, text, size = w > 480 ? 38 : 31, y = size * 
   ctx.fillStyle = "rgba(90,60,55,0.18)";
   ctx.fillText(text, w / 2, y + size * 0.03);
   const g = ctx.createLinearGradient(0, y - size * 0.84, 0, y + size * 0.21);
-  g.addColorStop(0, "#ecc9bd");
-  g.addColorStop(0.5, "#c98f80");
-  g.addColorStop(1, "#a86f63");
+  FOIL.forEach((stop, i) => g.addColorStop(i / 2, stop));
   ctx.fillStyle = g;
   ctx.fillText(text, w / 2, y);
   ctx.restore();
@@ -140,11 +151,14 @@ export function drawNames(ctx, c, cx, top, size) {
   ctx.font = amp;
   const gap = ctx.measureText("&").width + size * 0.05;
   ctx.font = script;
-  const left = cx - (gap + ctx.measureText(c.bride_name_en).width) / 2 + size * 0.17;
-  put(c.groom_name_en, script, NAME_INK, (w) => cx - w / 2 - size * 0.575, top + size * 0.43);
-  put(c.bride_name_en, script, NAME_INK, () => left + gap, top + size * 1.27);
-  put("&", amp, "#b98a99", () => left, top + size * 1.36);
-  put(`${c.groom_name} & ${c.bride_name}`, `400 ${size * 0.19}px "Trirong", serif`, "#7d5a68", (w) => cx - w / 2, top + size * 2.12);
+  const [first, second] = scriptNames(c).split(" & ");
+  // "May" on top: "Non" stands lower and further along, clear of the tail of its "y"
+  const [out, along, down] = c.home === "non" ? [0.575, 0.17, 0] : [0.6, 0.24, 0.22];
+  const left = cx - (gap + ctx.measureText(second).width) / 2 + size * along;
+  put(first, script, NAME_INK, (w) => cx - w / 2 - size * out, top + size * 0.43);
+  put(second, script, NAME_INK, () => left + gap, top + size * (1.27 + down));
+  put("&", amp, "#b98a99", () => left, top + size * (1.36 + down));
+  put(coupleNames(c), `400 ${size * 0.19}px "Trirong", serif`, "#7d5a68", (w) => cx - w / 2, top + size * 2.12);
   ctx.restore();
 }
 

@@ -3,6 +3,8 @@
 // calendar/navigate buttons) disappears and the gallery moves up front.
 // No redeploy needed; flips automatically based on event_date_iso.
 
+import { CONFIG_DEFAULTS, coupleNames } from "./config.js";
+
 export function isPostEvent(cfg, now = new Date()) {
   const iso = cfg?.event_date_iso;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return false;
@@ -38,9 +40,7 @@ export function applyMemoryMode(cfg, now = new Date()) {
   const gallery = document.getElementById("gallery");
   if (countdown && gallery) countdown.after(gallery);
 
-  const groom = cfg?.groom_name || "นนท์";
-  const bride = cfg?.bride_name || "เมย์";
-  document.title = `${groom} & ${bride} — ขอบคุณที่ร่วมงานแต่งงานของเรา`;
+  document.title = `${coupleNames({ ...CONFIG_DEFAULTS, ...cfg })} — ขอบคุณที่ร่วมงานแต่งงานของเรา`;
 
   return true;
 }

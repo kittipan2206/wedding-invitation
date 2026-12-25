@@ -56,8 +56,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="ชื่อ นนท์ &amp; เมย์ ในสวนดอกไม้กระดาษสีพาสเทล" />
-    <meta property="og:site_name" content="นนท์ &amp; เมย์" />
+    <meta property="og:image:alt" content="ชื่อ เมย์ &amp; นนท์ ในสวนดอกไม้กระดาษสีพาสเทล" />
+    <meta property="og:site_name" content="เมย์ &amp; นนท์" />
     <meta property="og:locale" content="th_TH" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -76,18 +76,29 @@
          envelope, letter paper) waits on window.__fontsCss (platform.js
          fontsReady) so it never draws in a fallback face -->
     <link
-      id="fonts-css"
+      class="fonts-css"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@400&family=Pinyon+Script&display=swap"
+      rel="stylesheet"
+      media="print"
+    />
+    <!-- The Bismillah (thuluth, one drawn piece) and the ayah (nastaliq): only
+         the letters they use. Change either text and "text=" must follow -->
+    <link
+      class="fonts-css"
+      href="https://fonts.googleapis.com/css2?family=Scheherazade+New&family=Noto+Nastaliq+Urdu&text=%20%D8%A8%D8%A9%D8%AC%D8%AD%D8%AF%D8%B1%D8%B9%D9%83%D9%84%D9%85%D9%86%D9%88%D9%8A%D9%8B%D9%8E%D9%8F%D9%91%D9%92%EF%B7%BD&display=swap"
       rel="stylesheet"
       media="print"
     />
     <script>
       window.__fontsCss = new Promise((done) => {
-        const l = document.getElementById("fonts-css");
-        const on = () => ((l.media = "all"), done());
-        l.addEventListener("load", on);
-        l.addEventListener("error", on);
-        setTimeout(on, 4000); // never hold the page hostage
+        const links = document.querySelectorAll(".fonts-css");
+        let left = links.length;
+        links.forEach((l) => {
+          const on = () => ((l.media = "all"), --left || done());
+          l.addEventListener("load", on, { once: true });
+          l.addEventListener("error", on, { once: true });
+        });
+        setTimeout(done, 4000); // never hold the page hostage
       });
     </script>
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Trirong:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Sans+Thai+Looped:wght@300;400;500&family=Charm:wght@400;700&family=Charmonman:wght@400&family=Pinyon+Script&display=swap" rel="stylesheet" /></noscript>
@@ -199,7 +210,7 @@
         <div class="loader-petal"></div>
         <div class="loader-petal"></div>
       </div>
-      <p id="loader-title" class="loader-title">Non &amp; May</p>
+      <p id="loader-title" class="loader-title">May &amp; Non</p>
       <p class="loader-sub">กำลังโหลด…</p>
     </div>
 
@@ -231,7 +242,7 @@
                transition via GSAP Flip) into the readable personal letter -->
           <div class="env-letter">
             <div class="env-letter-inner" aria-hidden="true">
-              <p class="env-letter-names">Non &amp; May</p>
+              <p class="env-letter-names">May &amp; Non</p>
               <span class="env-letter-rule"></span>
               <p class="env-letter-sub">Wedding Invitation</p>
             </div>
@@ -263,7 +274,7 @@
           <!-- Address on envelope front: guest name (from ?to=) + couple names -->
           <div class="env-address" aria-hidden="true">
             <p class="env-to" style="display: none"></p>
-            <p class="env-couple">Non &amp; May</p>
+            <p class="env-couple">May &amp; Non</p>
           </div>
 
           <!-- Flap: two faces (front + patterned liner) so the 3D flip reveals
@@ -337,42 +348,40 @@
           <div class="g g-br" data-move="4,20,1.28"><img src="/garden/corner-b.webp" srcset="/garden/m/corner-b.webp 900w, /garden/corner-b.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" /></div>
         </div>
 
-        <!-- Couple portrait (arch frame) — shown by hero-photo.js when a photo exists -->
-        <div class="hero-photo" style="display: none" aria-hidden="true">
-          <div class="hero-arch">
-            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-back.webp" srcset="/garden/m/frame-back.webp 720w, /garden/frame-back.webp 1000w" sizes="(max-width: 767px) 240px, 1000px" alt="" />
-            <div class="hero-arch-pic"><img id="hero-photo-img" alt="" /></div>
-            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-front.webp" srcset="/garden/m/frame-front.webp 720w, /garden/frame-front.webp 1000w" sizes="(max-width: 767px) 240px, 1000px" alt="" />
-          </div>
-        </div>
+        <p class="bismillah" lang="ar" dir="rtl" role="img" aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ">﷽</p>
 
-        <p class="guest-greeting" style="display: none">
-          ถึง <span class="guest-name"></span>
-        </p>
         <p class="hero-badge" lang="en">
           <span class="hero-badge-line"></span>Wedding Invitation<span
             class="hero-badge-line"
           ></span>
         </p>
-        <h1 class="hero-names name-lockup"><span class="hero-name hero-name--first">Non</span> <span class="ampersand">&amp;</span> <span class="hero-name hero-name--second">May</span> <span class="names-th">นนท์ &amp; เมย์</span></h1>
+        <h1 class="hero-names name-lockup"><span class="hero-name hero-name--first">May</span> <span class="ampersand">&amp;</span> <span class="hero-name hero-name--second">Non</span> <span class="names-th">เมย์ &amp; นนท์</span></h1>
         <div class="hero-date-frame">
-          <p class="hero-date">28 . 02 . 2027</p>
+          <p class="hero-event">งานวาลีมะห์ ณ บ้านเจ้าสาว</p>
+          <p class="hero-date">14 . 03 . 2027</p>
         </div>
         <nav class="hero-links" aria-label="ทางลัด">
           <a href="#map-card">แผนที่</a>
           <a href="#rsvp">ตอบรับ</a>
         </nav>
-
-        <div class="hero-scroll-hint" aria-hidden="true">
-          <span>เลื่อนลง</span>
-          <div class="scroll-line"></div>
-        </div>
       </section>
 
       <!-- COUNTDOWN -->
       <section id="countdown">
         <div class="garden garden--countdown" aria-hidden="true">
           <div class="g g-bl g-soft" data-move="-10,-6,1.06"><img src="/garden/corner-c.webp" srcset="/garden/m/corner-c.webp 700w, /garden/corner-c.webp 1300w" sizes="(max-width: 767px) 233px, 1300px" alt="" loading="lazy" decoding="async" /></div>
+        </div>
+        <figure class="ayah">
+          <blockquote lang="ar" dir="rtl"><span>وَجَعَلَ بَيْنَكُم</span> <span>مَّوَدَّةً وَرَحْمَةً</span></blockquote>
+          <figcaption>“และทรงให้มีความรักใคร่และความเมตตาระหว่างพวกเจ้า”<small>อัลกุรอาน ซูเราะฮ์อัรรูม 30:21</small></figcaption>
+        </figure>
+        <!-- Couple portrait (arch frame) — shown by hero-photo.js when a photo exists -->
+        <div class="hero-photo" aria-hidden="true">
+          <div class="hero-arch">
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-back.webp" srcset="/garden/m/frame-back.webp 720w, /garden/frame-back.webp 1000w" sizes="(max-width: 767px) 60vw, 1000px" alt="" />
+            <div class="hero-arch-pic"><img id="hero-photo-img" alt="" /></div>
+            <img class="hero-arch-leaves" fetchpriority="low" src="/garden/frame-front.webp" srcset="/garden/m/frame-front.webp 720w, /garden/frame-front.webp 1000w" sizes="(max-width: 767px) 60vw, 1000px" alt="" />
+          </div>
         </div>
         <h2 class="countdown-heading ink reveal">ยังมีเวลาอีก…</h2>
         <!-- Opens a little more every day, full bloom on the wedding day (garden.js) -->
@@ -455,10 +464,10 @@
             <p class="day-week" id="day-week">วันอาทิตย์ที่</p>
             <div class="day-stage">
               <img class="day-flowers" src="/garden/day-back.webp" alt="" loading="lazy" decoding="async" />
-              <span class="day-num foil" id="day-num">28</span>
+              <span class="day-num foil" id="day-num">14</span>
               <img class="day-flowers day-flowers--front" src="/garden/day-front.webp" alt="" loading="lazy" decoding="async" />
             </div>
-            <p class="day-month" id="day-month">กุมภาพันธ์ พ.ศ. 2570</p>
+            <p class="day-month" id="day-month">มีนาคม พ.ศ. 2570</p>
           </div>
         </div>
       </div>
@@ -476,8 +485,8 @@
           <img class="vine vine--down" src="/garden/vine.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" />
           <div class="detail-card reveal">
             <h3>วันและเวลา</h3>
-            <p id="dc-date">วันเสาร์ที่ 15 มีนาคม พ.ศ. 2569</p>
-            <p id="dc-time" class="detail-times">เริ่มพิธี 11:00 น.<br />รับประทานอาหาร 12:00 น.</p>
+            <p id="dc-date">วันอาทิตย์ที่ 14 มีนาคม พ.ศ. 2570</p>
+            <p id="dc-time" class="detail-times">เริ่มงาน 09:00 น.<br />รับประทานอาหาร 13:00 น.</p>
           </div>
           <div class="detail-card reveal reveal-delay-3">
             <h3>สถานที่</h3>
@@ -588,7 +597,7 @@
           <a
             id="calendar-btn"
             class="map-btn map-btn--calendar"
-            href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=งานแต่งงาน+นนท์+%26+เมย์&dates=20260315T110000/20260315T160000&ctz=Asia%2FBangkok&details=ขอเรียนเชิญร่วมงานแต่งงาน+นนท์+%26+เมย์&location=ตำบลแป-ระ+อำเภอท่าแพ+จังหวัดสตูล"
+            href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=งานวาลีมะห์+เมย์+%26+นนท์&dates=20260315T110000/20260315T160000&ctz=Asia%2FBangkok&details=ขอเรียนเชิญร่วมงานแต่งงาน+นนท์+%26+เมย์&location=ตำบลแป-ระ+อำเภอท่าแพ+จังหวัดสตูล"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -684,7 +693,7 @@
       <section id="rsvp">
         <h2 class="rsvp-heading ink reveal">มางานของเรานะ</h2>
         <p class="rsvp-sub reveal reveal-delay-2" id="rsvp-deadline-text">
-          กรุณาตอบรับภายในวันที่ 28 กุมภาพันธ์ 2569
+          กรุณาตอบรับภายในวันที่ 14 มีนาคม 2570
         </p>
         <!-- Shown when rsvp_deadline_iso has passed (form is hidden) -->
         <div id="rsvp-closed-banner" style="display: none">
@@ -743,7 +752,7 @@
           </div>
           <div class="rsvp-letterhead" aria-hidden="true">
             <p class="rsvp-letterhead-to" id="rsvp-letter-to">
-              ถึง นนท์ &amp; เมย์
+              ถึง เมย์ &amp; นนท์
             </p>
             <span class="rsvp-letterhead-rule"></span>
           </div>
@@ -973,7 +982,7 @@
         </div>
         <h2 class="guestbook-heading ink reveal">ฝากคำอวยพร</h2>
         <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
-          ฝากคำอวยพรให้นนท์ &amp; เมย์
+          ฝากคำอวยพรให้เมย์ &amp; นนท์
         </p>
         <div class="heart-altar reveal reveal-delay-2">
           <div class="heart-ring">
@@ -1032,7 +1041,7 @@
           </div>
           <h3>ขอบคุณนะ</h3>
           <p id="guestbook-thanks-msg">
-            คำอวยพรของท่านส่งถึงนนท์ &amp; เมย์แล้ว ♡
+            คำอวยพรของท่านส่งถึงเมย์ &amp; นนท์แล้ว ♡
           </p>
           <button type="button" id="see-garden-btn" class="see-garden-btn">ดูดอกไม้ของคุณในสวน</button>
         </div>
@@ -1119,7 +1128,7 @@
           With love,
           <span id="footer-names" class="footer-names name-lockup"></span>
         </p>
-        <p id="footer-date" class="footer-sub">28 . 02 . 2027</p>
+        <p id="footer-date" class="footer-sub">14 . 03 . 2027</p>
         <p id="garden-hint" class="garden-hint">สวนนี้รอดอกแรกจากคุณ</p>
         <div class="footer-actions">
         <button type="button" id="plant-btn" class="footer-share-btn">ปลูกดอกไม้ของคุณ</button>
@@ -1180,7 +1189,7 @@
           <div class="env-pocket"></div>
           <div class="env-address">
             <p class="env-to" style="display: block">ถึง</p>
-            <p class="env-couple">Non &amp; May</p>
+            <p class="env-couple">May &amp; Non</p>
           </div>
           <div class="env-flap">
             <div class="env-flap-face env-flap-front">
@@ -1225,7 +1234,7 @@
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
-            <p class="gb-paper-to" id="gb-letter-to">ถึง นนท์ &amp; เมย์</p>
+            <p class="gb-paper-to" id="gb-letter-to">ถึง เมย์ &amp; นนท์</p>
             <span class="gb-paper-rule"></span>
             <form id="guestbook-form" novalidate>
               <div class="form-row">

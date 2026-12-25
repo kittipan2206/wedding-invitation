@@ -1,4 +1,5 @@
 import gsap from "gsap";
+import { garden } from "./home.js";
 
 // A puff of real petals: thrown up from a point, slowed by the air, then
 // drifting down as they turn. Used by the heart button, a sent blessing and
@@ -18,7 +19,7 @@ export function burstBloom(
     live++;
     const size = rnd(11, 25);
     const el = document.createElement("img");
-    el.src = `/garden/petal-${(i % 3) + 1}.webp`;
+    el.src = garden(`/garden/petal-${(i % 3) + 1}.webp`);
     el.alt = "";
     el.className = "burst-petal";
     el.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;

@@ -3,6 +3,7 @@ import { burstBloom } from "./bloom.js";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CONFIG_DEFAULTS } from "./config.js";
 import { opener } from "./flowers-open.js";
+import { BLUE, garden } from "./home.js";
 import { curtainUp } from "./platform.js";
 
 // The garden: photographed 3D flowers (scripts/garden → public/garden) on
@@ -54,7 +55,7 @@ function initBloom(scroller, still) {
       for (let i = 0; i <= last; i++) {
         frames[i] = new Image();
         frames[i].onload = () => draw();
-        frames[i].src = `/garden/bloom-${String(i).padStart(2, "0")}.webp`;
+        frames[i].src = garden(`/garden/bloom-${String(i).padStart(2, "0")}.webp`);
       }
     },
     { root: scroller, rootMargin: "150% 0px" },
@@ -282,7 +283,7 @@ function initGate(scroller, still) {
       if (!es.some((e) => e.isIntersecting)) return;
       io.disconnect();
       await curtainUp;
-      petals = [1, 2, 3].map((n) => Object.assign(new Image(), { onload: draw, src: `/garden/petal-${n}.webp` }));
+      petals = [1, 2, 3].map((n) => Object.assign(new Image(), { onload: draw, src: garden(`/garden/petal-${n}.webp`) }));
       // the feet melt into the grass
       const melt = (img) => {
         const c = document.createElement("canvas");
@@ -298,7 +299,7 @@ function initGate(scroller, still) {
         x.fillRect(0, 0, c.width, c.height);
         return c;
       };
-      loadPicture("/garden/gate.webp").then(async (img) => {
+      loadPicture(garden("/garden/gate.webp")).then(async (img) => {
         arch = melt(img);
         draw();
         if (still) return;
@@ -307,7 +308,7 @@ function initGate(scroller, still) {
         draw();
       });
       // one strip of flower bed, its lower edge melting into the lawn
-      const [grass, stems] = await Promise.all(["grass", "meadow-back"].map((n) => loadPicture(`/garden/${n}.webp`)));
+      const [grass, stems] = await Promise.all(["grass", "meadow-back"].map((n) => loadPicture(garden(`/garden/${n}.webp`))));
       const c = document.createElement("canvas");
       c.width = 1800;
       c.height = 250;
@@ -339,6 +340,19 @@ function initGate(scroller, still) {
     onUpdate: draw,
     scrollTrigger: { trigger: gate, start: "top 30%", end: "bottom bottom", scrub: GLIDE },
   });
+}
+
+// The ayah: ink runs along each line from right to left as the guest scrolls,
+// then its meaning comes up underneath
+function initAyah() {
+  const ayah = document.querySelector(".ayah");
+  if (!ayah?.offsetWidth) return;
+  const tl = gsap.timeline({
+    defaults: { ease: "none" },
+    scrollTrigger: { trigger: ayah, start: "top 78%", end: "center 50%", scrub: GLIDE },
+  });
+  ayah.querySelectorAll("blockquote span").forEach((line) => tl.fromTo(line, { "--ink": 0 }, { "--ink": 1, duration: 1 }));
+  tl.from(ayah.querySelector("figcaption"), { opacity: 0, y: 16, duration: 0.7 }, "-=0.15");
 }
 
 // The two drives are drawn over the paper model by the scroll; flowers open
@@ -417,16 +431,17 @@ export function initGarden() {
     start: "top 40%",
     // not onToggle: the last pixel of the page would count as having left the paper
     onEnter: () => dress("#fffaf3"),
-    onLeaveBack: () => dress("#f8dedb"),
+    onLeaveBack: () => dress(BLUE ? "#dce8f4" : "#f8dedb"),
   });
 
   // photos, wishes and config arrive late and change the page's height
   let t;
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
   const grown = new ResizeObserver(() => {
     clearTimeout(t);
     t = setTimeout(() => ScrollTrigger.refresh(), 200);
   });
-  ["guestbook-feed", "rsvp-form"].forEach((id) => {
+  ["countdown", "guestbook-feed", "rsvp-form"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) grown.observe(el);
   });
@@ -437,6 +452,7 @@ export function initGarden() {
 
   initGate(scroller, still);
   if (still) return;
+  initAyah();
   initMap();
 
   // a vine grows up the edge of a card as it arrives

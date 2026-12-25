@@ -10,7 +10,7 @@ test.describe("Send invites (/card.html)", () => {
     await page.goto("/card.html");
     await page.fill("#guest-name", "ต้น");
     await expect(page.locator("#line-preview-title")).toHaveText(
-      "ถึง คุณต้น — นนท์ & เมย์ ขอเรียนเชิญร่วมงานแต่งงาน",
+      "ถึง คุณต้น — เมย์ & นนท์ ขอเรียนเชิญร่วมงานวาลีมะห์",
     );
     await expect(page.locator("#invite-link")).toContainText("/?to=ต้น");
     const href = await page.locator("#send-line-btn").getAttribute("href");
@@ -24,7 +24,7 @@ test.describe("Send invites (/card.html)", () => {
     await mockGAS(page);
     await page.goto("/card.html");
     await expect(page.locator("#line-preview-title")).toContainText(
-      "นนท์ & เมย์ — ขอเรียนเชิญร่วมงานแต่งงาน",
+      "เมย์ & นนท์ — ขอเรียนเชิญร่วมงานวาลีมะห์",
     );
     await expect(page.locator("#invite-link")).not.toContainText("?to=");
   });
@@ -141,7 +141,7 @@ test.describe("Display page (/display.html)", () => {
   test("shows couple names as an overlay", async ({ page }) => {
     await mockGAS(page);
     await page.goto("/display.html");
-    await expect(page.locator("#display-couple")).toHaveText("Non & May");
+    await expect(page.locator("#display-couple")).toHaveText("May & Non");
   });
 
   test("shows each blessing with its flower, and marks only later ones as new", async ({

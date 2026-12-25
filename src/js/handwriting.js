@@ -58,13 +58,14 @@ const N8 = [
   [1, -1], [1, 1], [-1, 1], [-1, -1],
 ];
 
-// Trace a skeleton into strokes [[x, y], ...], left-to-right
-export function trace(skel, w, h) {
+// Trace a skeleton into strokes [[x, y], ...], in the direction the script runs
+export function trace(skel, w, h, rtl = false) {
   const seen = new Uint8Array(w * h);
   const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && skel[y * w + x];
   const degree = (x, y) => N8.reduce((n, [dx, dy]) => n + (on(x + dx, y + dy) ? 1 : 0), 0);
   const pts = [];
   for (let x = 0; x < w; x++) for (let y = 0; y < h; y++) if (skel[y * w + x]) pts.push([x, y]);
+  if (rtl) pts.reverse();
   const strokes = [];
   const walk = (sx, sy) => {
     const path = [[sx, sy]];
@@ -84,7 +85,8 @@ export function trace(skel, w, h) {
   // pens start at loose ends; whatever is left are closed loops
   for (const [x, y] of pts) if (!seen[y * w + x] && degree(x, y) === 1) walk(x, y);
   for (const [x, y] of pts) if (!seen[y * w + x]) walk(x, y);
-  strokes.sort((a, b) => Math.min(...a.map((p) => p[0])) - Math.min(...b.map((p) => p[0])));
+  const first = (path) => Math.min(...path.map(([x]) => (rtl ? -x : x)));
+  strokes.sort((a, b) => first(a) - first(b));
   return strokes;
 }
 
@@ -133,7 +135,7 @@ export function writeTween(el, text, { color, real = false } = {}) {
   const bin = new Uint8Array(W * H);
   let inkPx = 0;
   for (let i = 0; i < W * H; i++) if (data[i * 4 + 3] > 110) (bin[i] = 1), inkPx++;
-  const strokes = trace(thin(bin, W, H), W, H);
+  const strokes = trace(thin(bin, W, H), W, H, cs.direction === "rtl");
   const skelLen = strokes.reduce((s, p) => s + p.length, 0) || 1;
   // brush a little wider than the average stroke so it uncovers it fully
   // (copperplate swells to three times its average)
@@ -209,13 +211,16 @@ export function writeTween(el, text, { color, real = false } = {}) {
   });
 }
 
-// The couple's names in the hero, one after the other; then the small things.
+// The Bismillah before anything else (right to left, as it is written by hand),
+// then the couple's names, one after the other; then the small things.
 // Returns the timeline
 export function writeNames(delay = 0) {
   const names = [...document.querySelectorAll(".hero-names .hero-name")];
   if (!names.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const tl = gsap.timeline({ delay });
+  const opening = document.querySelector(".bismillah");
+  if (opening?.offsetWidth) tl.add(writeTween(opening, opening.textContent, { real: true }).duration(2.1));
   names.forEach((el) => tl.add(writeTween(el, el.textContent, { real: true }).duration(1.1), ">-0.05"));
-  tl.from(".hero-names .ampersand, .hero-names .names-th", { autoAlpha: 0, duration: 0.8 }, "-=0.5");
+  tl.from(".hero-names .ampersand, .hero-names .names-th, .hero-event", { autoAlpha: 0, duration: 0.8 }, "-=0.5");
   return tl;
 }

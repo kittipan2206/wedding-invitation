@@ -2,6 +2,9 @@
 // shows once it expands. Personalized via ?to= when present.
 // Returning visitors (same session) and ?goto= links skip it.
 
+// (the names in the order of the home that hosts: config.js)
+import { CONFIG_DEFAULTS, coupleNames } from "./config.js";
+
 // Pen ink for the handwritten address — the 3D envelope and api/og-image.js
 // (which writes names onto the captured envelope) use the same colour
 export const INK_PEN = "rgba(62,48,54,0.9)";
@@ -27,11 +30,11 @@ export function salutation(guestName) {
 
 // Link-preview title — api/og.js serves it, the send-invites page (card.html)
 // shows it in its LINE preview
-export function previewTitle(couple, dateDisplay, guestName) {
+export function previewTitle(couple, dateDisplay, guestName, event = CONFIG_DEFAULTS.event_name) {
   const to = salutation(guestName);
   return to
-    ? `${to} — ${couple} ขอเรียนเชิญร่วมงานแต่งงาน`
-    : `${couple} — ขอเรียนเชิญร่วมงานแต่งงาน ${dateDisplay}`;
+    ? `${to} — ${couple} ขอเรียนเชิญร่วม${event}`
+    : `${couple} — ขอเรียนเชิญร่วม${event} ${dateDisplay}`;
 }
 
 // The guest's own invite link (bare site link without a name)
@@ -41,16 +44,18 @@ export function inviteLink(origin, guestName) {
 }
 
 export function letterContent(cfg, guestName) {
-  const groom = cfg?.groom_name || "นนท์";
-  const bride = cfg?.bride_name || "เมย์";
+  const c = { ...CONFIG_DEFAULTS, ...cfg };
   const dateDisplay = cfg?.event_date_display || "วันสำคัญของเรา";
   return {
     to: salutation(guestName) || "ถึงคนสำคัญของเรา",
     body:
       `ขอบคุณที่อยู่ในช่วงเวลาดีๆ ของเราเสมอมา ` +
-      `${dateDisplay} คือวันที่สำคัญที่สุดของเราสองคน ` +
-      `และมันจะสมบูรณ์กว่านี้อีกมาก ถ้ามีคุณอยู่ตรงนั้นด้วยกัน`,
-    sign: `ด้วยรัก — ${groom} & ${bride}`,
+      (c.home === "non"
+        ? `${dateDisplay} ครอบครัวของ${c.groom_name}จะต้อนรับ${c.bride_name}เข้าบ้าน ` +
+          `และบ้านจะอบอุ่นกว่านี้อีกมาก ถ้ามีคุณอยู่ตรงนั้นด้วยกัน`
+        : `${dateDisplay} คือวันที่สำคัญที่สุดของเราสองคน ` +
+          `และมันจะสมบูรณ์กว่านี้อีกมาก ถ้ามีคุณอยู่ตรงนั้นด้วยกัน`),
+    sign: `ด้วยรัก — ${coupleNames(c)}`,
   };
 }
 

@@ -54,18 +54,6 @@
 }
 
 /* ── Scroll hint ── */
-@keyframes scrollPulse {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scaleY(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scaleY(1.18);
-  }
-}
-
 /* ── Heart pop ── */
 @keyframes heartPop {
   0% {
@@ -125,11 +113,15 @@
     transform: translateY(-20px) translateX(0px) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: var(--petal-max-opacity, 0.35);
+  /* comes into sight below the Bismillah, never behind it */
+  18% {
+    opacity: 0;
   }
   25% {
     transform: translateY(25vh) translateX(22px) rotate(40deg);
+  }
+  30% {
+    opacity: var(--petal-max-opacity, 0.35);
   }
   50% {
     transform: translateY(50vh) translateX(-10px) rotate(95deg);

@@ -48,50 +48,6 @@
   background: var(--hairline);
 }
 
-/* ── Couple portrait (arch frame) ── */
-.hero-photo {
-  display: flex;
-  justify-content: center;
-  margin-bottom: clamp(16px, 3vw, 28px);
-}
-
-.hero-arch-pic {
-  /* capped by height too: a wide-but-short laptop window (~800px tall)
-     otherwise pushed the date into the scroll hint */
-  width: min(clamp(124px, 30vw, 168px), calc(19 * var(--vh, 1svh)));
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  border-radius: 999px 999px 16px 16px;
-  border: 5px solid var(--color-ivory);
-  outline: 1px solid var(--hairline);
-  box-shadow: var(--shadow-paper);
-  animation: fadeInUp 0.9s var(--transition-ease) both;
-}
-
-/* With a real portrait, the floral illustration steps aside */
-.hero--photo .floral-top {
-  display: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-arch-pic {
-    animation: none;
-  }
-}
-
-.guest-greeting {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(16px, 2.5vw, 20px);
-  color: var(--color-muted);
-  margin-bottom: 12px;
-  animation: fadeInDown 1s ease 0.1s both;
-}
-
-.guest-name {
-  color: var(--color-rose);
-}
-
 /* ── Date frame ── */
 .hero-date-frame {
   margin-top: clamp(28px, 4vw, 40px);
@@ -112,60 +68,9 @@
   min-height: 1.4em;
 }
 
-/* ── Scroll hint ── */
-.hero-scroll-hint {
-  position: absolute;
-  bottom: clamp(28px, 4vw, 48px);
-  left: 0;
-  right: 0;
-  width: max-content;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  animation: fadeInUp 1.4s ease 1.4s both;
-}
-
-.hero-scroll-hint span {
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  opacity: 0.7;
-}
-
-.scroll-line {
-  width: 1px;
-  height: 40px;
-  background: linear-gradient(to bottom, rgba(46, 42, 40, 0.3), transparent);
-  animation: scrollPulse 2s ease-in-out infinite;
-}
-
-/* ── Hairline sprig above the names ── */
-.floral-top {
-  position: absolute;
-  top: clamp(64px, 11vh, 110px);
-  left: 50%;
-  color: var(--color-muted);
-  opacity: 0.7;
-  pointer-events: none;
-  transform: translateX(calc(-50% + var(--px, 0px))) translateY(var(--py, 0px));
-  transition: transform 0.05s linear;
-}
-
 /* ── Mobile tweaks ── */
 @media (max-width: 480px) {
   .hero-badge-line {
     width: 18px;
-  }
-}
-
-/* Short viewports — laptops, and phones with the browser bars showing (worse
-   with the extra "เรียน NAME" line): the hint would sit on the date, and the
-   wheel / nav dots already say "scroll" */
-@media (max-height: 740px), (min-width: 768px) {
-  .hero-scroll-hint {
-    display: none;
   }
 }

@@ -2,6 +2,9 @@ import gsap from "gsap";
 import { burstBloom } from "./bloom.js";
 import { opener } from "./flowers-open.js";
 import { writeNames } from "./handwriting.js";
+import { garden } from "./home.js";
+
+const NAMES_AT = 0.9; // seconds after the letter closes
 
 // Working out the pen strokes and cutting out the flowers takes a tenth of a
 // second on a phone. main.js calls this while the guest is reading the letter,
@@ -9,26 +12,56 @@ import { writeNames } from "./handwriting.js";
 let ready = null;
 export function prepareHero() {
   if (ready) return ready;
-  const front = document.querySelectorAll("#hero .hero-arch-leaves")[1];
+  const front = document.querySelectorAll(".hero-arch-leaves")[1];
   let open = null;
   if (front?.offsetWidth && front.naturalWidth) {
     open = opener(front, "frame", { width: Math.round(front.offsetWidth * Math.min(devicePixelRatio || 1, 2)) });
     open(0);
   }
-  return (ready = { open, names: writeNames(1.25)?.pause() });
+  return (ready = { open, names: writeNames(NAMES_AT)?.pause() });
+}
+
+const play = (el, frames, delay, duration, easing = "cubic-bezier(0.16, 1, 0.3, 1)") =>
+  el?.animate(frames, { delay: delay * 1000, duration: duration * 1000, easing, fill: "backwards" });
+
+// The couple's photo waits further down: when the guest reaches it, leaves
+// climb the frame and its flowers open one by one, once.
+function growArch(open) {
+  const arch = document.querySelector(".hero-arch");
+  if (!open || !arch) return;
+  const [back, front] = arch.querySelectorAll(".hero-arch-leaves");
+  const cv = open(0);
+  cv.className = "hero-arch-leaves hero-arch-opening";
+  front.after(cv);
+  front.style.visibility = "hidden";
+  back.classList.add("is-climbing");
+  const at = { p: 0 };
+  const show = [
+    play(arch.querySelector(".hero-arch-pic"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], 0, 0.9),
+    play(arch.querySelector("#hero-photo-img"), [{ filter: "saturate(0.15) brightness(1.5) contrast(0.6)" }, { filter: "none" }], 0.25, 1.8, "ease-out"),
+    gsap.fromTo(back, { "--up": 0 }, { "--up": 1, duration: 1.3, delay: 0.1, ease: "power1.inOut", onComplete: () => back.classList.remove("is-climbing") }),
+    gsap.to(at, {
+      p: 1, duration: 1.8, delay: 0.35, ease: "none",
+      onUpdate: () => open(at.p),
+      onComplete: () => ((front.style.visibility = ""), cv.remove()),
+    }),
+  ];
+  show.forEach((a) => a.pause());
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    show.forEach((a) => a.play());
+  }, { threshold: 0.35 }).observe(arch);
 }
 
 // The first look at the invitation, as the letter melts away: a gust from the
-// guest's finger, the garden stirs and opens round the photo, then everything
-// is still while a pen writes the names and the date comes up. About four
-// seconds; nothing waits for it, so the guest can scroll or tap all the way.
+// guest's finger, the garden stirs, then everything is still while a pen writes
+// the names and the date comes up. About four seconds; nothing waits for it,
+// so the guest can scroll or tap all the way.
 // Returns false when it does not play (the finished page is simply there).
 export function openHero(from) {
   const hero = document.getElementById("hero");
   if (!hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  const play = (el, frames, delay, duration, easing = "cubic-bezier(0.16, 1, 0.3, 1)") =>
-    el?.animate(frames, { delay: delay * 1000, duration: duration * 1000, easing, fill: "backwards" });
-
   const { open, names } = prepareHero();
   if (from) burstBloom(from.x, from.y, { n: 26, reach: 240 });
 
@@ -41,35 +74,14 @@ export function openHero(from) {
   // the long stems in the middle grow up from behind the roses
   play(hero.querySelector(".g-meadow img"), [{ translate: "0 75%" }, { translate: "0 0" }], 0.5, 1.9);
 
-  const arch = hero.querySelector(".hero-arch");
-  if (arch?.offsetWidth) {
-    const [back, front] = arch.querySelectorAll(".hero-arch-leaves");
-    play(arch.querySelector(".hero-arch-pic"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], 0.25, 0.9);
-    play(arch.querySelector("#hero-photo-img"), [{ filter: "saturate(0.15) brightness(1.5) contrast(0.6)" }, { filter: "none" }], 0.5, 1.8, "ease-out");
-    // leaves climb the frame…
-    back.classList.add("is-climbing");
-    gsap.fromTo(back, { "--up": 0 }, { "--up": 1, duration: 1.3, delay: 0.35, ease: "power1.inOut", onComplete: () => back.classList.remove("is-climbing") });
-    // …and the flowers open after them
-    if (open) {
-      const cv = open(0);
-      cv.className = "hero-arch-leaves hero-arch-opening";
-      front.after(cv);
-      front.style.visibility = "hidden";
-      const at = { p: 0 };
-      gsap.to(at, {
-        p: 1, duration: 1.8, delay: 0.6, ease: "none",
-        onUpdate: () => open(at.p),
-        onComplete: () => ((front.style.visibility = ""), cv.remove()),
-      });
-    }
-  }
+  growArch(open);
 
   // the garden is open: now the names, the date, and one last petal beside it
   names?.play();
   const date = hero.querySelector(".hero-date");
-  gsap.delayedCall(1.25 + (names?.duration() ?? 0) - 1.6, () => {
+  gsap.delayedCall(NAMES_AT + (names?.duration() ?? 0) - 1.6, () => {
     date?.classList.add("is-inked");
-    const petal = Object.assign(new Image(), { src: "/garden/petal-1.webp", alt: "", className: "last-petal" });
+    const petal = Object.assign(new Image(), { src: garden("/garden/petal-1.webp"), alt: "", className: "last-petal" });
     petal.setAttribute("aria-hidden", "true");
     date?.after(petal);
     play(petal, [

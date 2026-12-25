@@ -1,3 +1,4 @@
+import { own } from "./home.js";
 import { burstBloom } from "./bloom.js";
 import { initGuestGarden, plantFlower, rememberMine, showGarden } from "./guest-garden.js";
 import {
@@ -8,7 +9,7 @@ import {
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
-const RSVP_KEY = "rsvp_submitted_v1";
+const RSVP_KEY = own("rsvp_submitted_v1");
 const FEED_LIMIT = 5;
 
 // ── Render ──────────────────────────────────────────────────────────────────

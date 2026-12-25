@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { burstBloom } from "./bloom.js";
+import { BLUE } from "./home.js";
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
@@ -23,7 +24,7 @@ export const WREATH = [
   [-5.0, -11.4],
   [0, -7.5],
 ];
-const KINDS = ["pink", "lilac", "butter", "pink", "sky", "mint"];
+const KINDS = BLUE ? ["sky", "lilac", "butter", "sky", "mint", "sky"] : ["pink", "lilac", "butter", "pink", "sky", "mint"];
 
 // IMPORTANT: the POST fires ONLY after GET ?type=hearts confirms the backend
 // supports hearts. The GAS doPost treats any unrecognized POST as an RSVP

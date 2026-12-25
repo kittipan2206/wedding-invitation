@@ -29,10 +29,11 @@ import {
 } from "./tilt.js";
 import { writeTween, loadScriptFont } from "./handwriting.js";
 import { burstBloom } from "./bloom.js";
+import { BLUE } from "./home.js";
 
 gsap.registerPlugin(Flip);
 
-const PARTICLE_COLORS = ["#f9c8d4", "#ed93b1", "#d4537e", "#c9b8e8"];
+const PARTICLE_COLORS = BLUE ? ["#cfe0f3", "#9dbde3", "#4f7ab3", "#c9b8e8"] : ["#f9c8d4", "#ed93b1", "#d4537e", "#c9b8e8"];
 
 export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {}) {
   const overlay = document.getElementById("envelope-overlay");

@@ -1,3 +1,5 @@
+import { coupleNames } from "./config.js";
+
 const BASE_URL = (() => {
   const u = new URL(window.location.href);
   u.search = "";
@@ -57,15 +59,12 @@ export function initShare() {
 
   nativeBtn?.addEventListener("click", async () => {
     if (!navigator.share) return;
-    const c = window.__weddingConfig || {};
-    const names =
-      c.groom_name && c.bride_name
-        ? `${c.groom_name} & ${c.bride_name}`
-        : "นนท์ & เมย์";
+    const c = window.__weddingConfig;
+    const names = coupleNames(c);
     try {
       await navigator.share({
-        title: `${names} — ขอเรียนเชิญร่วมงานแต่งงาน`,
-        text: `ขอเรียนเชิญร่วมงานแต่งงาน ${names}${c.event_date_display ? ` ${c.event_date_display}` : ""}`,
+        title: `${names} — ขอเรียนเชิญร่วม${c.event_name}`,
+        text: `ขอเรียนเชิญร่วม${c.event_name} ${names} ${c.event_date_display}`,
         url: getLink(),
       });
     } catch {
