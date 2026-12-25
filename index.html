@@ -606,9 +606,10 @@
             <!-- the venue: the arch the guest has just walked through -->
             <circle class="map-glow" cx="272" cy="306" r="250" fill="url(#map-glow-fill)" />
             <image class="map-gate" href="/garden/gate.webp" x="102" y="108" width="340" height="413" />
-            <text class="map-label map-label--venue" x="272" y="94">สถานที่จัดงาน</text>
-            <text class="map-label" x="700" y="890">ตัวเมืองสตูล<tspan class="map-km" x="700" dy="54">34 กม.</tspan></text>
-            <text class="map-label" x="1180" y="282">สนามบินหาดใหญ่<tspan class="map-km" x="1180" dy="54">86 กม.</tspan></text>
+            <!-- names on small paper tags: the shade under the tag, the tag, the words -->
+            <g class="map-tag map-tag--venue"><rect x="69" y="26" width="406" height="105" rx="44" /><rect x="69" y="19" width="406" height="105" rx="44" /><text x="272" y="94">สถานที่จัดงาน</text></g>
+            <g class="map-tag"><rect x="537" y="836" width="326" height="142" rx="26" /><rect x="537" y="829" width="326" height="142" rx="26" /><text x="700" y="890">ตัวเมืองสตูล<tspan class="map-km" x="700" dy="54">34 กม.</tspan></text></g>
+            <g class="map-tag"><rect x="957" y="228" width="446" height="142" rx="26" /><rect x="957" y="221" width="446" height="142" rx="26" /><text x="1180" y="282">สนามบินหาดใหญ่<tspan class="map-km" x="1180" dy="54">86 กม.</tspan></text></g>
           </svg>
           <span class="map-card-note">แตะแผนที่เพื่อเปิด Google Maps</span>
         </a>
@@ -923,12 +924,9 @@
           <div class="g g-side-l g-at-top" data-move="-12,-4,1.05"><img src="/garden/corner-a.webp" srcset="/garden/m/corner-a.webp 900w, /garden/corner-a.webp 1300w" sizes="(max-width: 767px) 300px, 1300px" alt="" loading="lazy" decoding="async" /></div>
         </div>
         <h2 class="guestbook-heading ink reveal">ฝากคำอวยพร</h2>
-        <p id="guestbook-sub" class="guestbook-sub reveal reveal-delay-2">
-          ฝากคำอวยพรให้เมย์ &amp; นนท์
-        </p>
         <div class="heart-altar reveal reveal-delay-2">
           <div class="heart-ring">
-            <div id="heart-wreath" class="heart-wreath" aria-hidden="true"></div>
+            <div id="heart-wreath" class="heart-wreath" aria-hidden="true"><img src="/garden/heart-vine.webp" width="900" height="900" alt="" decoding="async" /></div>
             <button
               type="button"
               id="send-heart-btn"
@@ -943,28 +941,31 @@
             ><svg class="inline-heart" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.3-1.2C6 15.1 3 12.3 3 8.9 3 6.1 5.2 4 7.9 4c1.6 0 3.1.7 4.1 1.9C13 4.7 14.5 4 16.1 4 18.8 4 21 6.1 21 8.9c0 3.4-3 6.2-7.7 10.5L12 20.5z" fill="currentColor"/></svg>&thinsp;<span id="heart-count">0</span>&thinsp;หัวใจ</span
           >
         </div>
-        <!-- Empty slot on the blessing board — tap to write (expands into
+        <!-- A blank card on the blessing board — tap to write (expands into
              the composer paper via a hero transition) -->
         <button
           id="gb-composer-trigger"
           class="gb-slot reveal reveal-delay-3"
           type="button"
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16v4" />
-            <path d="M13.5 6.5l4 4" />
-          </svg>
-          เขียนคำอวยพรถึงเรา
+          <span class="gb-slot-to">ถึง เมย์ &amp; นนท์</span>
+          <span class="gb-slot-line">
+            เขียนคำอวยพรถึงเรา
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16v4" />
+              <path d="M13.5 6.5l4 4" />
+            </svg>
+          </span>
         </button>
 
         <div

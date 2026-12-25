@@ -270,7 +270,8 @@ are invited to. Photos, blessings, hearts and music are shared.
 
 - The heading counts the days; under the rose the hours, minutes and seconds
   that are left stand on one quiet line, updated every second. No boxes: the
-  rose is the one thing to look at, and no flower touches the words
+  rose is the one thing to look at, and no flower touches the words. Its stem
+  fades out bare: no leaf is cut in half above the numbers
 - The rose opens with the calendar: a bud 150 days out, in
   full bloom on the wedding day. Scrolling to it opens it from bud to today's
   stage (reduced-motion: shown at today's stage straight away)
@@ -289,7 +290,9 @@ are invited to. Photos, blessings, hearts and music are shared.
 - Dress code card shows the required attire
 - The way to the venue is a layered-paper model of the real Satun: true
   coast, hills and roads, with the town ("ตัวเมืองสตูล", 34 กม.) and Hat Yai
-  airport (86 กม.) marked with their driving distance. Scrolling draws both
+  airport (86 กม.) marked with their driving distance. Every name stands on a
+  small paper tag; the venue's is the dark one, so it is read first. Scrolling
+  draws both
   drives; flowers open where they pass, and a flower arch grows on the venue
   where they meet (reduced-motion: already drawn). Map data is credited below.
   Tapping the
@@ -362,22 +365,27 @@ are invited to. Photos, blessings, hearts and music are shared.
 - Each blessing renders as a mini letter: paper card with a pastel top wash
   and the envelope's own wax seal, small, in the corner; cards tilt
   alternately like pinned notes
-- The always-open form is gone: an empty dashed slot on the board reads
-  "เขียนคำอวยพรถึงเรา" (border gently pulses)
-- Tapping the slot expands it (hero transition) into a letter paper —
+- Under the heading the heart comes straight away: no second line repeats what
+  the heading and the card already say
+- The always-open form is gone: a blank paper card addressed "ถึง" the couple
+  (names in this page's order) has "เขียนคำอวยพรถึงเรา" handwritten on its one
+  ruled line
+- Tapping the card expands it (hero transition) into a letter paper —
   centered overlay with a dim backdrop — headed "ถึง {groom} & {bride}",
   with the message field first and the name field as "จาก — ชื่อของท่าน";
   the message field is focused automatically
 - The composer closes via the × button, tapping the backdrop, or Escape
 - On send, the paper flies down onto the board and becomes the guest's own
   mini-letter card at the top of the feed, then the wax seal presses
-  onto it; the slot is replaced by a thank-you card
+  onto it; the blank card is replaced by a thank-you card
 - With reduced-motion preference the composer opens/closes with no
   animation and the card simply appears in the feed
 - Guests can write a congratulatory message with their name
 - Both name and message are required
 - Submitting a blessing triggers a flower-bloom burst animation
-- The heart is layered paper sealed with a rose, inside a garland of leaves
+- The heart is layered paper in the names' muted rose (blue on the groom's
+  page), sealed with a rose, inside one unbroken garland: two leafy branches that
+  start together at the tip and meet again at the top
 - Each tap on the heart opens one more real flower on the garland, with a
   few petals tossed up; 12 taps close a heart-shaped wreath, which
   ripples as petals burst out. The line beneath says how many are left

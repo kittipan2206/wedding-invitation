@@ -9,7 +9,8 @@ const FLUSH_DELAY_MS = 900;
 const WREATH_KEY = "heart_wreath_v1";
 
 // Where each flower sits: evenly spaced points round a heart, bottom tip first
-// and then up both sides, so the wreath grows like a climbing plant.
+// and then up both sides, so the wreath grows like a climbing plant. The leafy
+// branches in scripts/garden/shots.js ("heart-vine") run through these spots.
 export const WREATH = [
   [0, 17],
   [4.9, 10.2],
@@ -43,24 +44,12 @@ export function initHearts() {
   let flushTimer = null;
   const flowers = [];
 
-  // a garland of leaves is there from the start, one sprig from each spot to
-  // the next one up its side; taps open the flowers on it
+  // taps open flowers on the garland of leaves (public/garden/heart-vine.webp)
   const place = (el, [x, y]) => {
     el.style.left = `${50 + x * 2.55}%`;
     el.style.top = `${46 + y * 2.65}%`;
-    wreath?.appendChild(el);
+    wreath.appendChild(el);
   };
-  WREATH.slice(0, -1).forEach((from, i) => {
-    for (const next of i ? [i + 2] : [1, 2]) {
-      const to = WREATH[Math.min(next, WREATH.length - 1)];
-      const leaf = document.createElement("img");
-      leaf.className = "wreath-leaf";
-      leaf.src = "/garden/one-leaf.webp";
-      leaf.alt = "";
-      leaf.style.rotate = `${(Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI + 90}deg`;
-      place(leaf, from);
-    }
-  });
 
   // Capability probe — backend must answer {count: N} to unlock sending
   fetch(`${SHEET_URL}?type=hearts`, { redirect: "follow" })

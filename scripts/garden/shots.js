@@ -114,12 +114,26 @@ const loose = (col, seed) => (F, T, mat) => { const k = kit(F, T, mat); k.put(F.
 function heart(F, T, mat) {
   const k = kit(F, T, mat), g = new T.Group(), o = new T.Shape(); g.rotation.set(-0.16, 0.2, 0); k.scene.add(g);
   o.moveTo(0, -1.02); o.bezierCurveTo(-0.5, -0.62, -1.18, -0.16, -1.18, 0.42); o.bezierCurveTo(-1.18, 0.86, -0.86, 1.08, -0.56, 1.08); o.bezierCurveTo(-0.3, 1.08, -0.1, 0.94, 0, 0.74); o.bezierCurveTo(0.1, 0.94, 0.3, 1.08, 0.56, 1.08); o.bezierCurveTo(0.86, 1.08, 1.18, 0.86, 1.18, 0.42); o.bezierCurveTo(1.18, -0.16, 0.5, -0.62, 0, -1.02);
-  (BLUE ? ["#5f86bd", "#8fb0dc", "#b5cdec", "#d8e6f7"] : ["#dd7f97", "#eda3b4", "#f6c0ca", "#fcdadd"]).forEach((c, i) => {
+  (BLUE ? ["#5b76a3", "#93aaca", "#c4d2e5", "#e8eef6"] : ["#b0697d", "#cf98a2", "#e7c6c6", "#f7e6e0"]).forEach((c, i) => {
     const geo = new T.ExtrudeGeometry(o, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.022, bevelSegments: 3, curveSegments: 48 }), n = geo.attributes.position.count, col = new T.Color(c), a = new Float32Array(n * 3); for (let j = 0; j < n; j++) col.toArray(a, j * 3); geo.setAttribute("color", new T.BufferAttribute(a, 3));
     const m = new T.Mesh(geo, mat), q = 1 - i * 0.12; m.castShadow = m.receiveShadow = true; m.scale.set(q, q, 1); m.position.set(0, i * 0.014, i * 0.13); g.add(m);
   });
-  k.put(F.rose({ seed: 3, colors: PAL.rose }), -0.06, 0.12, 0.62, 0.4, [-0.1, 0.25, 1], 0.4);
+  k.put(F.rose({ seed: 3, colors: PAL.blush }), -0.06, 0.12, 0.62, 0.4, [-0.1, 0.25, 1], 0.4);
   return { scene: k.scene, w: 520, h: 520, view: 2.75 };
+}
+// the garland round that heart: two branches from the tip to the notch, through
+// the spots where the site opens its flowers (WREATH in src/js/hearts.js)
+function heartVine(F, T, mat) {
+  const k = kit(F, T, mat), r = F.rng(12), view = 6, N = 46;
+  const P = [[0, 17.6], [4.9, 10.4], [11.3, 4.2], [15.4, -2.5], [15.6, -7.4], [12.6, -11.2], [8.2, -12.4], [3.8, -11], [0.5, -7.2]];
+  for (const side of [1, -1]) {
+    const branch = new T.CatmullRomCurve3(P.map(([x, y]) => k.V(side * x * 0.0255 * view, (0.04 - y * 0.0265) * view, side * 0.02)), false, "centripetal");
+    k.scene.add(shadow(new T.Mesh(F.tube(branch.getPoints(40), 0.016, "#8aa777"), mat)));
+    const leaf = (s, size, lean, z, seed, colors) => { const at = branch.getPointAt(s), d = branch.getTangentAt(s); k.lay(F.leaf({ L: 0.36 * size, W: 0.095 * size, tilt: 0.25 + r() * 0.2, bend: 0.4 + r() * 0.3, fold: 0.3, seed, colors, nu: 16, nv: 10 }), at.x, at.y, z, 1, Math.atan2(-d.x, d.y) + lean); };
+    for (let i = 0; i < N; i++) { const s = (i + 0.4) / N; leaf(s, (0.75 + 0.25 * Math.sin(Math.PI * Math.min(1, s * 1.15))) * (0.88 + r() * 0.24), (i % 2 ? 1 : -1) * (0.62 + r() * 0.22), 0.03 + r() * 0.05, i, LEAF[["sage", "deep", "sage", "silver"][Math.floor(r() * 4)]]); }
+    leaf(1, 0.84, 0, 0.05, 99, LEAF.sage);
+  }
+  return { scene: k.scene, w: 900, h: 900, view };
 }
 // a leaf starts inside its stem, wherever the stem's curve is at that height
 const onStem = (T, pts) => { const line = new T.CatmullRomCurve3(pts).getPoints(400); return (y) => line.find((p) => p.y >= y); };
@@ -171,7 +185,7 @@ export const SHOTS = {
   "day-front": (F, T, m) => garland(F, T, m, { seed: 58, tone: ["rose", "peach", "blush", "lilac"], pts: arcPath(4.5, 3.1, 158, 345), thick: (s) => 0.14 + 1.15 * bump(s, 0.3, 0.17) + 0.6 * bump(s, 0.78, 0.13), size: 0.78, tries: 3600, greens: 170, leafy: 0.8, w: 1400, h: 1400, view: 12.4 }),
   // the way to the venue: real Satun as a paper model
   map: satun,
-  heart,
+  heart, "heart-vine": heartVine,
   "stem-1": stemmed((F) => F.rose({ seed: 3, colors: PAL.blush }), 1), "stem-2": stemmed((F) => F.cosmos({ seed: 4, colors: PAL.lilac }), 2), "stem-3": stemmed((F) => F.rose({ seed: 14, n: 44, colors: PAL.butter }), 3), "stem-4": stemmed((F) => F.anemone({ seed: 5, colors: PAL.white }), 4), "stem-5": stemmed((F) => F.rose({ seed: 21, n: 54, W: 0.46, colors: PAL.peach }), 5), "stem-6": stemmed((F) => F.cloudbloom({ seed: 7, palette: [PAL.sky, PAL.sky, PAL.white] }), 6, 0.95),
   // climbs the edge of a card: full at the foot, a leafy tendril at the tip
   vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
@@ -197,7 +211,7 @@ export function bloomShot(F, T, mat, f) {
   k.put(mergeSepals(F, o), 0, 1.13, -0.02, s, face, 0.2);
   const pts = [k.V(0.12, -4, -0.6), k.V(-0.12, -1.4, -0.4), k.V(0, 1.1, -0.1)], at = onStem(T, pts);
   k.scene.add(shadow(new T.Mesh(F.tube(pts, 0.05, "#8fab7d"), mat)));
-  for (const [y, rot, sz, sd] of [[-1.5, 1.05, 1.25, 1], [-0.75, -0.95, 1.05, 2], [-2.3, -1.2, 1.2, 3]]) k.lay(F.leaf({ L: 1.35, W: 0.34, tilt: 0.1, bend: 0.55, fold: 0.35, seed: sd, colors: sd % 2 ? LEAF.deep : g, nu: 24, nv: 14 }).rotateY(sd % 2 ? 0.5 : -0.5), at(y).x, y, at(y).z, sz, rot);
+  for (const [y, rot, sz, sd] of [[-1.5, 1.05, 1.25, 1], [-0.75, -0.95, 1.05, 2]]) k.lay(F.leaf({ L: 1.35, W: 0.34, tilt: 0.1, bend: 0.55, fold: 0.35, seed: sd, colors: sd % 2 ? LEAF.deep : g, nu: 24, nv: 14 }).rotateY(sd % 2 ? 0.5 : -0.5), at(y).x, y, at(y).z, sz, rot);
   return { scene: k.scene, w: 640, h: 860, view: 5 };
 }
 const shadow = (m) => ((m.castShadow = m.receiveShadow = true), m);

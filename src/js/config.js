@@ -337,9 +337,9 @@ export function injectConfig(cfg) {
   const rsvpLetterTo = document.getElementById("rsvp-letter-to");
   if (rsvpLetterTo)
     rsvpLetterTo.textContent = `ถึง ${couple}`;
-  const gbLetterTo = document.getElementById("gb-letter-to");
-  if (gbLetterTo)
-    gbLetterTo.textContent = `ถึง ${couple}`;
+  document.querySelectorAll("#gb-letter-to, .gb-slot-to").forEach((el) => {
+    el.textContent = `ถึง ${couple}`;
+  });
 
   // Admin auth screen + topbar (if on admin page)
   const authSub = document.getElementById("auth-sub");
@@ -348,11 +348,7 @@ export function injectConfig(cfg) {
   if (adminBrand)
     adminBrand.textContent = `Admin — ${couple}`;
 
-  // Guestbook sub + thanks
-  const gbSub = document.getElementById("guestbook-sub");
-  if (gbSub)
-    gbSub.textContent = `ฝากคำอวยพรให้${couple}`;
-
+  // Guestbook thanks
   const gbThanks = document.getElementById("guestbook-thanks-msg");
   if (gbThanks)
     gbThanks.textContent = `คำอวยพรของท่านส่งถึง${couple}แล้ว ♡`;

@@ -214,13 +214,15 @@
 .map-card svg { display: block; width: 100%; height: auto; overflow: visible; }
 .map-route { fill: none; stroke: #a84f6d; stroke-width: 9; stroke-dasharray: 1 19; stroke-linecap: round; stroke-linejoin: round; }
 .map-route-mask { fill: none; stroke: #fff; stroke-width: 40; stroke-dasharray: 1; stroke-dashoffset: 0; }
-/* a halo keeps the words clear of whatever stands behind them */
-.map-label { font-family: var(--font-sans); font-size: 50px; font-weight: 500; fill: var(--color-text); text-anchor: middle; paint-order: stroke; stroke: rgba(255, 253, 248, 0.92); stroke-width: 14px; stroke-linejoin: round; }
-.map-km { font-size: 44px; font-weight: 400; }
-.map-label--venue { font-size: 56px; fill: #9c3f60; }
+/* names on small paper tags; the venue's is the dark one */
+.map-tag { transform-box: fill-box; transform-origin: center; }
+.map-tag rect { fill: rgb(var(--shade) / 0.16); stroke: rgb(var(--shade) / 0.08); stroke-width: 8; }
+.map-tag rect + rect { fill: #fffdf8; stroke: none; }
+.map-tag text { font-family: var(--font-sans); font-size: 50px; font-weight: 500; fill: var(--color-text); text-anchor: middle; }
+.map-tag .map-km { font-size: 44px; font-weight: 400; }
+.map-tag--venue rect + rect { fill: #74304a; }
+.map-tag--venue text { font-size: 56px; fill: #fff6ee; }
 .map-card-note { display: block; margin-top: 4px; color: var(--color-muted); text-align: center; }
 @media (min-width: 900px) {
-  .map-label { font-size: 34px; stroke-width: 10px; }
-  .map-label--venue { font-size: 40px; }
-  .map-km { font-size: 30px; }
+  .map-tag { transform: scale(0.7); }
 }

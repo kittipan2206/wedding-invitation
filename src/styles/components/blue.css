@@ -28,7 +28,7 @@
 [data-home="non"] #envelope-overlay .env-to { color: #2c3c55; }
 [data-home="non"] .hero-links a { text-decoration-color: rgba(60, 104, 166, 0.45); }
 [data-home="non"] .map-route { stroke: #3c68a6; }
-[data-home="non"] .map-label--venue { fill: #2f5a96; }
+[data-home="non"] .map-tag--venue rect + rect { fill: #2f5a96; }
 [data-home="non"] .rsvp-stamp { color: #3c5d8c; }
 
 [data-home="non"] :is(.btn-submit, .map-btn--navigate, .letter-continue, .share-action-btn--native):hover { background: #26395a; border-color: #26395a; }
