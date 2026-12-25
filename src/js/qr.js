@@ -4,17 +4,17 @@
 // (data: URLs are same-origin).
 import QRCodeStyling from "qr-code-styling";
 
-// The wax seal (same art as the favicon and the envelope's seal) sits in
+// The couple's "&" (the favicon) sits in
 // the centre — the one round thing on a square, letterpress-printed code.
-import sealSvg from "../../public/favicon.svg?raw";
+import markSvg from "../../public/favicon.svg?raw";
 
-const SEAL = `data:image/svg+xml;utf8,${encodeURIComponent(sealSvg)}`;
+const MARK = `data:image/svg+xml;utf8,${encodeURIComponent(markSvg)}`;
 
 // Stationery palette: plum ink printed on the letter's ivory card, finder
-// centres in wax rose. Kept dark-on-light for scanners (see qr.test.js).
+// centres in the ink of the names. Kept dark-on-light for scanners (see qr.test.js).
 export const QR_INK = "#4a3a48";
 export const QR_PAPER = "#fffdf9";
-export const QR_WAX = "#9c4862";
+export const QR_WAX = "#8d3a57";
 
 // Exported separately so unit tests can verify scannability-critical settings
 // without rendering a canvas.
@@ -24,7 +24,7 @@ export function styledQrOptions(data, size) {
     height: size,
     type: "canvas",
     data,
-    image: SEAL,
+    image: MARK,
     margin: Math.round(size * 0.05),
     // Error correction H: the centre seal hides up to 30% of modules
     qrOptions: { errorCorrectionLevel: "H" },

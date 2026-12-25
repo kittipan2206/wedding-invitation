@@ -2,22 +2,11 @@
    LETTER TEXT
    Lives inside .env-letter-content — the envelope's letter card expands
    into the readable letter (see envelope.css .env-letter--open).
-   The reveal is orchestrated by GSAP in envelope.js (typewriter salutation,
-   pen-stroke signature, heart stamp); CSS only holds the resting/hidden
-   states. Tapping the paper completes everything instantly.
+   The reveal is orchestrated by GSAP in envelope.js (the pen writes the
+   salutation and the signature); CSS only holds the resting/hidden states.
+   Tapping the paper completes everything instantly.
    ══════════════════════════════ */
 
-/* Letterhead date, top right — like a real letter */
-.letter-date {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  letter-spacing: 0;
-  color: var(--color-muted);
-  text-align: right;
-  margin-bottom: 10px;
-  opacity: 0;
-  transform: translateY(8px);
-}
 
 .letter-to {
   font-family: var(--font-serif);
@@ -25,31 +14,8 @@
   font-size: clamp(20px, 5vw, 26px);
   color: var(--color-text);
   margin-bottom: 18px;
-  /* Typewriter target — starts empty, stays visible */
-  min-height: 1.4em;
 }
 
-/* Blinking ink caret while the salutation is being typed */
-.letter-to.typing::after {
-  content: "";
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 3px;
-  vertical-align: -0.12em;
-  background: var(--color-text);
-  animation: caretBlink 0.9s steps(1) infinite;
-}
-
-@keyframes caretBlink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
 
 .letter-body {
   font-family: var(--font-sans);
@@ -61,44 +27,19 @@
   transform: translateY(10px);
 }
 
-.letter-sign-row {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 28px;
-}
-
 .letter-sign {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 17px;
   color: var(--color-muted);
-  /* Revealed left-to-right like a pen stroke (GSAP animates the inset) */
-  clip-path: inset(0 100% 0 0);
+  text-align: right; /* where a letter is signed */
+  margin-bottom: 24px;
 }
 
-/* Tiny wax-stamp callback to the seal the guest just cracked */
-.letter-stamp {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  /* a tiny wax dab in the envelope seal's dusty raspberry */
-  background: radial-gradient(circle at 38% 32%, #b8627c, #9c4862 60%, #7e3850);
-  box-shadow:
-    0 1px 2px rgba(60, 20, 35, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.22),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.18);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  opacity: 0;
-}
 
 .letter-continue {
   display: block;
-  margin: 0 auto;
+  width: 100%; /* its edges are the text's */
   min-height: 48px;
   padding: 12px 32px;
   border-radius: 10px;

@@ -798,9 +798,8 @@ footer {
 @media (min-width: 900px) and (min-height: 660px) {
   #envelope-overlay { --big: 1.25; }
   .envelope-body { transform: scale(var(--big)); margin-block: calc((var(--big) - 1) * 124px); }
-  .env-letter--open { width: 540px; padding: 98px 54px 50px; }
+  .env-letter--open { width: 540px; padding: 116px 60px 56px; }
   .env-letter--open .letter-body { font-size: 18px; }
-  .env-letter--open .letter-date { font-size: 14px; }
   .env-letter--open .letter-to { font-size: 36px; }
   .env-letter--open .letter-sign { font-size: 25px; }
 }

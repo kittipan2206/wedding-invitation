@@ -1,17 +1,18 @@
 // Real-3D envelope (three.js) — loaded lazily by main.js only when the
-// envelope will actually play. Same story beats and timing as the CSS
-// envelope in envelope.js (which stays as the fallback):
-//   idle float + tilt (light sweeps the rose-gold foil + glossy wax)
-//   → seal cracks in two → flap swings back → card rises
-//   → card flies out and lands EXACTLY on the DOM letter's rect as blank
-//     paper (unlit shader, same colours/border/shadow) → DOM takes over
+// envelope will actually play. Same story as the CSS envelope in envelope.js
+// (which stays as the fallback):
+//   idle float + tilt (light sweeps the wax and the foil)
+//   → the seal lets go and swings up with the flap, whole
+//   → the letter, folded in half, slides out; light runs along the foil names
+//   → it comes forward, its front falls open and it lies EXACTLY on the DOM
+//     letter's rect (unlit shader, same canvases) → the DOM takes over
 //   → later: dissolve() melts overlay + paper away from the tap point with
 //     a pastel watercolour edge, revealing the page underneath.
 //
 // Art direction: one cotton-paper stock for the whole envelope (a real
 // flap is the same paper as the pocket — colour comes from light, not
-// gradients), die-cut rounded corners, a seamed pocket, real cast shadows
-// between the layers, a stamped wax puddle and pressed rose-gold foil.
+// gradients), die-cut rounded corners, real cast shadows between the layers,
+// a wax seal over a small posy (seal.js) and pressed rose-gold foil.
 //
 // World units = CSS pixels on the z=0 plane (camera distance derived from
 // the fov), so DOM rects map straight into the scene.
@@ -21,10 +22,10 @@ import {
   PerspectiveCamera,
   Group,
   Mesh,
+  BufferAttribute,
+  BufferGeometry,
   PlaneGeometry,
   ShapeGeometry,
-  ExtrudeGeometry,
-  CircleGeometry,
   Shape,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
@@ -39,39 +40,48 @@ import {
   NoColorSpace,
   NeutralToneMapping,
   BackSide,
+  DoubleSide,
   FrontSide,
   Vector2,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import gsap from "gsap";
 import { BLUE, garden } from "./home.js";
-import { FOIL, LETTER_MARGIN, fillCentred } from "./paper.js";
+import { FOIL, LETTER_MARGIN, crestPath, fillCentred } from "./paper.js";
 import { INK_PEN } from "./letter.js";
+import { WAX, createSeal } from "./seal.js";
 
 const W = 280;
 const H = 200;
 // drawn larger than its tap target (`w` px wide), as far as the screen allows
+// (the loader in index.html draws the couple's mark to the same measure)
 const zoom = (w) => Math.min((1.22 * w) / W, (innerWidth - 40) / W);
-const TO_Y = 174; // baseline of the guest's name, clear of the wax seal
+const TO_Y = 176; // baseline of the guest's name, clear of the wax seal
 const FOLD = 0.58; // flap tip / pocket V depth, as a fraction of H
 const CORNER = 5; // die-cut corner radius
 const FOV = 30;
-const MARGIN = LETTER_MARGIN; // px of shadow room around the card quad
+const MARGIN = LETTER_MARGIN; // px of shadow room around the letter
+const SEAL_AT = H * FOLD - 2; // how far down the flap the wax sits
+const POSY_W = 138; // scripts/garden/shots.js `sprig`: 3.5 seal radii tall
+const POSY_H = 92;
 
-// Layer heights — spaced so the key light casts a visible hairline shadow
+// Layer heights: a sheet of paper apart
+const Z_LETTER = 1;
 const Z_POCKET = 2;
-const Z_FLAP = 9;
-const Z_SEAL = 10.5;
+const Z_FLAP = 3.2;
 
-const PAPER = "#f7f2ec"; // warm ivory cotton stock
-const INK = "#2e2a28";
-const MUTED = "#8a7f7a";
-const WAX = BLUE ? 0x33547f : 0x9c4862; // dusty raspberry, or slate blue
+const PAPER = BLUE ? "#f3f4f3" : "#f7f2ec"; // cotton stock: warm ivory, or white beside the blue
 const NAMES = `"Pinyon Script", cursive`; // the couple, as on every page
-const SANS = `"DM Sans", "IBM Plex Sans Thai Looped", sans-serif`;
 const SCRIPT = `"Charm", "Trirong", serif`; // handwritten address (letter hand)
 
-const PARTICLE_COLORS = BLUE ? [0xd6e4f4, 0xa3bfe0, 0x33547f, 0xd9cfe6] : [0xf2d3db, 0xd9a3b3, 0x9c4862, 0xd9cfe6];
+// asked for as soon as this file arrives, so the wax is never seen without its
+// posy, nor the open flap without its flowers
+const picture = (src) => {
+  const img = Object.assign(new Image(), { src: garden(src) });
+  return img.decode().then(() => img, () => null);
+};
+const posyReady = picture("/garden/sprig.webp");
+const linerReady = picture("/garden/liner.webp");
 
 // ── Canvas helpers ────────────────────────────────────────────────────────
 function makeCanvas(w, h, scale = 2) {
@@ -141,24 +151,6 @@ function tex(canvas, color = true) {
   return t;
 }
 
-function heartPath(ctx, cx, cy, s) {
-  // same heart as the SVG seal icon, 24-unit box centred on (cx, cy)
-  ctx.save();
-  ctx.translate(cx - 12 * s, cy - 12 * s);
-  ctx.scale(s, s);
-  ctx.beginPath();
-  ctx.moveTo(12, 20.5);
-  ctx.lineTo(10.7, 19.3);
-  ctx.bezierCurveTo(6, 15.1, 3, 12.3, 3, 8.9);
-  ctx.bezierCurveTo(3, 6.1, 5.2, 4, 7.9, 4);
-  ctx.bezierCurveTo(9.5, 4, 11, 4.7, 12, 5.9);
-  ctx.bezierCurveTo(13, 4.7, 14.5, 4, 16.1, 4);
-  ctx.bezierCurveTo(18.8, 4, 21, 6.1, 21, 8.9);
-  ctx.bezierCurveTo(21, 12.3, 18, 15.1, 13.3, 19.4);
-  ctx.closePath();
-  ctx.restore();
-}
-
 // ShapeGeometry UVs are raw shape coords — normalise to the W×H box
 function boxUVs(geo, w, h, ox = 0, oy = 0) {
   const pos = geo.attributes.position;
@@ -210,13 +202,70 @@ function roundedShape(pts, r) {
   return s;
 }
 
-// ── Paper shader: rounded rect + hairline border + two-layer shadow, unlit
-// so its final frame matches the DOM letter it hands over to ──
+// Paper that turns about its top edge: a strip in rows, so that while it swings
+// its far end can trail behind the way paper does, not like a board.
+// `at` = how far below the fold each row lies, `half(y)` = half its width there
+function hinged(at, half, uvAt, cols = 8) {
+  const rows = at.length - 1;
+  const len = at[rows];
+  const n = at.length * (cols + 1);
+  const pos = new Float32Array(n * 3);
+  const nor = new Float32Array(n * 3);
+  const uv = [];
+  const index = [];
+  for (let j = 0, i = 0; j <= rows; j++)
+    for (let c = 0; c <= cols; c++, i++) {
+      const x = half(at[j]) * ((c / cols) * 2 - 1);
+      pos[i * 3] = x;
+      uv.push(...uvAt(x, at[j]));
+      if (j < rows && c < cols) index.push(i, i + cols + 1, i + cols + 2, i, i + cols + 2, i + 1);
+    }
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
+  geo.setIndex(index);
+  // a = angle at the fold (0 hangs down, π lies folded up), k = how much less
+  // the far end has turned. → where a spot `s` from the fold is, and its angle
+  const spot = (a, k, s) => {
+    const c = k / len;
+    const p = a - c * s;
+    return Math.abs(c) < 1e-5
+      ? { a, y: -s * Math.cos(a), z: s * Math.sin(a) }
+      : { a: p, y: (Math.sin(p) - Math.sin(a)) / c, z: (Math.cos(p) - Math.cos(a)) / c };
+  };
+  const set = (a, k) => {
+    for (let j = 0, i = 0; j <= rows; j++) {
+      const p = spot(a, k, at[j]);
+      for (let c = 0; c <= cols; c++, i++) {
+        pos[i * 3 + 1] = p.y;
+        pos[i * 3 + 2] = p.z;
+        nor[i * 3 + 1] = Math.sin(p.a);
+        nor[i * 3 + 2] = Math.cos(p.a);
+      }
+    }
+    geo.attributes.position.needsUpdate = geo.attributes.normal.needsUpdate = true;
+  };
+  set(0, 0);
+  return { geo, set, spot };
+}
+
 const PAPER_VERT = /* glsl */ `
   varying vec2 vUv;
+  varying float vUp; // how far this spot faces the ceiling
   void main() {
     vUv = uv;
+    vUp = normalize(normalMatrix * normal).y;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+// a premultiplied picture (setLetterPaper): sampled the other way, its see-through
+// edge comes out as a dark line round the sheet
+const PICK_GLSL = /* glsl */ `
+  vec4 pick(sampler2D map, vec2 uv) {
+    vec4 c = texture2D(map, uv);
+    return vec4(c.rgb / max(c.a, 0.004), c.a);
   }
 `;
 
@@ -272,62 +321,59 @@ const BG_GLSL = /* glsl */ `
   }
 `;
 
-const PAPER_FRAG = /* glsl */ `
+// The letter. Unlit: lying open it must match the DOM letter it hands over to,
+// so everything that shades it is gone by then
+const SHEET_FRAG = /* glsl */ `
   varying vec2 vUv;
-  uniform vec2 uSize;
-  uniform float uRadiusPx;
-  uniform float uMix;       // 0 = monogram card face, 1 = blank open letter
-  uniform float uShadow;
-  uniform float uOpacity;
-  uniform float uShade;     // darkening while inside the pocket
-  uniform sampler2D uFace;
-  uniform sampler2D uLetterFace;   // paper.js letterPaper() — same canvases
-  uniform sampler2D uLetterShadow; // the DOM letter draws
-  uniform float uHasLetter;
+  varying float vUp;
+  uniform sampler2D uFace;  // inside: paper.js letterPaper(), what the DOM draws
+  uniform sampler2D uCover; // outside, seen while folded: paper.js letterCover()
+  uniform float uDim;       // still in the envelope's shade
+  uniform float uHang;      // 1 = the front half hangs over the other, 0 = open
+  uniform float uLight;     // how far the light has run along the foil
+  ${PICK_GLSL}
   ${DISSOLVE_GLSL}
-  float sdRR(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + r;
-    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-  }
+  // paper in shade keeps the warmth of the table it lies on
+  vec3 shaded(vec3 c, float s) { return c * mix(vec3(1.0), ${BLUE ? "vec3(0.42, 0.48, 0.60)" : "vec3(0.60, 0.49, 0.43)"}, s); }
   void main() {
-    vec2 full = uSize + 2.0 * ${MARGIN.toFixed(1)};
-    vec2 p = (vUv - 0.5) * full;
-    float d = sdRR(p, uSize * 0.5, uRadiusPx);
-    vec3 shCol = vec3(0.235, 0.157, 0.196); // rgb(60,40,50)
-    // box-shadow: 0 1px 2px rgba(60,40,50,.06), 0 16px 48px rgba(60,40,50,.10)
-    float s1 = 0.06 * (1.0 - smoothstep(-1.0, 1.5, sdRR(p - vec2(0.0, -1.0), uSize * 0.5, uRadiusPx)));
-    float s2 = 0.10 * (1.0 - smoothstep(-24.0, 26.0, sdRR(p - vec2(0.0, -16.0), uSize * 0.5, uRadiusPx)));
-    float sh = (s1 + s2 - s1 * s2) * uShadow;
-    float inside = 1.0 - smoothstep(-0.5, 0.5, d);
-    vec3 closedCol = texture2D(uFace, clamp(p / uSize + 0.5, 0.0, 1.0)).rgb;
-    vec3 openCol = vec3(1.0, 0.992, 0.984); // #fffdfb
-    float fromTop = uSize.y * 0.5 - p.y;
-    if (fromTop < 5.0) {
-      float gx = clamp(p.x / uSize.x + 0.5, 0.0, 1.0);
-      vec3 lav = vec3(0.788, 0.722, 0.910);
-      vec3 wash = gx < 0.5
-        ? mix(vec3(0.976, 0.784, 0.831), lav, gx * 2.0)
-        : mix(lav, vec3(0.722, 0.847, 0.973), gx * 2.0 - 1.0);
-      openCol = mix(openCol, wash, 0.7);
+    vec4 c;
+    if (gl_FrontFacing) {
+      c = pick(uFace, vUv);
+      float up = clamp(vUv.y * 2.0 - 1.0, 0.0, 1.0); // from the crease to the top edge
+      float under = uHang * 0.42 * (1.0 - 0.75 * up) * step(0.5, vUv.y);
+      c.rgb = shaded(c.rgb, under + 0.2 * abs(vUp));
+    } else {
+      vec2 q = vec2(vUv.x, 1.0 - vUv.y * 2.0);
+      c = pick(uCover, q);
+      // foil is the only colour on the ivory. It lies pale in the shade…
+      float foil = smoothstep(0.035, 0.15, max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b));
+      float run = q.x * 0.82 + (1.0 - q.y) * 0.18;
+      vec3 pale = mix(vec3(1.0, 0.992, 0.976), c.rgb, 0.3);
+      vec3 metal = mix(c.rgb, pale, smoothstep(uLight - 0.2, uLight, run));
+      // …until the light runs over it, a glint at its head
+      float head = exp(-pow((run - uLight + 0.1) / 0.06, 2.0));
+      metal = mix(metal, ${BLUE ? "vec3(0.80, 0.88, 0.97)" : "vec3(0.98, 0.85, 0.79)"}, 0.75 * head);
+      c.rgb = shaded(mix(c.rgb, metal, foil), 0.5 * abs(vUp)); // this side turns to the floor
     }
-    // closed card: rounded rect + hairline + SDF shadow (premultiplied)
-    vec3 col = closedCol * (1.0 - uShade);
-    float border = 1.0 - smoothstep(0.0, 1.0, abs(d + 0.5));
-    col = mix(col, vec3(0.314, 0.235, 0.275), border * 0.10);
-    vec4 closedP = vec4(col * inside + shCol * sh * (1.0 - inside), inside + sh * (1.0 - inside));
-    // open letter: the card sheet + its baked shadow
-    vec4 openP = vec4(openCol * inside + shCol * sh * (1.0 - inside), inside + sh * (1.0 - inside));
-    if (uHasLetter > 0.5) {
-      vec4 lf = texture2D(uLetterFace, clamp(p / uSize + 0.5, 0.0, 1.0));
-      vec4 ls = texture2D(uLetterShadow, vUv);
-      openP = vec4(lf.rgb * lf.a + ls.rgb * ls.a * (1.0 - lf.a), lf.a + ls.a * (1.0 - lf.a));
-    }
-    vec4 P = mix(closedP, openP, uMix);
-    float a = P.a;
-    vec3 c = P.rgb / max(a, 1e-4);
-    a *= dissolve(c) * uOpacity;
-    if (a < 0.003) discard; // empty shadow margin must not write depth
-    gl_FragColor = vec4(c, a);
+    c.rgb = shaded(c.rgb, uDim);
+    c.a *= dissolve(c.rgb);
+    if (c.a < 0.003) discard;
+    gl_FragColor = c;
+  }
+`;
+
+// …and the shadow it casts on the table, baked by paper.js as well
+const FALL_FRAG = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uMap;
+  uniform float uAlpha;
+  ${PICK_GLSL}
+  ${DISSOLVE_GLSL}
+  void main() {
+    vec4 c = pick(uMap, vUv);
+    c.a *= uAlpha * dissolve(c.rgb);
+    if (c.a < 0.003) discard;
+    gl_FragColor = c;
   }
 `;
 
@@ -350,16 +396,16 @@ export async function createEnvelopeScene(overlay) {
   const toEl = overlay.querySelector(".env-to");
   const toText =
     toEl && toEl.style.display !== "none" ? toEl.textContent.trim() : "";
-  const cardNames =
-    overlay.querySelector(".env-letter-names")?.textContent || coupleText;
   // Thai glyphs come from Trirong / Plex Thai — load them before painting
   // (after the async web-font stylesheet has declared them)
   await window.__fontsCss;
   await Promise.all([
     document.fonts.load(`400 27px ${NAMES}`, coupleText),
     document.fonts.load(`400 16px ${SCRIPT}`, toText || "ถึง"),
+    document.fonts.load(`italic 400 20px "Cormorant Garamond"`, "&"), // paper.js letterCover
     document.fonts.ready,
   ]).catch(() => {});
+  const posyImg = await posyReady;
 
   let renderer;
   try {
@@ -371,7 +417,7 @@ export async function createEnvelopeScene(overlay) {
   renderer.setPixelRatio(dpr);
   renderer.setClearColor(0x000000, 0);
   // Neutral keeps pastel paper colours true instead of clipping to white
-  // (the unlit card shader skips tone mapping, so it stays DOM-exact)
+  // (the unlit letter skips tone mapping, so it stays DOM-exact)
   renderer.toneMapping = NeutralToneMapping;
   const canvas = renderer.domElement;
   canvas.className = "env3d-canvas";
@@ -400,17 +446,27 @@ export async function createEnvelopeScene(overlay) {
   key.position.set(-150, 230, 420);
   env.add(key);
   env.add(key.target);
-  // follows the tilt — this is what sweeps across the foil and wax
+  // wanders a little and follows the tilt — this is what plays over the wax
   const glint = new PointLight(0xfff1ea, 0.8, 0, 0);
   scene.add(glint);
 
   const disposables = [];
   const track = (x) => (disposables.push(x), x);
+  // a baked shadow, laid between two layers
+  const shade = (c, w, h, x, y, z) => {
+    const m = new Mesh(
+      track(new PlaneGeometry(w, h)),
+      track(new MeshBasicMaterial({ map: track(tex(c)), transparent: true, depthWrite: false })),
+    );
+    m.position.set(x, y, z);
+    env.add(m);
+    return m;
+  };
 
   // ── back panel (the envelope's inside, seen past the open flap) ──
   {
     const { c, ctx } = makeCanvas(W, H);
-    ctx.fillStyle = "#ebe4dd"; // same stock, in the envelope's own shade
+    ctx.fillStyle = BLUE ? "#e2e6ea" : "#ebe4dd"; // same stock, in the envelope's own shade
     ctx.fillRect(0, 0, W, H);
     mottle(ctx, W, H, 11);
     const shape = roundedShape([L(0, 0), L(W, 0), L(W, H), L(0, H)], CORNER);
@@ -421,97 +477,21 @@ export async function createEnvelopeScene(overlay) {
     env.add(back);
   }
 
-  // ── card (monogram face → blank letter) ──
-  const CARD_W = W - 32;
-  const CARD_H = 172;
-  const cardY = H / 2 - 14 - CARD_H / 2;
-  let card;
-  let cardU;
-  {
-    const { c, ctx } = makeCanvas(CARD_W, CARD_H, 3);
-    ctx.fillStyle = "#fffdfb";
-    ctx.fillRect(0, 0, CARD_W, CARD_H);
-    ctx.textAlign = "center";
-    ctx.fillStyle = INK;
-    ctx.font = `400 31px ${NAMES}`;
-    ctx.fillText(cardNames, CARD_W / 2, CARD_H / 2 - 4);
-    ctx.fillStyle = "rgba(156,72,98,0.4)";
-    ctx.fillRect(CARD_W / 2 - 18, CARD_H / 2 + 6, 36, 0.75);
-    ctx.fillStyle = MUTED;
-    ctx.font = `400 9.5px ${SANS}`;
-    ctx.letterSpacing = "2.4px";
-    ctx.fillText("WEDDING INVITATION", CARD_W / 2, CARD_H / 2 + 26);
-    const face = track(tex(c, false)); // sampled raw → exact sRGB like DOM
-    cardU = {
-      uSize: { value: new Vector2(CARD_W, CARD_H) },
-      uRadiusPx: { value: 4 },
-      uMix: { value: 0 },
-      uShadow: { value: 0 },
-      uOpacity: { value: 1 },
-      uShade: { value: 0.035 },
-      uFace: { value: face },
-      uLetterFace: { value: null },
-      uLetterShadow: { value: null },
-      uHasLetter: { value: 0 },
-      uRadius: { value: -1 },
-      uOrigin: { value: new Vector2() },
-      uView: { value: new Vector2() },
-      uDpr: { value: dpr },
-    };
-    const m = track(
-      new ShaderMaterial({
-        uniforms: cardU,
-        vertexShader: PAPER_VERT,
-        fragmentShader: PAPER_FRAG,
-        transparent: true,
-      }),
-    );
-    card = new Mesh(track(new PlaneGeometry(1, 1)), m);
-    card.scale.set(CARD_W + 2 * MARGIN, CARD_H + 2 * MARGIN, 1);
-    card.position.set(0, cardY, 1);
-    env.add(card);
-  }
-
-  // ── front pocket: seamed (bottom flap over side flaps), foil names ──
-  const bottomFlapTop = H * 0.47; // where the bottom flap's curved edge peaks
+  // ── front pocket: plain stock, with the guest's name or the couple's ──
   {
     const { c, ctx } = makeCanvas(W, H, 3);
     ctx.fillStyle = PAPER;
     ctx.fillRect(0, 0, W, H);
     mottle(ctx, W, H, 5);
-    // bottom flap edge: soft shadow under its lip onto the side flaps
-    const lip = new Path2D();
-    lip.moveTo(-2, H + 2);
-    lip.bezierCurveTo(W * 0.18, H * 0.66, W * 0.36, bottomFlapTop, W / 2, bottomFlapTop);
-    lip.bezierCurveTo(W * 0.64, bottomFlapTop, W * 0.82, H * 0.66, W + 2, H + 2);
-    // (shadowBlur, not ctx.filter — canvas filters need iOS 18+)
-    ctx.save();
-    ctx.strokeStyle = "rgba(90,60,70,0.10)";
-    ctx.lineWidth = 3;
-    ctx.shadowColor = "rgba(90,60,70,0.10)";
-    ctx.shadowBlur = 3;
-    ctx.translate(0, -1.2);
-    ctx.stroke(lip);
-    ctx.restore();
-    ctx.strokeStyle = "rgba(255,255,255,0.55)"; // cut edge catching light
-    ctx.lineWidth = 0.6;
-    ctx.stroke(lip);
 
-    // bump: pillow (a card inside) + fibres + seam step + pressed foil
+    // bump: pillow (a letter inside) + fibres + pressed foil
     const bump = makeCanvas(W, H, 2);
     const b = bump.ctx;
-    b.fillStyle = "#7a7a7a";
-    b.fillRect(0, 0, W, H);
     const pg = b.createRadialGradient(W / 2, H * 0.62, 10, W / 2, H * 0.62, W * 0.62);
     pg.addColorStop(0, "#9a9a9a");
     pg.addColorStop(1, "#727272");
     b.fillStyle = pg;
     b.fillRect(0, 0, W, H);
-    b.save();
-    b.clip(lip); // the bottom flap sits one paper-thickness higher
-    b.fillStyle = "rgba(255,255,255,0.10)";
-    b.fillRect(0, 0, W, H);
-    b.restore();
     fibres(b, W, H, 1.2, 7);
 
     // PBR map: G = roughness, B = metalness (three's channel convention)
@@ -548,8 +528,8 @@ export async function createEnvelopeScene(overlay) {
       b.fillText(coupleText, W / 2, textY, W - 40);
     }
 
-    // reaches 5px up under the flap: edge to edge, the names on the card inside
-    // showed through the seam as dark specks
+    // reaches 5px up under the flap: edge to edge, the letter inside showed
+    // through the seam as dark specks
     const shape = roundedShape(
       [L(0, 0), L(W / 2, H * FOLD - 5), L(W, 0), L(W, H), L(0, H)],
       [CORNER, 10, CORNER, CORNER, CORNER],
@@ -572,46 +552,55 @@ export async function createEnvelopeScene(overlay) {
     const pocket = new Mesh(track(boxUVs(new ShapeGeometry(shape, 10), W, H)), m);
     pocket.position.z = Z_POCKET;
     env.add(pocket);
+    // …and the shade its mouth throws on the letter behind it
+    const c2 = softShadow(W, H, 10, 3, "rgba(70,45,45,0.3)", (s) => {
+      s.beginPath();
+      s.moveTo(0, 0);
+      s.lineTo(W / 2, H * FOLD - 7);
+      s.lineTo(W, 0);
+      s.lineTo(W, H);
+      s.lineTo(0, H);
+      s.fill();
+    });
+    shade(c2, W + 20, H + 20, 0, 0.5, Z_POCKET - 0.3);
   }
 
-  // ── flap: same stock + patterned liner, hinged on the top edge ──
+  // ── flap: same stock + patterned liner, turning on the top edge ──
   const flap = new Group();
-  flap.position.set(0, H / 2, Z_FLAP);
+  flap.position.y = H / 2;
+  env.add(flap);
+  // It reaches past the pocket's V, and its blunt point past the middle of the
+  // wax: from behind, the liner leaves only a rim of the wax showing
+  const FH = 132;
+  const BLUNT = [14.55, 13.7]; // where the rounding of the point begins: half its width, and how far up
+  const FL = FH - BLUNT[1] / 2;
+  const flapPaper = hinged(
+    // rows close together at the rounded corners and towards the tip
+    [0, 0.6, 1.8, ...Array.from({ length: 28 }, (_, j) => FL * Math.sin((((j + 1) / 28) * Math.PI) / 2))],
+    (s) =>
+      s < FH - BLUNT[1]
+        ? Math.min((W / 2) * (1 - s / FH), W / 2 - CORNER + Math.sqrt(CORNER ** 2 - Math.max(0, CORNER - s) ** 2))
+        : BLUNT[0] * Math.sqrt(Math.max(0, (2 * (FH - s)) / BLUNT[1] - 1)),
+    (x, s) => [x / W + 0.5, 1 - s / FL],
+  );
   let linerMat;
   {
-    const fh = H * FOLD;
-    const tri = roundedShape(
-      [
-        [-W / 2, 0],
-        [W / 2, 0],
-        [0, -fh],
-      ],
-      [CORNER, CORNER, 14],
-    );
-    const geo = track(boxUVs(new ShapeGeometry(tri, 10), W, fh, 0, -fh * 0.5));
-
-    const front = makeCanvas(W, fh, 3);
+    const front = makeCanvas(W, FL, 3);
     front.ctx.fillStyle = PAPER;
-    front.ctx.fillRect(0, 0, W, fh);
-    mottle(front.ctx, W, fh, 9);
+    front.ctx.fillRect(0, 0, W, FL);
+    mottle(front.ctx, W, FL, 9);
     // cut edge catching the light along both diagonals
     front.ctx.strokeStyle = "rgba(255,255,255,0.6)";
     front.ctx.lineWidth = 0.7;
     front.ctx.beginPath();
     front.ctx.moveTo(1, 0.5);
-    front.ctx.lineTo(W / 2, fh - 1);
+    front.ctx.lineTo(W / 2, FH - 1);
     front.ctx.lineTo(W - 1, 0.5);
     front.ctx.stroke();
-    const fb = makeCanvas(W, fh, 2);
+    const fb = makeCanvas(W, FL, 2);
     fb.ctx.fillStyle = "#808080";
-    fb.ctx.fillRect(0, 0, W, fh);
-    // gentle curl: the flap bows slightly away from the fold
-    const cg = fb.ctx.createLinearGradient(0, 0, 0, fh);
-    cg.addColorStop(0, "#747474");
-    cg.addColorStop(1, "#8e8e8e");
-    fb.ctx.fillStyle = cg;
-    fb.ctx.fillRect(0, 0, W, fh);
-    fibres(fb.ctx, W, fh, 1.2, 13);
+    fb.ctx.fillRect(0, 0, W, FL);
+    fibres(fb.ctx, W, FL, 1.2, 13);
     const fm = track(
       new MeshPhysicalMaterial({
         map: track(tex(front.c)),
@@ -624,19 +613,17 @@ export async function createEnvelopeScene(overlay) {
         sheenColor: 0xffffff,
       }),
     );
-    const flapFront = new Mesh(geo, fm);
-    flap.add(flapFront);
 
     // liner: lilac tissue printed with fine ivory florets
-    const liner = makeCanvas(W, fh, 3);
+    const liner = makeCanvas(W, FL, 3);
     const lc = liner.ctx;
     lc.fillStyle = BLUE ? "#d3e0ef" : "#ddd3e6";
-    lc.fillRect(0, 0, W, fh);
+    lc.fillRect(0, 0, W, FL);
     lc.strokeStyle = "rgba(255,253,250,0.75)";
     lc.fillStyle = "rgba(255,253,250,0.75)";
     lc.lineWidth = 0.5;
     const step = 18;
-    for (let row = 0, y = 6; y < fh + step; y += step * 0.866, row++) {
+    for (let row = 0, y = 6; y < FL + step; y += step * 0.866, row++) {
       for (let x = row % 2 ? step / 2 : 0; x < W + step; x += step) {
         for (let k = 0; k < 5; k++) {
           const a = (k / 5) * Math.PI * 2 + row;
@@ -669,198 +656,148 @@ export async function createEnvelopeScene(overlay) {
     linerMat.emissiveMap = linerMat.map;
     linerMat.color.setScalar(0.34);
     // printed flowers — drawn over the plain florets once they arrive
-    const print = new Image();
-    print.onload = () => {
-      const k = W / print.width;
-      lc.drawImage(print, 0, 0, W, print.height * k);
+    linerReady.then((print) => {
+      if (!print) return;
+      const k = Math.max(W / print.width, FL / print.height);
+      lc.drawImage(print, (W - print.width * k) / 2, 0, print.width * k, print.height * k);
       linerMat.map.needsUpdate = true;
-    };
-    print.src = garden("/garden/liner.webp");
-    const flapLiner = new Mesh(geo, linerMat);
-    flap.add(flapLiner);
+    });
+    track(flapPaper.geo);
+    flap.add(new Mesh(flapPaper.geo, fm), new Mesh(flapPaper.geo, linerMat));
   }
-  env.add(flap);
 
-  // Baked shadow the closed flap casts on the pocket (fades as it opens)
-  let flapShadowMat;
-  {
-    const fh = H * FOLD;
-    const pad = 16;
-    const c = softShadow(W, fh, pad, 5, "rgba(60,40,45,0.18)", (ctx) => {
-      ctx.beginPath();
-      ctx.moveTo(4, 0);
-      ctx.lineTo(W - 4, 0);
-      ctx.lineTo(W / 2, fh - 2);
-      ctx.closePath();
+  // Baked shadows of the closed flap on the pocket: a tight one that says how
+  // close the paper lies, a wide one that says it is lifting
+  const flapShades = [[3, 0.3, 1.2], [9, 0.2, 5]].map(([blur, dark, drop], i) => {
+    const pad = blur * 3;
+    const c = softShadow(W, FH, pad, blur, `rgba(80,52,58,${dark})`, (ctx) => {
+      ctx.moveTo(3, 0);
+      ctx.lineTo(W - 3, 0);
+      ctx.lineTo(W / 2 + BLUNT[0], FH - BLUNT[1]);
+      ctx.quadraticCurveTo(W / 2, FH, W / 2 - BLUNT[0], FH - BLUNT[1]);
       ctx.fill();
     });
-    flapShadowMat = track(
-      new MeshBasicMaterial({ map: track(tex(c)), transparent: true, depthWrite: false }),
-    );
-    const m = new Mesh(track(new PlaneGeometry(W + pad * 2, fh + pad * 2)), flapShadowMat);
-    m.position.set(1, H / 2 - fh / 2 - 2, Z_POCKET + 0.3);
-    env.add(m);
+    return shade(c, W + pad * 2, FH + pad * 2, 0, H / 2 - FH / 2 - drop, Z_POCKET + 0.2 + i * 0.2);
+  });
+
+  // ── what holds it shut: a little posy under pearl wax, both on the flap ──
+  const held = new Group();
+  flap.add(held);
+  const crest = new Path2D(crestPath());
+  const seal = createSeal({ color: BLUE ? WAX.blue : WAX.rose, letter: (ctx) => ctx.fill(crest) });
+  seal.position.z = 0.6;
+  seal.rotation.z = -0.1; // pressed by hand, never perfectly square
+  held.add(seal);
+  track(seal);
+  if (posyImg) {
+    const t = tex(posyImg);
+    t.needsUpdate = true;
+    const m = new MeshBasicMaterial({ map: track(t), transparent: true, depthWrite: false, toneMapped: false, side: DoubleSide, forceSinglePass: true });
+    const posy = new Mesh(track(new PlaneGeometry(POSY_W, POSY_H)), track(m));
+    posy.position.z = 0.4;
+    held.add(posy);
+  }
+  let heldShade;
+  {
+    const pad = 12;
+    const c = softShadow(POSY_W, POSY_H, pad, 2.6, BLUE ? "rgba(35,45,70,0.42)" : "rgba(78,44,44,0.42)", (ctx) => {
+      if (posyImg) ctx.drawImage(posyImg, 0, 0, POSY_W, POSY_H);
+      ctx.beginPath();
+      ctx.arc(POSY_W / 2, POSY_H / 2, 25, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    heldShade = shade(c, POSY_W + pad * 2, POSY_H + pad * 2, 1.6, H / 2 - SEAL_AT - 2.6, Z_FLAP + 0.2);
   }
 
-  // ── wax seal: irregular puddle with a stamped disc + raised heart, split
-  // along a jagged crack (halves swap in at the tap) ──
-  const R = 21;
-  const seal = new Group();
-  const [sx, sy] = L(W / 2, H * FOLD - 2);
-  seal.position.set(sx, sy, Z_SEAL);
-  const sealHalves = [];
-  let sealMat;
-  let sealWhole;
-  {
-    const r = rng(42);
-    const ph = [r() * 6, r() * 6, r() * 6, r() * 6];
-    // low-frequency lobes = poured wax; high = the squashed rim
-    const rad = (a) =>
-      R *
-      (1 +
-        0.07 * Math.sin(2 * a + ph[0]) +
-        0.05 * Math.sin(3 * a + ph[1]) +
-        0.025 * Math.sin(7 * a + ph[2]) +
-        0.012 * Math.sin(13 * a + ph[3]));
+  const smooth = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  // a = how far the flap has turned (π = folded right up), k = how far its tip trails
+  const swing = { a: 0, k: 0 };
+  function setFlap() {
+    const { a } = swing;
+    const k = Math.min(swing.k, 0.85 * a); // or the tip would bend into the pocket
+    const half = a / Math.PI;
+    flapPaper.set(a, k);
+    const at = flapPaper.spot(a, k, SEAL_AT);
+    held.position.set(0, at.y, at.z);
+    held.rotation.x = -at.a;
+    // past upright it drops behind the letter's layer, so the letter rises in front
+    flap.position.z = Z_FLAP - (Z_FLAP + 0.6) * smooth(0.5, 0.75, half);
+    flapShades[0].material.opacity = 1 - smooth(0, 0.14, half);
+    flapShades[1].material.opacity = 1 - smooth(0.12, 0.5, half);
+    flapShades[1].position.y = H / 2 - FH / 2 - 5 - 26 * smooth(0, 0.5, half);
+    heldShade.material.opacity = 1 - smooth(0, 0.1, half);
+    linerMat.color.setScalar(0.34 + 0.12 * smooth(0.5, 1, half));
+  }
+  setFlap();
 
-    const S = 64; // bump canvas box covers [-32, 32]
-    const bump = makeCanvas(S, S, 4);
-    const bc = bump.ctx;
-    bc.translate(S / 2, S / 2);
-    // overflowed rim: high and lumpy
-    bc.fillStyle = "#c8c8c8";
-    bc.fillRect(-S, -S, S * 2, S * 2);
-    for (let i = 0; i < 40; i++) {
-      const a = r() * Math.PI * 2;
-      const rr = rad(a) * (0.78 + r() * 0.2);
-      const g = bc.createRadialGradient(
-        Math.cos(a) * rr,
-        Math.sin(a) * rr,
-        0,
-        Math.cos(a) * rr,
-        Math.sin(a) * rr,
-        4,
-      );
-      g.addColorStop(0, r() > 0.5 ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.2)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      bc.fillStyle = g;
-      bc.fillRect(-S, -S, S * 2, S * 2);
-    }
-    // stamped disc: pressed flat and lower, with a soft shoulder
-    bc.shadowColor = "#6a6a6a";
-    bc.shadowBlur = 3;
-    bc.fillStyle = "#6a6a6a";
-    bc.beginPath();
-    bc.arc(0, 0, 14.5, 0, Math.PI * 2);
-    bc.fill();
-    bc.shadowBlur = 0;
-    // engraved border ring + raised heart (the seal die is engraved, so the
-    // design stands up out of the wax)
-    bc.strokeStyle = "#8a8a8a";
-    bc.lineWidth = 0.9;
-    bc.beginPath();
-    bc.arc(0, 0, 12.3, 0, Math.PI * 2);
-    bc.stroke();
-    bc.fillStyle = "#8a8a8a";
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2;
-      bc.beginPath();
-      bc.arc(Math.cos(a) * 10.6, Math.sin(a) * 10.6, 0.45, 0, Math.PI * 2);
-      bc.fill();
-    }
-    bc.shadowColor = "#b4b4b4";
-    bc.shadowBlur = 1.5;
-    bc.fillStyle = "#b4b4b4";
-    heartPath(bc, 0, 0.8, 0.62);
-    bc.fill();
-    const bumpTex = track(tex(bump.c, false));
-    // extrude caps use shape coords as UVs: map [-32, 32] → [0, 1]
-    bumpTex.repeat.set(1 / S, 1 / S);
-    bumpTex.offset.set(0.5, 0.5);
-
-    sealMat = track(
-      new MeshPhysicalMaterial({
-        color: WAX,
-        roughness: 0.48,
-        clearcoat: 0.7,
-        clearcoatRoughness: 0.35,
-        sheen: 0.4,
-        sheenRoughness: 0.5,
-        sheenColor: BLUE ? 0x7f9cc4 : 0xd98aa0,
-        bumpMap: bumpTex,
-        bumpScale: 3,
+  // ── the letter, folded in half with the couple's names outwards. It is the
+  // very sheet the guest is about to read (setLetterPaper) ──
+  const melt = {
+    uRadius: { value: -1 },
+    uOrigin: { value: new Vector2() },
+    uView: { value: new Vector2() },
+    uDpr: { value: dpr },
+  };
+  const sheetU = {
+    ...melt,
+    uFace: { value: null },
+    uCover: { value: null },
+    uDim: { value: 0.14 },
+    uHang: { value: 1 },
+    uLight: { value: -0.3 },
+  };
+  const fallU = { ...melt, uMap: { value: null }, uAlpha: { value: 0 } };
+  const sheetMat = track(
+    new ShaderMaterial({
+      uniforms: sheetU,
+      vertexShader: PAPER_VERT,
+      fragmentShader: SHEET_FRAG,
+      transparent: true,
+      side: DoubleSide,
+    }),
+  );
+  const letter = new Group(); // the crease lies on its origin
+  const upper = new Mesh(track(new PlaneGeometry(1, 0.5)), sheetMat);
+  const lower = new Mesh(new BufferGeometry(), sheetMat);
+  const fall = new Mesh(
+    track(new PlaneGeometry(1, 1)),
+    track(
+      new ShaderMaterial({
+        uniforms: fallU,
+        vertexShader: PAPER_VERT,
+        fragmentShader: FALL_FRAG,
         transparent: true,
+        depthTest: false,
+        depthWrite: false,
       }),
-    );
-
-    const ex = {
-      depth: 1.2,
-      bevelEnabled: true,
-      bevelThickness: 2.6,
-      bevelSize: 2.4,
-      bevelSegments: 6,
-      curveSegments: 8,
-    };
-    const outline = (from, to, steps) => {
-      const pts = [];
-      for (let i = 0; i <= steps; i++) {
-        const a = from + ((to - from) * i) / steps;
-        pts.push([Math.cos(a) * rad(a), Math.sin(a) * rad(a)]);
-      }
-      return pts;
-    };
-    const poly = (pts) => {
-      const s = new Shape();
-      pts.forEach((p, i) => (i ? s.lineTo(...p) : s.moveTo(...p)));
-      s.closePath();
-      return s;
-    };
-    const crack = [];
-    for (let i = 0; i <= 7; i++) {
-      const y = R - (2 * R * i) / 7;
-      crack.push([i === 0 || i === 7 ? 0 : (r() - 0.5) * 7, y]);
-    }
-    crack[0][1] = rad(Math.PI / 2);
-    crack[7][1] = -rad(-Math.PI / 2);
-    const left = poly([...outline(Math.PI / 2, (3 * Math.PI) / 2, 32), ...crack.slice().reverse()]);
-    const right = poly([...outline(-Math.PI / 2, Math.PI / 2, 32), ...crack]);
-    [left, right].forEach((shape) => {
-      const m = new Mesh(track(new ExtrudeGeometry(shape, ex)), sealMat);
-      m.visible = false;
-      seal.add(m);
-      sealHalves.push(m);
-    });
-    sealWhole = new Mesh(
-      track(new ExtrudeGeometry(poly(outline(0, Math.PI * 2, 72)), ex)),
-      sealMat,
-    );
-    seal.add(sealWhole);
-    seal.rotation.z = -0.12; // hand-pressed, never perfectly square
-  }
-  env.add(seal);
-
-  // Baked shadow under the wax, on the flap
-  let sealShadowMat;
+    ),
+  );
   {
-    const pad = 14;
-    const d = R * 2 + 8;
-    const c = softShadow(d, d, pad, 3, BLUE ? "rgba(20,35,60,0.45)" : "rgba(50,20,30,0.45)", (ctx) => {
-      ctx.beginPath();
-      ctx.arc(d / 2, d / 2, R + 1, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    sealShadowMat = track(
-      new MeshBasicMaterial({ map: track(tex(c)), transparent: true, depthWrite: false }),
-    );
-    const m = new Mesh(track(new PlaneGeometry(d + pad * 2, d + pad * 2)), sealShadowMat);
-    m.position.set(sx + 1.5, sy - 2.5, Z_FLAP + 0.3);
-    env.add(m);
+    const uv = upper.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 0.5 + uv.getY(i) / 2);
+  }
+  letter.add(fall, upper, lower);
+  letter.visible = false;
+  env.add(letter);
+  const size = { w: 1, h: 1 };
+  let halfSheet;
+  const fold = { a: Math.PI, k: 0 }; // as the flap: π = still folded, 0 = open
+  function setFold() {
+    halfSheet.set(fold.a, fold.k);
+    const hang = smooth(0.12, 0.8, fold.a / Math.PI);
+    sheetU.uHang.value = hang;
+    lower.position.z = 0.5 * hang;
+    const below = Math.max(0, -halfSheet.spot(fold.a, fold.k, size.h / 2).y);
+    fall.scale.set(size.w + 2 * MARGIN, (size.h + 2 * MARGIN) * (0.5 + below / size.h), 1);
+    fall.position.y = (size.h / 2 - below) / 2;
   }
 
-  // Soft ambient shadow on the table (the shadow map handles the crisp
-  // shadows between layers; this is the big diffuse one)
-  let shadowMat;
-  let contactShadow;
+  // Soft ambient shadow on the table, and a tight one hugging the paper's edge
+  let ambient;
+  let contact;
   {
     const { c, ctx } = makeCanvas(256, 128, 1);
     ctx.scale(2, 1); // ellipse: circle in a 128×128 box stretched wide
@@ -870,39 +807,21 @@ export async function createEnvelopeScene(overlay) {
     g.addColorStop(1, "rgba(70,45,55,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
-    shadowMat = track(
-      new MeshBasicMaterial({ map: track(tex(c)), transparent: true, depthWrite: false }),
-    );
-    const s = new Mesh(track(new PlaneGeometry(W * 1.35, H * 0.95)), shadowMat);
-    s.position.set(8, -22, -30);
-    env.add(s);
-    // tight contact shadow hugging the paper's edge — defines the silhouette
+    ambient = shade(c, W * 1.35, H * 0.95, 8, -22, -30);
     const cs = softShadow(W, H, 20, 5, "rgba(60,40,45,0.32)", (ctx) => {
       ctx.beginPath();
       ctx.roundRect(0, 0, W, H, CORNER);
       ctx.fill();
     });
-    const contactMat = track(
-      new MeshBasicMaterial({ map: track(tex(cs)), transparent: true, depthWrite: false }),
-    );
-    const contact = new Mesh(track(new PlaneGeometry(W + 40, H + 40)), contactMat);
-    contact.position.set(1.5, -3, -2);
-    contactShadow = contact;
-    env.add(contact);
+    contact = shade(cs, W + 40, H + 40, 1.5, -3, -2);
   }
 
   // dissolve background quad (only visible during dissolve)
-  const bgU = {
-    uRadius: { value: -1 },
-    uOrigin: { value: new Vector2() },
-    uView: { value: new Vector2() },
-    uDpr: { value: dpr },
-  };
   const bg = new Mesh(
     track(new PlaneGeometry(1, 1)),
     track(
       new ShaderMaterial({
-        uniforms: bgU,
+        uniforms: melt,
         vertexShader: PAPER_VERT,
         fragmentShader: BG_FRAG,
         transparent: true,
@@ -920,6 +839,7 @@ export async function createEnvelopeScene(overlay) {
   let vw = 0;
   let vh = 0;
   let top = 0; // of the overlay, in the window (above it when edge to edge)
+  let eye = 0; // how far away the camera stands
   const home = { x: 0, y: 0 };
   function layout() {
     vw = overlay.clientWidth;
@@ -927,39 +847,47 @@ export async function createEnvelopeScene(overlay) {
     top = overlay.getBoundingClientRect().top;
     renderer.setSize(vw, vh, false);
     camera.aspect = vw / vh;
-    camera.position.set(0, 0, vh / 2 / Math.tan(((FOV / 2) * Math.PI) / 180));
+    eye = vh / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);
+    camera.position.set(0, 0, eye);
     camera.updateProjectionMatrix();
     const r = body.getBoundingClientRect();
     home.x = r.left + r.width / 2 - vw / 2;
     home.y = vh / 2 - (r.top - top + r.height / 2);
     bg.scale.set(vw, vh, 1);
-    [cardU, bgU].forEach((u) => u.uView.value.set(vw, vh));
+    melt.uView.value.set(vw, vh);
     env.scale.setScalar(zoom(r.width));
   }
   layout();
   const watch = new ResizeObserver(layout);
   watch.observe(overlay);
+  // where a DOM rect's middle lies in the scene
+  const middle = (r) => ({
+    x: r.left + r.width / 2 - vw / 2,
+    y: vh / 2 - (r.top - top + r.height / 2),
+  });
 
   // ── render loop + idle life ──
-  let idle = true;
   let paused = false;
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-  const idleLift = { v: 1 };
+  const alive = { v: 1 }; // 1 = floating, 0 = held still
+  const shift = { x: 0, y: 0, z: 0 }; // the envelope's own way through the opening
+  const press = { v: 0 };
   let raf = 0;
   const t0 = performance.now();
   function frame(now) {
     const t = (now - t0) / 1000;
     tilt.x += (tilt.tx - tilt.x) * 0.08;
     tilt.y += (tilt.ty - tilt.y) * 0.08;
-    const float = Math.sin(t * 1.4) * 4 * idleLift.v;
-    env.position.x = home.x;
-    env.position.y = home.y + float;
+    env.position.x = home.x + shift.x;
+    env.position.y = home.y + shift.y + Math.sin(t * 1.4) * 4 * alive.v;
+    env.position.z = shift.z - 16 * press.v;
+    held.scale.setScalar(1 - 0.045 * press.v);
     // faces the pointer: right → turns right, up → tips up (top recedes)
-    env.rotation.y = tilt.x * 0.22 + Math.sin(t * 0.55) * 0.02 * idleLift.v;
-    env.rotation.x = tilt.y * 0.18 + Math.cos(t * 0.45) * 0.015 * idleLift.v;
-    // light hangs up-left of the viewer; tilting sweeps the highlight
+    env.rotation.y = tilt.x * 0.22 + Math.sin(t * 0.55) * 0.02 * alive.v;
+    env.rotation.x = tilt.y * 0.18 + Math.cos(t * 0.45) * 0.015 * alive.v;
+    // light hangs up-left of the viewer; it drifts, and tilting sweeps it
     glint.position.set(
-      home.x - 90 - tilt.x * 260,
+      home.x - 90 - tilt.x * 260 + Math.sin(t * 0.8) * 150 * alive.v,
       home.y + 150 + tilt.y * 220,
       300,
     );
@@ -967,23 +895,16 @@ export async function createEnvelopeScene(overlay) {
     raf = requestAnimationFrame(frame);
   }
 
-  const envMats = [];
-  env.traverse((o) => {
-    if (!o.isMesh || o === card) return;
-    if (o.material === shadowMat || o.material === sealMat) return;
-    if (o === contactShadow) return;
-    if (o.material === flapShadowMat || o.material === sealShadowMat) return;
-    if (!envMats.includes(o.material)) envMats.push(o.material);
-  });
-  // transparent from the start — flipping it during the fade would
-  // recompile shaders mid-animation
-  envMats.forEach((m) => (m.transparent = true));
-  layout();
+  // The first picture is the slow one: every texture goes to the graphics chip
+  // (a third of a second on an iPhone). It is drawn here, behind the loader,
+  // not while the "&" is on its way to the wax
   renderer.compile(scene, camera);
-
+  await Promise.race([linerReady, new Promise((r) => setTimeout(r, 100))]);
   overlay.appendChild(canvas);
   overlay.classList.add("env3d");
-  raf = requestAnimationFrame(frame);
+  frame(performance.now());
+  const gl = renderer.getContext();
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // answers once the chip is done
 
   // ── API ──
   function setTilt(nx, ny) {
@@ -991,138 +912,90 @@ export async function createEnvelopeScene(overlay) {
     tilt.ty = Math.max(-1, Math.min(1, ny));
   }
 
-  function burst() {
-    const geo = track(new CircleGeometry(1, 10));
-    for (let i = 0; i < 12; i++) {
-      const m = new MeshBasicMaterial({
-        color: PARTICLE_COLORS[i % PARTICLE_COLORS.length],
-        transparent: true,
-      });
-      const p = new Mesh(geo, m);
-      // wax chips: small, slightly irregular
-      p.scale.set(1.4 + Math.random() * 1.6, 1 + Math.random() * 1.2, 1);
-      p.rotation.z = Math.random() * Math.PI;
-      p.position.set(sx, sy, Z_SEAL + 4);
-      env.add(p);
-      const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.5;
-      const d = 30 + Math.random() * 30;
-      gsap.to(p.position, {
-        x: sx + Math.cos(a) * d,
-        y: sy + Math.sin(a) * d - 10,
-        z: Z_SEAL + 4 + Math.random() * 24,
-        duration: 0.6 + Math.random() * 0.25,
-        ease: "power2.out",
-      });
-      gsap.to(m, {
-        opacity: 0,
-        duration: 0.7,
-        ease: "power1.in",
-        onComplete: () => {
-          env.remove(p);
-          m.dispose();
-        },
-      });
-    }
+  // The loader hands over: the envelope comes up under the couple's mark, and
+  // only starts to float once that has become the seal
+  function enter() {
+    gsap.from(shift, { y: -34, z: -70, duration: 0.8, ease: "power3.out" });
+    gsap.fromTo(alive, { v: 0 }, { v: 1, duration: 1.6, delay: 0.8, ease: "sine.inOut" });
   }
 
-  // Plays the opening; resolves once the card sits flat on `target`
-  // (a DOMRect of the open letter) looking exactly like the blank letter.
+  // Plays the opening; resolves once the letter lies open on `target` (a
+  // DOMRect of the DOM letter) looking exactly like it.
   function open(target) {
-    idle = false;
+    gsap.killTweensOf([shift, alive]);
+    const z = env.scale.x;
+    letter.visible = true;
+    // clear of the pocket's shoulders before it comes forward
+    const out = H / 2 - 10;
+    // and the whole of it stays on a short screen
+    const roof = vh / 2 - 12 - home.y - (out + (size.h / 2) * letter.scale.x) * z;
     return new Promise((resolve) => {
-      const tl = gsap.timeline({ onComplete: resolve }).timeScale(1.2);
-      const [lh, rh] = sealHalves;
-      tl.to(tilt, { tx: 0, ty: 0, duration: 0.3 }, 0)
-        .to(idleLift, { v: 0, duration: 0.4 }, 0)
-        // seal cracks in two and drops away
-        .to(seal.scale, { x: 1.12, y: 1.12, z: 1.12, duration: 0.16, ease: "power2.out" }, 0)
-        .add(burst, 0.16)
-        .call(
-          () => {
-            sealWhole.visible = false;
-            sealHalves.forEach((h) => (h.visible = true));
+      gsap
+        .timeline({
+          onUpdate: () => (setFlap(), setFold()),
+          onComplete: () => {
+            env.visible = false; // it lies behind the open letter by now
+            resolve();
           },
-          null,
-          0.17,
-        )
-        .to(lh.position, { x: -8, y: -5, z: 5, duration: 0.45, ease: "power2.out" }, 0.18)
-        .to(rh.position, { x: 8, y: -3, z: 5, duration: 0.45, ease: "power2.out" }, 0.18)
-        .to(lh.rotation, { z: 0.4, y: -0.55, duration: 0.45 }, 0.18)
-        .to(rh.rotation, { z: -0.35, y: 0.55, duration: 0.45 }, 0.18)
-        .to(seal.scale, { x: 0, y: 0, z: 0, duration: 0.3, ease: "back.in(1.8)" }, 0.36)
-        .to(sealMat, { opacity: 0, duration: 0.25 }, 0.4)
-        .to(sealShadowMat, { opacity: 0, duration: 0.2 }, 0.18)
-        .to(flapShadowMat, { opacity: 0, duration: 0.3, ease: "power1.out" }, 0.45)
-        // flap swings toward the viewer, over the top and settles tilted
-        // back behind the envelope plane (so the rising card passes in front)
-        .to(flap.rotation, { x: -Math.PI * 1.1, duration: 1.15, ease: "back.out(1.3)" }, 0.45)
-        // past vertical the flap drops behind the card layer, so the
-        // rising card passes in front of the hinge (no hard cut line)
-        .set(flap.position, { z: -0.6 }, 0.82)
-        .to(linerMat.color, { r: 0.46, g: 0.46, b: 0.46, duration: 0.7, ease: "power1.out" }, 0.85)
-        // card rises out of the pocket
-        .to(card.position, { y: cardY + 132, duration: 1.0, ease: "back.out(1.1)" }, 1.15)
-        .to(cardU.uShade, { value: 0, duration: 0.8 }, 1.15)
-        .call(liftOff, null, 2.35)
-        .add(fly(target), 2.35);
+        })
+        .to(tilt, { tx: 0, ty: 0, duration: 0.3 }, 0)
+        .to(alive, { v: 0, duration: 0.4 }, 0)
+        // a thumb on the wax, and it lets go of the pocket
+        .to(press, { v: 1, duration: 0.11, ease: "power2.out" }, 0)
+        .to(press, { v: 0, duration: 0.32, ease: "power2.out" }, 0.11)
+        // the flap goes over with everything on it; the tip trails, runs on, settles
+        .to(swing, { a: Math.PI * 1.07, duration: 1, ease: "sine.inOut" }, 0.1)
+        .to(swing, { k: 0.95, duration: 0.42, ease: "sine.inOut" }, 0.13)
+        .to(swing, { k: -0.24, duration: 0.46, ease: "sine.inOut" }, 0.55)
+        .to(swing, { k: 0.08, duration: 0.5, ease: "sine.inOut" }, 1.01)
+        // the letter is drawn out while the envelope sinks to make room
+        .to(letter.position, { y: out, duration: 0.92, ease: "power2.inOut" }, 0.8)
+        .to(shift, { x: 0, y: Math.min(-46 * z, roof), z: 0, duration: 1.3, ease: "sine.inOut" }, 0.4)
+        .to(sheetU.uDim, { value: 0, duration: 0.7, ease: "none" }, 0.95)
+        .to(sheetU.uLight, { value: 1.4, duration: 1.05, ease: "sine.inOut" }, 1.15)
+        .call(liftOff, null, 1.72)
+        .add(fly(target), 1.72);
     });
   }
 
   function liftOff() {
-    scene.attach(card); // keep world transform, now free of the envelope
-    card.material.depthTest = false;
-    card.renderOrder = 10;
+    scene.attach(letter); // keep world transform, now free of the envelope
+    sheetMat.depthTest = false;
+    [fall, upper, lower].forEach((m, i) => (m.renderOrder = 9 + i));
   }
 
-  // Card leaves the envelope and lands on the DOM letter rect
+  // The letter comes forward and its front half falls open; the envelope goes
+  // behind it, until the open sheet covers it
   function fly(target) {
-    const tx = target.left + target.width / 2 - vw / 2;
-    const ty = vh / 2 - (target.top - top + target.height / 2);
-    const size = { w: CARD_W * env.scale.x, h: CARD_H * env.scale.x };
-    const syncScale = () => {
-      cardU.uSize.value.set(size.w, size.h);
-      card.scale.set(size.w + 2 * MARGIN, size.h + 2 * MARGIN, 1);
-    };
-    const D = 0.95;
-    const f = gsap.timeline();
-    f.to(card.position, { x: tx, y: ty, z: 0, duration: D, ease: "power3.inOut" }, 0)
-      .to(card.rotation, { x: 0, z: 0, duration: D, ease: "power3.inOut" }, 0)
-      // a small lift-and-turn mid-flight so it reads as a held card
-      .to(card.rotation, { y: -0.28, duration: D * 0.45, ease: "sine.out" }, 0)
-      .to(card.rotation, { y: 0, duration: D * 0.55, ease: "sine.inOut" }, D * 0.45)
-      .to(size, { w: target.width, h: target.height, duration: D, ease: "power3.inOut", onUpdate: syncScale }, 0)
-      .to(cardU.uRadiusPx, { value: 1.5, duration: D, ease: "power3.inOut" }, 0)
-      .to(cardU.uMix, { value: 1, duration: D * 0.6, ease: "power1.inOut" }, D * 0.15)
-      .to(cardU.uShadow, { value: 1, duration: D, ease: "power2.out" }, 0)
-      // the emptied envelope bows out beneath
-      .to(env.position, { z: -260, duration: 0.85, ease: "power2.inOut" }, 0)
-      .to(home, { y: home.y - 60, duration: 0.85, ease: "power2.inOut" }, 0)
-      .to([shadowMat, contactShadow.material], { opacity: 0, duration: 0.5 }, 0);
-    envMats.forEach((m) =>
-      f.to(m, { opacity: 0, duration: 0.7, ease: "power1.in" }, 0.1),
-    );
-    return f;
+    const to = middle(target);
+    const z = env.scale.x;
+    const D = 0.86;
+    // with its flap up, posy and all, it is 350 tall and its middle 74 above the pocket's
+    const small = Math.min(0.9, (target.width - 24) / (W * z), (target.height - 20) / (350 * z));
+    return gsap
+      .timeline({ defaults: { duration: D, ease: "power2.inOut" } })
+      .to(letter.position, { ...to, z: 0 }, 0)
+      .to(letter.scale, { x: 1, y: 1, z: 1 }, 0)
+      .to(letter.rotation, { x: -0.13, y: 0, z: 0, duration: D * 0.45, ease: "sine.inOut" }, 0)
+      .to(letter.rotation, { x: 0, duration: D * 0.55, ease: "sine.inOut" }, D * 0.45)
+      .to(fold, { a: 0, duration: 0.9 }, 0.12)
+      .to(fold, { k: -0.8, duration: 0.5, ease: "sine.inOut" }, 0.12)
+      .to(fold, { k: 0, duration: 0.4, ease: "sine.inOut" }, 0.62)
+      .to(fallU.uAlpha, { value: 1, ease: "power1.inOut" }, 0.12)
+      .to(shift, { x: to.x / small - home.x, y: to.y / small - 74 * z - home.y, z: eye * (1 - 1 / small) }, 0)
+      .to([ambient.material, contact.material], { opacity: 0, duration: 0.45 }, 0);
   }
 
-  // Hide the WebGL card the frame the DOM letter becomes visible
+  // Hide the drawn letter the frame the DOM one becomes visible
   function handOff() {
-    card.visible = false;
+    letter.visible = false;
     env.visible = false;
     paused = true;
     renderer.clear();
   }
 
-  // Dissolve radius over time
-  let dissolveInfo = null;
-  function growRadius(t) {
-    if (!dissolveInfo) return t * 600;
-    const k = Math.min(1, Math.max(0, t / dissolveInfo.dur));
-    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    return e * dissolveInfo.maxR;
-  }
-
-  // Overlay + blank paper melt away from `origin` (CSS px). The caller
-  // makes the DOM overlay/paper transparent so only the text floats above.
+  // Overlay + blank paper melt away from `tap` (CSS px). The caller makes the
+  // DOM overlay/paper transparent so only the text floats above.
   function dissolve(tap, paperRect, dur = 1.2) {
     const origin = { x: tap.x, y: tap.y - top };
     const maxR =
@@ -1132,34 +1005,24 @@ export async function createEnvelopeScene(overlay) {
         Math.hypot(origin.x, vh - origin.y),
         Math.hypot(vw - origin.x, vh - origin.y),
       ) + 120;
-    dissolveInfo = { dur, maxR };
     // paper back on screen, exactly where the DOM letter is now
-    const tx = paperRect.left + paperRect.width / 2 - vw / 2;
-    const ty = vh / 2 - (paperRect.top - top + paperRect.height / 2);
-    card.position.set(tx, ty, 0);
-    card.rotation.set(0, 0, 0);
-    cardU.uSize.value.set(paperRect.width, paperRect.height);
-    card.scale.set(paperRect.width + 2 * MARGIN, paperRect.height + 2 * MARGIN, 1);
-    card.visible = true;
+    const at = middle(paperRect);
+    letter.position.set(at.x, at.y, 0);
+    letter.rotation.set(0, 0, 0);
+    letter.scale.setScalar(paperRect.width / size.w);
+    letter.visible = true;
     bg.visible = true;
     paused = false;
-    const r = { v: -40 };
-    const apply = () => {
-      [cardU, bgU].forEach((u) => {
-        u.uRadius.value = r.v;
-        u.uOrigin.value.set(origin.x, origin.y);
-      });
-    };
-    apply();
+    melt.uRadius.value = -40;
+    melt.uOrigin.value.set(origin.x, origin.y);
     // paint now, in the same task the DOM paper turns transparent — waiting
     // for the next rAF would flash the page through for one frame
     renderer.render(scene, camera);
     return new Promise((resolve) => {
-      gsap.to(r, {
-        v: maxR,
+      gsap.to(melt.uRadius, {
+        value: maxR,
         duration: dur,
         ease: "power3.inOut",
-        onUpdate: apply,
         onComplete: resolve,
       });
     });
@@ -1168,7 +1031,8 @@ export async function createEnvelopeScene(overlay) {
   function dispose() {
     cancelAnimationFrame(raf);
     watch.disconnect();
-    gsap.killTweensOf([tilt, idleLift, home]);
+    gsap.killTweensOf([tilt, alive, shift]);
+    lower.geometry.dispose();
     disposables.forEach((d) => d.dispose?.());
     scene.environment?.dispose();
     pmrem.dispose();
@@ -1178,16 +1042,29 @@ export async function createEnvelopeScene(overlay) {
     overlay.classList.remove("env3d");
   }
 
-  // The open letter's sheet (paper.js letterPaper) — the card lands as it
-  function setLetterPaper({ face, shadow }) {
-    const f = track(tex(face, false));
-    const s = track(tex(shadow, false));
-    cardU.uLetterFace.value = f;
-    cardU.uLetterShadow.value = s;
-    cardU.uHasLetter.value = 1;
-    renderer.initTexture(f);
-    renderer.initTexture(s);
+  // The sheet itself (paper.js letterPaper + letterCover), folded into the envelope
+  function setLetterPaper({ face, shadow, cover, w, h }) {
+    [[sheetU.uFace, face], [sheetU.uCover, cover], [fallU.uMap, shadow]].forEach(([u, c]) => {
+      u.value = track(tex(c, false)); // sampled raw → exact sRGB like the DOM
+      u.value.premultiplyAlpha = true;
+      renderer.initTexture(u.value);
+    });
+    Object.assign(size, { w, h });
+    upper.scale.set(w, h, 1);
+    upper.position.y = h / 4;
+    lower.geometry.dispose();
+    halfSheet = hinged(
+      Array.from({ length: 25 }, (_, j) => (j / 24) * (h / 2)),
+      () => w / 2,
+      (x, s) => [x / w + 0.5, 0.5 - s / h],
+      1,
+    );
+    lower.geometry = halfSheet.geo;
+    const k = Math.min((W - 28) / w, 176 / (h / 2));
+    letter.scale.setScalar(k);
+    letter.position.set(0, H / 2 - 14 - (h / 2) * k, Z_LETTER);
+    setFold();
   }
 
-  return { setTilt, open, handOff, dissolve, dispose, setLetterPaper };
+  return { setTilt, enter, open, handOff, dissolve, dispose, setLetterPaper };
 }

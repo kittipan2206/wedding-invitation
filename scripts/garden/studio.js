@@ -3,6 +3,8 @@
 import * as THREE from "three";
 import * as F from "./flowers.js";
 import { SHOTS, BLOOM_FRAMES, bloomShot } from "./shots.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { WAX, createSeal } from "/src/js/seal.js";
 
 const renderer = new THREE.WebGLRenderer({ alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.NoToneMapping;
@@ -41,6 +43,18 @@ function shoot(scene, { w, h, view, samples = 72 }) {
   one.dispose(); acc.dispose();
   scene.traverse((o) => o.geometry?.dispose());
 }
-window.SHOTS = Object.keys(SHOTS); window.BLOOM_FRAMES = BLOOM_FRAMES;
-window.shoot = (name, over = {}) => { const s = typeof name === "number" ? bloomShot(F, THREE, petalMat, name) : SHOTS[name](F, THREE, petalMat, over); shoot(s.scene, { ...s, ...over }); window.MARKS = s.marks; return new Promise((r) => renderer.domElement.toBlob((b) => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(b); }, "image/png")); };
+// the envelope's wax seal in the envelope's own light (src/js/envelope3d.js), with its shadow
+async function shootSeal(size = 420, view = 70, over = {}) {
+  const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setSize(size, size); r.toneMapping = THREE.NeutralToneMapping;
+  const s = new THREE.Scene(), cam = new THREE.OrthographicCamera(-view / 2, view / 2, view / 2, -view / 2, 0.1, 900); cam.position.z = 400;
+  s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.5; s.add(new THREE.HemisphereLight(0xfff8f0, 0xd9d2dc, 0.4));
+  const key = new THREE.DirectionalLight(0xfff6ee, 1.35), glint = new THREE.PointLight(0xfff1ea, 0.8, 0, 0); key.position.set(-150, 230, 420); glint.position.set(-90, 150, 300); s.add(key, glint);
+  const crest = new Path2D((await (await fetch("/")).text()).match(/id="crest" d="([^"]+)"/)[1]), blue = location.search.includes("blue");
+  const seal = createSeal({ color: blue ? WAX.blue : WAX.rose, letter: (c) => c.fill(crest), ...over }); seal.rotation.z = -0.1; s.add(seal); r.render(s, cam);
+  const c = Object.assign(document.createElement("canvas"), { width: size, height: size }), x = c.getContext("2d"), u = size / view;
+  x.shadowColor = blue ? "rgba(35,45,70,.42)" : "rgba(78,44,44,.42)"; x.shadowBlur = 5 * u; x.shadowOffsetX = 1.2 * u; x.shadowOffsetY = 2 * u; x.drawImage(r.domElement, 0, 0);
+  return c.toDataURL().split(",")[1];
+}
+window.SHOTS = [...Object.keys(SHOTS), "seal"]; window.BLOOM_FRAMES = BLOOM_FRAMES;
+window.shoot = (name, over = {}) => { window.MARKS = null; if (name === "seal") return shootSeal(undefined, undefined, over); const s = typeof name === "number" ? bloomShot(F, THREE, petalMat, name) : SHOTS[name](F, THREE, petalMat, over); shoot(s.scene, { ...s, ...over }); window.MARKS = s.marks; return new Promise((r) => renderer.domElement.toBlob((b) => { const f = new FileReader(); f.onload = () => r(f.result.split(",")[1]); f.readAsDataURL(b); }, "image/png")); };
 window.ready = true;

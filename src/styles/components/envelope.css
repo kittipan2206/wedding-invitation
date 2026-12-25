@@ -1,6 +1,6 @@
 /* ══════════════════════════════
    ENVELOPE OVERLAY
-   Layer order (z): back 1 → letter 2 → pocket 3 → address 4 → flap 5 → seal 6 → particles 7
+   Layer order (z): back 1 → letter 2 → pocket 3 → address 4 → flap 5, with the seal on it
    GSAP owns every animated transform — CSS keeps only static looks + entrance fades.
    ══════════════════════════════ */
 
@@ -65,6 +65,7 @@
   background: #fffdfb;
   border: 1px solid rgba(80, 60, 70, 0.1);
   border-radius: 4px;
+  box-shadow: inset 0 0 0 8px #fffdfb, inset 0 0 0 9px rgba(178, 127, 114, 0.45); /* the hairline of letterCover() */
   z-index: 2;
   display: flex;
   align-items: center;
@@ -97,8 +98,8 @@
   width: min(88vw, 420px);
   height: -webkit-fit-content;
   height: fit-content;
-  /* top room for the foil monogram paper.js presses there */
-  padding: 78px clamp(26px, 6vw, 42px) clamp(34px, 7vw, 50px);
+  /* top room for the foil "&" paper.js presses there */
+  padding: 90px clamp(26px, 6vw, 42px) clamp(34px, 7vw, 50px);
   text-align: left;
   /* The sheet itself is drawn by ::after (smooth card from
      paper.js — the same canvas the WebGL card lands as) and its shadow by
@@ -123,6 +124,10 @@
   z-index: -1;
   pointer-events: none;
 }
+/* drawn for the full sheet: it comes when the growing CSS one has that size */
+#envelope-overlay:not(.env3d) .env-letter--open::before {
+  animation: fadeIn 0.3s ease 0.8s backwards;
+}
 
 /* the sheet: fallback flat ivory until the generated paper is ready */
 .env-letter--open::after {
@@ -146,7 +151,7 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 70% 55% at var(--sheen-x, 35%) var(--sheen-y, 20%),
-    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.16),
     rgba(255, 255, 255, 0) 70%
   );
   -webkit-mask: var(--letter-face, none) center / 100% 100% no-repeat;
@@ -162,26 +167,20 @@
 
 .env-letter--open .env-letter-content {
   display: block;
+  width: 100%; /* the sheet's, however long the guest's name is */
 }
 
 .env-letter-names {
   font-family: "Pinyon Script", cursive;
-  font-size: 31px;
+  font-size: 36px;
   line-height: 1.2;
-  color: var(--color-text);
+  color: #b27f72; /* rose-gold foil, flat */
 }
 
-.env-letter-rule {
-  width: 36px;
-  height: 1px;
-  background: rgba(156, 72, 98, 0.4);
-}
-
+/* the guest's reply, on its way back */
 .env-letter-sub {
   font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--color-muted);
 }
 
@@ -292,71 +291,29 @@
   pointer-events: none;
 }
 
-/* ── Floral dots on flap front: retired (real stock is plain) ── */
-.flap-dot {
-  display: none;
-}
-
-.flap-dot-c {
-  width: 8px;
-  height: 8px;
-  background: rgba(249, 200, 212, 0.9);
-  top: 18%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.flap-dot-l {
-  width: 6px;
-  height: 6px;
-  background: rgba(184, 232, 216, 0.85);
-  top: 29%;
-  left: 38%;
-  transform: translate(-50%, -50%);
-}
-
-.flap-dot-r {
-  width: 6px;
-  height: 6px;
-  background: rgba(184, 216, 248, 0.85);
-  top: 29%;
-  left: 62%;
-  transform: translate(-50%, -50%);
-}
-
-/* ── Wax seal (sits on the fold point, above the flap tip) ── */
+/* ── Wax seal: a photograph of the 3D one (scripts/garden/render.mjs seal) ── */
 .env-seal {
   position: absolute;
-  top: 92px;
-  left: 116px;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #b8627c, #9c4862 60%, #7e3850);
-  box-shadow:
-    0 2px 4px rgba(60, 20, 35, 0.3),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.18);
+  top: 79px;
+  left: 105px;
+  width: 70px;
+  height: 70px;
+  background: url("/garden/seal.webp") center / 70px no-repeat;
   z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   pointer-events: none;
   will-change: transform;
 }
 
-/* ── Seal-crack particles ── */
-.env-particles {
-  position: absolute;
-  inset: 0;
-  z-index: 7;
-  pointer-events: none;
-}
-
-.env-particle {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
+/* on the invitation it holds a posy down, and goes up with the flap */
+.env-flap .env-seal {
+  top: 68px;
+  left: 71px;
+  width: 138px;
+  height: 92px;
+  background-image: url("/garden/seal.webp"), url("/garden/sprig.webp");
+  background-size: 70px, 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 /* ── Label below envelope ── */
@@ -456,14 +413,21 @@
   font-style: normal;
   color: #3a2a33; /* iron-gall ink, a touch of plum */
   letter-spacing: 0;
+  /* one line each, as tall empty as written: the sheet is cut to size before
+     the pen starts */
+  line-height: 1.5;
+  min-height: 1.5em;
+  white-space: nowrap;
 }
 .env-letter--open .letter-to {
   font-size: clamp(24px, 6vw, 30px);
-  line-height: 1.5;
+}
+/* no pen here to write a long name smaller */
+@media (prefers-reduced-motion: reduce) {
+  .env-letter--open .letter-to { white-space: normal; }
 }
 .env-letter--open .letter-sign {
   font-size: 21px;
-  clip-path: none; /* the pen reveals it now */
 }
 
 /* ── iPhone opt-in: tilt the phone to tilt the envelope (tilt.js) ── */

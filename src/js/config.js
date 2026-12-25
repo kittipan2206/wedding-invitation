@@ -1,6 +1,6 @@
 import { BLUE, HOME } from "./home.js";
 
-const SHEET_URL =
+export const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
 // Fallback when GAS is unreachable on a first visit (no cache). Keep in sync
@@ -331,11 +331,6 @@ export function injectConfig(cfg) {
   const gbLetterTo = document.getElementById("gb-letter-to");
   if (gbLetterTo)
     gbLetterTo.textContent = `ถึง ${couple}`;
-
-  // Loader title
-  const loaderTitle = document.getElementById("loader-title");
-  if (loaderTitle)
-    loaderTitle.textContent = scriptNames(c);
 
   // Admin auth screen + topbar (if on admin page)
   const authSub = document.getElementById("auth-sub");

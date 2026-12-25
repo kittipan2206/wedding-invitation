@@ -1,15 +1,15 @@
 // Envelope opening — one continuous GSAP timeline instead of chained
 // setTimeouts, so every beat lands exactly where the previous one ends.
-// Story: wax seal cracks → flap swings open (liner revealed by backface
-// culling) → the letter rises from the pocket → the SAME card expands
-// (GSAP Flip hero transition) into the readable personal letter → guest
-// taps "เปิดการ์ดเชิญ" and the letter melts into the invitation page.
+// Story: the seal gives under the thumb and goes up with the flap, whole
+// (liner revealed by backface culling) → the letter rises from the pocket →
+// the SAME card expands (GSAP Flip hero transition) into the readable personal
+// letter → guest taps "เปิดการ์ดเชิญ" and it melts into the invitation page.
 //
 // onComplete(skipped) — skipped=true when the guest used the skip button.
 // opts.scene     — optional 3D controller (envelope3d.js). When present it
-//                  draws the envelope, flies the card onto the letter and
-//                  dissolves the letter away; the DOM here keeps the tap
-//                  target, the readable letter and all reading logic.
+//                  draws the envelope, unfolds the letter onto its place and
+//                  dissolves it away; the DOM here keeps the tap target, the
+//                  readable letter and all reading logic.
 // opts.onRead() — called in idle time once the letter is written, to get the
 // page behind it ready.
 // opts.onClosing(origin) — called the moment the guest closes the letter (the pen
@@ -18,7 +18,7 @@ import gsap from "gsap";
 import { Flip } from "gsap/Flip";
 import { guestInUrl, letterContent } from "./letter.js";
 import { autoplayMusic } from "./music.js";
-import { letterPaper, canvasURL, whenIdle } from "./paper.js";
+import { letterPaper, letterCover, canvasURL, crestPath, whenIdle } from "./paper.js";
 import { fontsReady } from "./platform.js";
 import { scriptNames } from "./config.js";
 import {
@@ -29,11 +29,8 @@ import {
 } from "./tilt.js";
 import { writeTween, loadScriptFont } from "./handwriting.js";
 import { burstBloom } from "./bloom.js";
-import { BLUE } from "./home.js";
 
 gsap.registerPlugin(Flip);
-
-const PARTICLE_COLORS = BLUE ? ["#cfe0f3", "#9dbde3", "#4f7ab3", "#c9b8e8"] : ["#f9c8d4", "#ed93b1", "#d4537e", "#c9b8e8"];
 
 export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {}) {
   const overlay = document.getElementById("envelope-overlay");
@@ -50,7 +47,6 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
   const letter = overlay.querySelector(".env-letter");
   const letterInner = overlay.querySelector(".env-letter-inner");
   const seal = overlay.querySelector(".env-seal");
-  const particles = overlay.querySelector(".env-particles");
   const label = overlay.querySelector(".envelope-label");
   const lowFlowers = overlay.querySelectorAll(".env-garden .g-bl, .env-garden .g-br");
   const skipBtn = document.getElementById("env-skip-btn");
@@ -59,21 +55,17 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
     "(prefers-reduced-motion: reduce)",
   ).matches;
 
-  // Personalize from live config: card monogram + letter text (?to= greeting)
+  // Personalize from live config: names on the card + letter text (?to= greeting)
   const c = window.__weddingConfig;
+  const names = c ? scriptNames(c) : "May & Non";
   const namesEl = overlay.querySelector(".env-letter-names");
-  if (namesEl && c) namesEl.textContent = scriptNames(c);
+  if (namesEl) namesEl.textContent = names;
   const guestName = guestInUrl();
   const content = letterContent(c, guestName);
-  const dateEl = overlay.querySelector(".letter-date");
   const toEl = overlay.querySelector(".letter-to");
   const bodyEl = overlay.querySelector(".letter-body");
   const signEl = overlay.querySelector(".letter-sign");
-  const stampEl = overlay.querySelector(".letter-stamp");
   const continueBtn = overlay.querySelector(".letter-continue");
-  // Letterhead date, top right — the wedding date, like a real letter
-  if (dateEl && c?.event_date_display)
-    dateEl.textContent = c.event_date_display;
   // Salutation + signature stay empty — the pen writes them when the
   // letter opens (script font loads meanwhile)
   if (bodyEl) bodyEl.textContent = content.body;
@@ -84,17 +76,16 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
   let revealTl = null;
   let revealed = false;
   let canClose = false; // the button is up, the pen may still be writing
+  let growing = null; // the CSS card on its way to the full sheet
 
-  // ── Idle life: gentle float + seal breathing (transform-only = GPU) ──
+  // ── Idle life: gentle float (transform-only = GPU) ──
   const idle = gsap.timeline({
     repeat: -1,
     yoyo: true,
     defaults: { ease: "sine.inOut" },
   });
   if (!reduceMotion && !scene) {
-    idle
-      .to(stage, { y: -6, duration: 1.9 }, 0)
-      .to(seal, { scale: 1.06, duration: 1.9 }, 0);
+    idle.to(stage, { y: -6, duration: 1.9 }, 0);
   }
 
   // ── Pointer tilt: the envelope leans toward the cursor like a held object ──
@@ -219,10 +210,8 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
     const key = `${Math.round(r.width)}x${Math.round(r.height)}`;
     if (!r.width || key === paperSize) return;
     paperSize = key;
-    // the couple's names pressed in foil at the top, e.g. "Non & May"
-    const names = c ? scriptNames(c) : "";
-    const paper = letterPaper(r.width, r.height, names);
-    scene?.setLetterPaper(paper);
+    const paper = letterPaper(r.width, r.height, crestPath());
+    scene?.setLetterPaper({ ...paper, cover: letterCover(paper.w, paper.h / 2, names.split(" & ")) });
     // two PNG encodes (the sheet needs alpha: it's also the mask) — one
     // per idle slice rather than one long block
     canvasURL(paper.face).then((face) => {
@@ -411,10 +400,11 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
     );
   }
 
-  // ── Letter text choreography: write → read → sign → stamp ──
+  // ── Letter text choreography: write → read → sign ──
   // Every step is a tween on one timeline, so revealTl.progress(1)
   // (tap-to-complete) finishes the handwriting instantly too.
   function completeReveal() {
+    if (!revealTl) growing?.progress(1); // (its end starts the pen)
     if (revealTl && !revealed) revealTl.progress(1);
   }
 
@@ -433,8 +423,6 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
       return tw.duration(Math.min(tw.duration(), 1.1));
     };
     revealTl
-      // letterhead date settles in first
-      .to(dateEl, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 0.1)
       // your name is written onto the paper in front of you, pen on paper
       .add(pen(toEl, content.to), 0.05)
       // the message is there to read while the pen is still moving…
@@ -443,28 +431,14 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
       .call(() => (canClose = true), null, 0.8)
       .to(continueBtn, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.8)
       // it is signed by hand
-      .add(pen(signEl, content.sign), 1)
-      // ...and the little wax stamp presses down beside it
-      .fromTo(
-        stampEl,
-        { opacity: 0, scale: 1.8, rotation: -16 },
-        {
-          opacity: 1,
-          scale: 1,
-          rotation: -8,
-          duration: 0.45,
-          ease: "back.out(2.5)",
-        },
-        ">-0.05",
-      );
+      .add(pen(signEl, content.sign), 1);
   }
 
   // Reduced motion / instant paths show everything at once
   function showLetterTextInstant() {
     if (toEl) toEl.textContent = content.to;
     if (signEl) signEl.textContent = content.sign;
-    gsap.set([dateEl, bodyEl, continueBtn], { opacity: 1, y: 0 });
-    if (stampEl) gsap.set(stampEl, { opacity: 1, rotation: -8 });
+    gsap.set([bodyEl, continueBtn], { opacity: 1, y: 0 });
     revealed = true;
   }
 
@@ -476,13 +450,15 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
     // perspective (and survives the stage sinking away underneath)
     overlay.appendChild(letter);
     gsap.set(letter, { clearProps: "transform", zIndex: 9 });
-    Flip.from(state, {
+    growing = Flip.from(state, {
       duration: 0.95,
       ease: "power3.inOut",
       absolute: true,
       props: "borderRadius",
+      // the pen follows the lines as they lie on the full sheet
+      onComplete: () => closing || (revealLetterText(), revealTl.play()),
     });
-    // Monogram face gives way to the letter text (its own staggered
+    // The names give way to the letter text (its own staggered
     // line reveals start as soon as the content becomes visible)
     gsap.to(letterInner, {
       opacity: 0,
@@ -497,35 +473,7 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
       duration: 0.85,
       ease: "power2.inOut",
     });
-    revealLetterText();
-    revealTl.play();
     wireReadingState();
-  }
-
-  // ── Seal-crack particle burst ──
-  function burstParticles() {
-    const count = 12;
-    for (let i = 0; i < count; i++) {
-      const p = document.createElement("span");
-      p.className = "env-particle";
-      const size = 4 + Math.random() * 5;
-      p.style.cssText = `left:138px;top:112px;width:${size}px;height:${size}px;background:${PARTICLE_COLORS[i % PARTICLE_COLORS.length]};`;
-      particles.appendChild(p);
-      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-      gsap.fromTo(
-        p,
-        { x: 0, y: 0, scale: 1, opacity: 1 },
-        {
-          x: Math.cos(angle) * (40 + Math.random() * 30),
-          y: Math.sin(angle) * (40 + Math.random() * 30) - 18,
-          scale: 0.3,
-          opacity: 0,
-          duration: 0.55 + Math.random() * 0.25,
-          ease: "power2.out",
-          onComplete: () => p.remove(),
-        },
-      );
-    }
   }
 
   function open() {
@@ -534,26 +482,25 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
     teardownIdle();
     applyLetterPaper(measureOpenLetter()); // no-op if idle time built it
 
-    // Haptic tick on the seal crack (Android)
+    // Haptic tick as the wax gives (Android)
     if (navigator.vibrate) navigator.vibrate(10);
     if (!reduceMotion) {
       // petals kept inside with the letter puff out as the flap goes over,
       // and the garden leans back to make room for the letter
-      gsap.delayedCall(0.8, () => {
+      // (few and light: they are down again before there is something to read)
+      gsap.delayedCall(0.72, () => {
         const r = body.getBoundingClientRect();
-        burstBloom(r.left + r.width / 2, r.top + 10, { n: 30, reach: 190 });
+        burstBloom(r.left + r.width / 2, r.top + 10, { n: 16, reach: 170, fall: 0.6 });
       });
-      gsap.to(lowFlowers, { yPercent: 22, duration: 1.6, delay: 2.1, ease: "power2.inOut" });
+      gsap.to(lowFlowers, { yPercent: 22, duration: 1.3, delay: 1.7, ease: "power2.inOut" });
     }
     // This tap is the user gesture iOS needs, so music must start here,
-    // synchronously; it swells in while the seal breaks
+    // synchronously; it swells in while the envelope opens
     autoplayMusic({ duration: 3000 });
 
     if (reduceMotion) {
       // No theatrics — jump straight to the readable letter
-      gsap.set(seal, { opacity: 0 });
       gsap.set([label, skipBtn], { opacity: 0 });
-      gsap.set(flap, { rotationX: -160, transformOrigin: "50% 0%", zIndex: 1 });
       gsap.set(stage, { opacity: 0 });
       gsap.set(letterInner, { display: "none" });
       letter.classList.add("env-letter--open");
@@ -585,15 +532,10 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
         },
         0,
       )
-      // wax seal cracks
-      .to(seal, { scale: 1.22, duration: 0.18, ease: "power2.out" }, 0)
-      .add(burstParticles, 0.16)
-      .to(
-        seal,
-        { scale: 0, opacity: 0, duration: 0.3, ease: "back.in(1.8)" },
-        0.18,
-      )
-      .to([label, skipBtn], { opacity: 0, duration: 0.4 }, 0.15)
+      // the wax gives under the thumb, and stays on the flap
+      .to(seal, { scale: 0.94, duration: 0.13, ease: "power2.out" }, 0)
+      .to(seal, { scale: 1, duration: 0.3, ease: "power2.out" }, 0.13)
+      .to([label, skipBtn], { opacity: 0, duration: 0.4 }, 0.1)
       // flap swings open about the fold line and flops back with a soft
       // settle: back.out overshoots past -160° (max ~-176°, safely short of
       // flat) then eases home — that bounce is what sells the paper fold.
@@ -626,8 +568,8 @@ export function initEnvelope(onComplete, { scene = null, onRead, onClosing } = {
       .add(expandLetter, 2.35);
   }
 
-  // 3D path: WebGL plays crack → flap → rise → card flight and lands the
-  // card on the (still hidden) DOM letter's exact rect; then DOM takes over
+  // 3D path: WebGL plays the opening and lays the unfolded letter on the (still
+  // hidden) DOM letter's exact rect; then DOM takes over
   function openInScene() {
     letter.classList.add("env-letter--open");
     overlay.appendChild(letter);

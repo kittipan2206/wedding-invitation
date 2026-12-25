@@ -7,7 +7,7 @@ export const BLUE = HOME === "non";
 
 // The pictures that exist twice (scripts/garden/render.mjs, PAL=blue)
 const FLOWERS =
-  /\/garden\/((?:m\/)?(?:corner-[abc]|hang-[ab]|meadow-back|gate|frame-front|day-back|day-front|vine|liner|heart|wing-2|petal-\d|bloom-\d\d)\.webp)/g;
+  /\/garden\/((?:m\/)?(?:corner-[abc]|hang-[ab]|meadow-back|gate|frame-front|day-back|day-front|vine|liner|seal|sprig|heart|wing-2|petal-\d|bloom-\d\d)\.webp)/g;
 const plantBlue = (text) => text.replace(FLOWERS, "/garden/blue/$1");
 export const garden = (url) => (BLUE ? plantBlue(url) : url);
 
@@ -21,7 +21,8 @@ const INKS = {
   "#fff3ec": "#f9fcfe",
   "#f6d9d8": "#d2e2f2",
   "#8d3a57": "#2b4f86",
-  "#9a5c74": "#5f86ba",
+  "#a5655b": "#4a6b98",
+  "#7a5a66": "#4d6484",
   "#eccfd2": "#c6d8ea",
   "May &amp; Non": "Non &amp; May",
   "ในวันของเรา": "ในบ้านของเรา",

@@ -68,6 +68,23 @@ are invited to. Photos, blessings, hearts and music are shared.
 - `?goto=rsvp` — envelope animation is skipped; page scrolls directly to RSVP section
 - `?goto=guestbook` — page scrolls directly to guestbook section
 
+### Loading Screen
+
+- The couple's names stand on the garden's paper colour with their mark, an "&" in
+  a thin ring, between them ("May & Non", on the groom's page "Non & May" in blue).
+  They are drawn, not typed: right from the first moment, no font to wait for
+- It is the first thing on the screen: it waits for no style sheet, no font and
+  not for the couple's settings
+- The ring closes as the page really arrives, one step each for the settings, the
+  fonts, the 3D envelope's code and the envelope itself
+- Whoever is still waiting after three seconds reads "กำลังเตรียมการ์ดเชิญ…"
+- Then the names step aside, and the "&" goes to where the wax lies and becomes the
+  seal as the envelope comes up under it. Without an envelope (returning visitor,
+  `?goto=`) the loader simply fades. Either way it leaves the page for good
+- That moment plays without a stutter, also on an iPhone: the envelope is drawn once
+  behind the loader, and everything that can wait starts when the wax is in place
+- The photo gallery loads with the same mark in its ring
+
 ### Envelope Animation
 
 - A sealed envelope with a wax seal is shown on each new browser session
@@ -77,11 +94,11 @@ are invited to. Photos, blessings, hearts and music are shared.
   Thai handwriting as the letter (no doubled "คุณ" when the name already
   includes it)
 - The envelope is rendered in real 3D (WebGL) when the device supports it:
-  one ivory cotton-paper stock with rounded die-cut corners and a seamed
-  pocket, soft shadows between the layers, an irregular wax puddle with a
-  stamped disc and raised heart, and the couple's names pressed in
-  rose-gold foil; it rests on a linen-toned surface. On a desktop screen the
-  envelope and the letter are drawn larger
+  one ivory cotton-paper stock with rounded die-cut corners, soft shadows
+  between the layers, the couple's "&" pressed into an uneven puddle of pearl
+  rose-gold wax (blue on the groom's page), a small posy held down by it, and
+  the couple's names in rose-gold foil. No heart anywhere on it. On a desktop
+  screen the envelope and the letter are drawn larger
 - While idle, the envelope floats gently and tilts toward the pointer
   (desktop) — it faces the pointer: pointer up-right tips it up and to the
   right — or follows a finger drag (touch); light sweeps across the foil
@@ -106,18 +123,25 @@ are invited to. Photos, blessings, hearts and music are shared.
   the same envelope is shown as the classic CSS version (identical story)
 - Returning visitors (same session) and `?goto=` links never download the
   3D module
-- Tapping plays one continuous sequence: the wax seal cracks with a small
-  particle burst (and a haptic pulse on supported devices), the flap swings
-  open revealing a patterned liner, a letter card rises out of the pocket,
-  then the SAME card expands (hero transition) into the readable personal
-  letter — no cut, one continuous object (in 3D the card flies out and
-  lands exactly where the letter paper sits, with no visible jump)
+- Tapping plays one continuous sequence of about 2.8 seconds:
+  - the wax gives a little under the thumb (and a haptic pulse on supported
+    devices), lets go of the pocket and goes up with the flap, posy and all. The
+    seal never breaks: it carries the "&" between the couple's names
+  - the flap bends like paper: its tip trails, runs on and settles; inside it is
+    lined with printed flowers, and a few petals come out
+  - the letter slides out folded in half, the couple's names in foil on its front;
+    light runs across them and turns the pale foil to metal. The envelope sinks to
+    make room, so the letter is whole on the shortest phone
+  - it comes forward, its front half falls open, and it lies exactly where the
+    guest then reads it, with no visible jump
+- The CSS version tells the same story more simply: the letter is one card, which
+  grows into the readable sheet
 - The envelope stands in the same garden as the page behind it: the flowers
   round it lean aside while the letter is read, come back as it closes and
-  stay in place while the letter melts away. The flap is lined with
-  printed flowers, and the envelope is drawn as large as a phone allows
+  stay in place while the letter melts away. The envelope is drawn as large as
+  a phone allows
 - The envelope has no sound effects. The tap itself starts the background
-  music, which swells in over three seconds while the seal breaks — unless the guest muted the music on a previous visit
+  music, which swells in over three seconds while the envelope opens — unless the guest muted the music on a previous visit
 - The envelope can also be opened with Enter or Space when focused (keyboard)
 - A "ข้ามไปที่การ์ด" skip button appears after a moment; skipping goes straight
   to the invitation without the letter interstitial
@@ -129,16 +153,14 @@ are invited to. Photos, blessings, hearts and music are shared.
 ### Personal Letter (part of the envelope sequence)
 
 - The expanded letter shows a short personal note before the invitation
-- The wedding date appears top-right like a real letterhead
-- The letter is a smooth ivory sheet with square-cut corners and the
-  couple's names pressed in rose-gold foil at the top centre;
-  it casts a soft shadow
+- The letter is a smooth ivory sheet with square-cut corners, the couple's "&" in a
+  ring pressed in rose-gold foil at the top centre, and a faint crease where it was
+  folded; it casts a soft shadow
 - With `?to=NAME` the salutation "ถึง คุณNAME" is handwritten onto the
   paper stroke by stroke in a Thai script hand (no doubled "คุณ" when the
   name already includes it); otherwise "ถึงคนสำคัญของเรา"
-- The letter mentions the event date and is signed with the couple's names
-- The signature is handwritten the same way, then a small heart stamp
-  presses down beside it
+- The letter mentions the event date (once) and is signed with the couple's names,
+  handwritten the same way, on the right
 - While reading, the sheet leans toward the pointer (desktop) or a finger
   drag (touch) with a light sheen and shadow that move with it; it also
   follows the phone's tilt whenever the envelope does (see above)
@@ -336,8 +358,8 @@ are invited to. Photos, blessings, hearts and music are shared.
 ### Guestbook Section
 
 - Each blessing renders as a mini letter: paper card with a pastel top wash
-  and a small wax heart stamp in the corner (same motif as the envelope
-  seal); cards tilt alternately like pinned notes
+  and the envelope's own wax seal, small, in the corner; cards tilt
+  alternately like pinned notes
 - The always-open form is gone: an empty dashed slot on the board reads
   "เขียนคำอวยพรถึงเรา" (border gently pulses)
 - Tapping the slot expands it (hero transition) into a letter paper —
@@ -346,7 +368,7 @@ are invited to. Photos, blessings, hearts and music are shared.
   the message field is focused automatically
 - The composer closes via the × button, tapping the backdrop, or Escape
 - On send, the paper flies down onto the board and becomes the guest's own
-  mini-letter card at the top of the feed, then the wax heart stamp presses
+  mini-letter card at the top of the feed, then the wax seal presses
   onto it; the slot is replaced by a thank-you card
 - With reduced-motion preference the composer opens/closes with no
   animation and the card simply appears in the feed
@@ -627,8 +649,8 @@ flips to a keepsake album with no redeploy:
 - Pages load using cached/default data if the server is slow or unreachable:
   a first visit waits at most 2.5 s for the config, then renders the
   built-in defaults and swaps in the real config the moment it arrives
-- In production the page arrives with the live config already embedded by
-  the server (`api/og.js`), so the first visit doesn't wait on GAS at all;
+- In production the page normally arrives with the live config already embedded by
+  the server (`api/og.js`, see Speed), so the first visit doesn't wait on GAS at all;
   the config is requested once per load, never twice in parallel
 - Built-in default data can never switch the main page into post-event
   memory mode — only real (server or cached) config can prove the wedding
@@ -651,6 +673,13 @@ flips to a keepsake album with no redeploy:
 
 ### Speed
 
+- A guest never waits for the settings sheet (about two seconds) before the page
+  appears. The server puts the sheet's last known answer into the page
+  (`/api/config`, kept by Vercel's cache and renewed in the background); if that
+  isn't there within 0.8 s the page goes out without it and asks for the settings
+  itself while the loader is up. Either way the page checks with the sheet
+  afterwards and corrects itself. Only the robots that make link previews wait
+- The server runs in Singapore, close to the guests
 - The 3D envelope starts downloading together with the page, not after it
 - Phones get phone-sized garden pictures (`public/garden/m/`)
 - Pictures and music are kept by the browser for a day, code files for good
@@ -684,8 +713,10 @@ flips to a keepsake album with no redeploy:
 - A host that serves the static page without `api/og.js` (Cloudflare Pages)
   still shows a real title, description and image, built from the default
   config at build time — never raw `{{og_*}}` placeholders
-- Every page uses the wax-seal favicon; saving to the iPhone home screen
-  shows it on ivory paper (`apple-touch-icon.png`)
+- Every page's icon is the couple's "&", ivory on a disc in the ink of their names,
+  readable at 16 px (`favicon.svg`; `favicon.ico` for Safari before 26). Saved to a
+  phone's home screen it is a photograph of the wax seal on ivory paper
+  (`apple-touch-icon.png`)
 
 ### Mobile / Responsive
 

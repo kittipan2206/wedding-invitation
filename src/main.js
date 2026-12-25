@@ -31,6 +31,37 @@ import { own } from "./js/home.js";
 const OPENED = own("envelope_opened");
 const THREE_D_BUDGET_MS = 4000; // past this, the classic CSS envelope plays
 
+const loader = document.getElementById("page-loader");
+
+// The ring round the "&" on the loader closes by one step for each part of the
+// page that is really here (index.html draws it, and starts it off)
+function ringFollows(parts) {
+  const ring = loader?.querySelector(".loader-ring + .loader-ring");
+  let left = parts.length;
+  const step = () =>
+    ring?.animate({ strokeDashoffset: (60 * --left) / parts.length }, { duration: 400, easing: "ease", fill: "forwards" });
+  parts.forEach((part) => part.then(step, step));
+}
+
+// Lifts the loader. Onto the envelope the "&" goes to where the wax lies and
+// becomes the seal; onto the page it simply fades
+function hideLoader(envelope) {
+  return fontsReady().then(() => {
+    window.__nudge?.(); // iPhone: the page to its place behind the clock first
+    if (envelope) {
+      const mid = (r) => r.top + r.height / 2;
+      const mark = loader.querySelector(".loader-mark").getBoundingClientRect();
+      const seal = mid(envelope.getBoundingClientRect()) + (14 * mark.width) / 260;
+      loader.style.setProperty("--to-seal", `${seal - mid(mark)}px`);
+    }
+    loader.classList.add("loader--hidden", envelope ? "loader--sealed" : "loader--page");
+    if (!envelope) raiseCurtain();
+    // gone for good once faded: Safari looks behind its bars again only when
+    // something pinned there leaves the page
+    setTimeout(() => (loader.remove(), raiseCurtain()), envelope ? 900 : 600);
+  });
+}
+
 function afterEnvelope(opening = false) {
   initPetals();
   const musicBtn = document.getElementById("music-btn");
@@ -41,8 +72,6 @@ function afterEnvelope(opening = false) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const t0 = performance.now();
-  // cotton stock for the page's paper surfaces (below the fold — idle time)
-  whenIdle(applyPaperVars);
   const params = new URLSearchParams(window.location.search);
   // If ?goto=<sectionId> is in the URL, OR the envelope was already opened
   // this session, skip the envelope animation entirely. Session-scoped on
@@ -51,24 +80,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   const gotoSection = params.get("goto");
   const alreadyOpened = sessionStorage.getItem(OPENED) === "1";
   const playEnvelope = !gotoSection && !alreadyOpened;
+  // cotton stock for the page's paper surfaces: needed at once only without an envelope
+  playEnvelope ? whenIdle(applyPaperVars) : applyPaperVars();
   // Download the 3D envelope while the loader waits on config — free time
   const scene3d = playEnvelope && want3D() ? import("./js/envelope3d.js") : null;
 
   // Fetch remote config first — injects dynamic content, sets window.__weddingConfig
   // Falls back to defaults silently if GAS is unreachable
-  const cfg = await fetchConfig();
+  const config = fetchConfig();
+  let sceneBuilt;
+  ringFollows([config, fontsReady(), ...(scene3d ? [scene3d, new Promise((r) => (sceneBuilt = r))] : [])]);
+  const cfg = await config;
   injectConfig(cfg);
   placeHeroPhoto();
-
-  const hideLoader = () =>
-    fontsReady().then(() => {
-      const loader = document.getElementById("page-loader");
-      if (loader) loader.classList.add("loader--hidden");
-      // gone for good once faded: Safari looks behind its bars again only when
-      // something pinned there leaves the page
-      setTimeout(() => loader?.remove(), 600);
-      raiseCurtain();
-    });
 
   const guestName = guestInUrl();
   if (guestName) {
@@ -151,8 +175,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       ]);
       // lost the race — a late scene must not paint over the CSS envelope
       if (!scene) pending.then((late) => late?.dispose());
+      sceneBuilt();
     }
-    hideLoader();
+    hideLoader(document.querySelector(".envelope-body")).then(() => scene?.enter());
     initEnvelope(
       () => {
         // The personal letter is part of the envelope sequence itself —
