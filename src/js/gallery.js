@@ -235,6 +235,11 @@ let _pswpOpen = false;
 let activePswp = null;
 let _overlayOpen = false;
 
+// a thumbnail the viewer can grow out of (the first polaroid is away while its
+// picture fills the screen)
+const onShow = (img) =>
+  img?.complete && img.naturalWidth > 0 && getComputedStyle(img).visibility !== "hidden";
+
 async function openPhotoSwipe(photos, index, containerId) {
   if (!Array.isArray(photos) || photos.length === 0) return;
 
@@ -261,7 +266,7 @@ async function openPhotoSwipe(photos, index, containerId) {
     const container = document.getElementById(containerId);
     if (container) {
       const thumb = container.querySelector(`[data-index="${index}"] img`);
-      if (thumb && thumb.complete && thumb.naturalWidth > 0) {
+      if (onShow(thumb)) {
         hasThumb = true;
       }
     }
@@ -305,7 +310,7 @@ async function openPhotoSwipe(photos, index, containerId) {
       const container = document.getElementById(containerId);
       if (container) {
         const thumb = container.querySelector(`[data-index="${itemIndex}"] img`);
-        if (thumb && thumb.complete && thumb.naturalWidth > 0) {
+        if (onShow(thumb)) {
           return thumb;
         }
       }
@@ -508,9 +513,11 @@ function renderPolaroidStrip(photos, containerId, clickCallback) {
     const item = document.createElement("div");
     item.className = "gallery-item polaroid";
     item.dataset.index = i;
+    if (i === 0) item.dataset.moment = getSizedUrl(photo.url, 1600);
 
     const img = document.createElement("img");
     img.alt = photo.caption || "";
+    if (photo.focus) img.style.objectPosition = photo.focus;
     img.classList.add("loading");
     // LQIP: tiny blurred thumbnail behind the polaroid image while it loads
     if (photo.url.includes("googleusercontent.com")) {
@@ -548,15 +555,38 @@ function renderPolaroidStrip(photos, containerId, clickCallback) {
 
 // ── Preview section (index.html) ──────────────────────────────────────────────
 
+// ชั่วคราว: the photo that opens up to the whole screen (album.js), until the
+// real pre-wedding shoot. `focus` = what a narrow crop must keep.
+// moment_photo_url in the sheet replaces it (no code change).
+const TEMP_MOMENT = {
+  url: "https://lh3.googleusercontent.com/pw/AP1GczOsd0nlWDRS14nyxZDWLqvJpJ_7G8OERvQmn8Xgn_HKvjilOqCpRPd_MirVALXRH54XmsqowOl0bjmlVfxJosKUZeIiGgY18XiUCmb88aIySwU-U-AV",
+  focus: "5% 50%",
+};
+
+// The couple's photo leads the album: the sheet's choice, else the temporary
+// one while it is still in the album, else simply the first photo
+export function withMomentFirst(cfg, photos) {
+  const own = cfg?.moment_photo_url;
+  const is = (url) => (p) => getSizedUrl(p.url, 1) === getSizedUrl(url, 1);
+  const temp = own ? null : photos.find(is(TEMP_MOMENT.url));
+  const lead = own
+    ? photos.find(is(own)) || { url: own, category: "pre-wedding" }
+    : temp || photos[0];
+  if (!lead) return [];
+  if (temp) lead.focus = TEMP_MOMENT.focus;
+  return [lead, ...photos.filter((p) => p !== lead)];
+}
+
 export async function initGalleryPreview() {
   const grid = document.getElementById("gallery-preview-grid");
   const viewAllBtn = document.getElementById("gallery-view-all");
   if (!grid) return;
 
   const photos = await fetchPhotos();
-  cachedPhotos = photos; // store ALL photos for overlay use
   setHeroPhoto(photos);
-  const preview = photos.slice(0, PREVIEW_LIMIT);
+  // ALL photos, reused by the overlay
+  cachedPhotos = photos.length ? withMomentFirst(window.__weddingConfig, photos) : [];
+  const preview = cachedPhotos.slice(0, PREVIEW_LIMIT);
 
   // Footer note must match what's on screen: placeholders → "photos coming",
   // real photos pre-event → "wedding-day photos coming", post-event → hidden
@@ -584,10 +614,10 @@ export async function initGalleryPreview() {
     openPhotoSwipe(cachedPhotos, previewIndex, "gallery-preview-grid");
   });
 
-  if (viewAllBtn && photos.length > 0) {
+  if (viewAllBtn) {
     viewAllBtn.style.display = "inline-flex";
-    if (photos.length > PREVIEW_LIMIT) {
-      viewAllBtn.textContent = `ดูทั้งหมด ${photos.length} รูป →`;
+    if (cachedPhotos.length > PREVIEW_LIMIT) {
+      viewAllBtn.textContent = `ดูทั้งหมด ${cachedPhotos.length} รูป →`;
     }
   }
 

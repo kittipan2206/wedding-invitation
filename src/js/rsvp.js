@@ -2,11 +2,13 @@
 // celebratory moment now, and it's on-theme)
 import { playRsvpSendAnimation } from "./rsvp-send-anim.js";
 import { downloadIcs } from "./ics.js";
+import { clipName } from "./letter.js";
 
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 const STORAGE_KEY = "rsvp_submitted_v1";
 const SEND_TIMEOUT_MS = 20_000;
+const COMING = "ยินดีเข้าร่วม";
 
 // Personalized thank-you: greet the guest by name; attendees also get the
 // event date and both add-to-calendar buttons right where the decision
@@ -111,6 +113,7 @@ export function initRsvp() {
   }
   function markError(el, hasError) {
     el.classList.toggle("error", hasError);
+    el.setAttribute("aria-invalid", hasError);
   }
   function validateName(el) {
     const ok = el.value.trim().length >= 2;
@@ -125,10 +128,31 @@ export function initRsvp() {
     return ok;
   }
   function validateAttend() {
-    const ok = !!document.querySelector('input[name="attendance"]:checked');
+    const ok = !!answer();
     showError("err-attend", !ok);
     return ok;
   }
+
+  // Asked one thing at a time: the rest of the letter unfolds with the answer,
+  // and only guests who are coming are asked how many. Folded parts are out of
+  // reach of the keyboard and screen readers too.
+  const fold = (id, open) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("is-open", open);
+    el.inert = !open;
+  };
+  const answer = () => form.querySelector('input[name="attendance"]:checked')?.value;
+  const unfold = () => {
+    fold("rsvp-rest", !!answer());
+    fold("rsvp-coming", answer() === COMING);
+  };
+  unfold(); // the browser may have kept an answer over a reload
+
+  // An invite link already knows who it was sent to
+  const nameField = document.getElementById("guest-name");
+  if (nameField && !nameField.value)
+    nameField.value = clipName(new URLSearchParams(window.location.search).get("to"));
 
   // onBlur validation
   document.getElementById("guest-name")?.addEventListener("blur", function () {
@@ -156,6 +180,7 @@ export function initRsvp() {
     .forEach((r) =>
       r.addEventListener("change", () => {
         showError("err-attend", false);
+        unfold();
         stampAttendance(r.value);
       }),
     );
@@ -177,19 +202,17 @@ export function initRsvp() {
     const contactEl = document.getElementById("guest-contact");
 
     const nameOk = validateName(nameEl);
-    const countOk = validateCount(countEl);
     const attendOk = validateAttend();
+    const attending = answer() === COMING;
+    const countOk = !attending || validateCount(countEl);
 
     if (!nameOk || !countOk || !attendOk) {
       // Focus first error
       if (!nameOk) nameEl.focus();
-      else if (!countOk) countEl.focus();
+      else if (!attendOk) document.getElementById("attend-yes")?.focus();
+      else countEl.focus();
       return;
     }
-
-    const attendVal = document.querySelector(
-      'input[name="attendance"]:checked',
-    );
 
     const btnLabel = submitBtn.textContent;
     submitBtn.disabled = true;
@@ -198,9 +221,9 @@ export function initRsvp() {
 
     const payload = {
       ชื่อ: nameEl.value.trim(),
-      จำนวน: countEl.value,
-      การเข้าร่วม: attendVal.value,
-      ติดต่อ: contactEl?.value.trim() || "",
+      จำนวน: attending ? countEl.value : "0",
+      การเข้าร่วม: answer(),
+      ติดต่อ: (attending && contactEl?.value.trim()) || "",
       ข้อความ: noteEl?.value.trim() || "",
     };
 
@@ -225,7 +248,6 @@ export function initRsvp() {
     }
 
     const name = nameEl.value.trim();
-    const attending = attendVal.value === "ยินดีเข้าร่วม";
 
     localStorage.setItem(
       STORAGE_KEY,
