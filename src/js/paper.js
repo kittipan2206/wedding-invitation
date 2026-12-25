@@ -2,13 +2,15 @@
 //  - paperTile(kind): seamless tile canvas ("cotton" for the site's paper
 //    surfaces, "card" for the personal letter) — smooth stock, faint tooth
 //  - applyPaperVars(): publishes the cotton tile as --paper-cotton on :root
-//  - letterPaper(w, h, monogram): the personal letter's face (smooth card,
-//    square-cut corners, couple's names in pressed rose-gold foil) and its shadow. The DOM
-//    letter AND the WebGL card draw these same canvases, so the hand-off
-//    between them is pixel-identical.
+//  - letterPaper(w, h, crest): the personal letter's face (smooth card,
+//    square-cut corners, the couple's "&" in rose-gold foil, a crease) and its
+//    shadow. The DOM letter AND the WebGL sheet draw these same canvases, so
+//    the hand-off between them is pixel-identical.
+//  - letterCover(w, h, names): its outside, seen while it is folded.
 // Deterministic (seeded), so every guest gets the same sheet.
 
 import { BLUE } from "./home.js";
+import { curtainUp } from "./platform.js";
 
 export const TILE = 256; // CSS px per tile
 export const LETTER_MARGIN = 90; // shadow room around the letter, CSS px
@@ -33,13 +35,14 @@ function canvas(w, h, scale = SCALE) {
   return { c, ctx };
 }
 
-// Run non-urgent work (texture builds, PNG encodes) once the page has
-// painted and gone quiet. Safari has no requestIdleCallback — a short
-// timeout stands in.
-export function whenIdle(fn, timeout = 2500) {
-  if (typeof requestIdleCallback === "function")
-    return requestIdleCallback(() => fn(), { timeout });
-  return setTimeout(fn, 600);
+// Run non-urgent work (texture builds, PNG encodes) once the loader has made
+// way and the page has gone quiet, one job at a time. Safari has no
+// requestIdleCallback — a short timeout stands in.
+const idle = (fn) =>
+  window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 200);
+let queue = curtainUp;
+export function whenIdle(fn) {
+  queue = queue.then(() => new Promise((next) => idle(() => (next(), fn()))));
 }
 
 // Smooth wedding card stock — only a faint tooth up close. (Visible
@@ -117,41 +120,96 @@ export function fillCentred(ctx, text, x, y, max = 1e4) {
   ctx.fillText(text, x - Math.min(ctx.measureText(text).width, max) / 2, y, max);
 }
 
-// Couple's names pressed in foil, top centre — the envelope's foil again
-export function foilMonogram(ctx, w, text, size = w > 480 ? 38 : 31, y = size * 1.7) {
-  const font = `400 ${size}px "Pinyon Script", cursive`;
+// Pressed in foil: a hairline of shade where the paper dips, then the metal
+function pressed(ctx, top, bottom, draw) {
   ctx.save();
-  ctx.font = font;
-  ctx.textAlign = "center";
-  // the foil is pressed in: a hairline shadow under, a light edge above
-  ctx.fillStyle = "rgba(90,60,55,0.18)";
-  ctx.fillText(text, w / 2, y + size * 0.03);
-  const g = ctx.createLinearGradient(0, y - size * 0.84, 0, y + size * 0.21);
+  ctx.translate(0, 0.9);
+  ctx.fillStyle = ctx.strokeStyle = "rgba(90,60,55,0.18)";
+  draw();
+  ctx.translate(0, -0.9);
+  const g = ctx.createLinearGradient(0, top, 0, bottom);
   FOIL.forEach((stop, i) => g.addColorStop(i / 2, stop));
-  ctx.fillStyle = g;
-  ctx.fillText(text, w / 2, y);
+  ctx.fillStyle = ctx.strokeStyle = g;
+  draw();
   ctx.restore();
+}
+
+// The "&" of the couple's names is their mark: on the wax, at the head of the
+// letter, on the loader and as the site's icon. Its outline stands once, in
+// index.html (#crest), drawn around 0,0 and about 21 units tall
+export const crestPath = () => document.getElementById("crest")?.getAttribute("d") || "";
+
+function sheetOf(w, h) {
+  const { c, ctx } = canvas(w, h);
+  const pat = ctx.createPattern(paperTile("card"), "repeat");
+  pat.setTransform(new DOMMatrix().scale(1 / SCALE));
+  ctx.fillStyle = pat;
+  ctx.fillRect(0, 0, w, h);
+  return { c, ctx };
+}
+
+// What one sees of the letter while it is still folded: the names in foil,
+// stepped as on the page (.name-lockup in garden.css), inside a hairline
+export function letterCover(w, h, [first, second]) {
+  const { c, ctx } = sheetOf(w, h);
+  // where each line starts, in letter heights from the middle, and how far apart they stand
+  const at = BLUE ? { a: -1.37, amp: -0.9, b: -0.5, step: 0.88, tail: 0.34 } : { a: -1.38, amp: -0.72, b: -0.22, step: 1.02, tail: 0 };
+  const tall = 0.74 + at.step + at.tail;
+  const s = Math.min((w - 72) / 2.76, (h - 66) / tall);
+  const x = (n) => w / 2 + n * s;
+  const top = (h - tall * s) / 2;
+  const line = top + 0.74 * s;
+  ctx.textAlign = "left";
+  pressed(ctx, top, top + tall * s, () => {
+    ctx.font = `400 ${s}px "Pinyon Script", cursive`;
+    ctx.fillText(first, x(at.a), line);
+    ctx.fillText(second, x(at.b), line + at.step * s);
+    ctx.font = `italic 400 ${s * 0.5}px "Cormorant Garamond", serif`;
+    ctx.fillText("&", x(at.amp), line + (at.step - 0.06) * s);
+  });
+  pressed(ctx, 0, h, () => {
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(11.5, 11.5, w - 23, h - 23);
+  });
+  return c;
 }
 
 const letterCache = new Map();
 // → { face, shadow } canvases. face is w×h, shadow is (w+2M)×(h+2M), both
 // at 2× — use them 1:1 on the letter's CSS box (shadow offset by −M).
-export function letterPaper(w, h, monogram = "") {
+export function letterPaper(w, h, crest = "") {
   w = Math.round(w);
   h = Math.round(h);
-  const key = `${w}x${h}:${monogram}`;
+  const key = `${w}x${h}:${!!crest}`;
   if (letterCache.has(key)) return letterCache.get(key);
   const edge = cardEdge(w, h);
 
   const { c: face, ctx } = canvas(w, h);
   ctx.save();
   ctx.clip(edge);
-  const tile = paperTile("card");
-  const pat = ctx.createPattern(tile, "repeat");
-  pat.setTransform(new DOMMatrix().scale(1 / SCALE));
-  ctx.fillStyle = pat;
-  ctx.fillRect(0, 0, w, h);
-  if (monogram) foilMonogram(ctx, w, monogram);
+  ctx.drawImage(sheetOf(w, h).c, 0, 0, w, h);
+  // it came folded in half: the light still catches the crease
+  const fold = ctx.createLinearGradient(0, h / 2 - 26, 0, h / 2 + 26);
+  [[0, "rgba(120,95,90,0)"], [0.49, "rgba(120,95,90,0.035)"], [0.5, "rgba(120,95,90,0.09)"], [0.52, "rgba(255,255,255,0.9)"], [1, "rgba(255,255,255,0)"]]
+    .forEach(([t, colour]) => fold.addColorStop(t, colour));
+  ctx.fillStyle = fold;
+  ctx.fillRect(0, h / 2 - 26, w, 52);
+  if (crest) {
+    const k = w > 480 ? 1.5 : 1.22;
+    const y = w > 480 ? 62 : 50;
+    const mark = new Path2D(crest);
+    ctx.translate(w / 2, y);
+    ctx.scale(k, k);
+    pressed(ctx, -17, 17, () => {
+      ctx.fill(mark);
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.scale(1 / k, 1 / k);
+    ctx.translate(-w / 2, -y);
+  }
   // hairline edge, like the cut edge of thick card catching the light
   ctx.strokeStyle = "rgba(80,60,70,0.10)";
   ctx.lineWidth = 1;

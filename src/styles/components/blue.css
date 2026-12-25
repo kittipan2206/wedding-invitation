@@ -37,10 +37,13 @@
 [data-home="non"] .foil { background-image: linear-gradient(100deg, #4a6b98 0%, #6485b3 40%, #cfdef0 50%, #6485b3 60%, #4a6b98 100%); }
 [data-home="non"] .section-label.foil { background-image: linear-gradient(100deg, #36547f 0%, #4a6b98 42%, #93afd3 50%, #4a6b98 58%, #36547f 100%); }
 [data-home="non"] .day-num { background-image: linear-gradient(100deg, #2c5390 0%, #4c78b4 41%, #aec9ea 50%, #4c78b4 59%, #2c5390 100%); }
-[data-home="non"] .env-couple { color: #6786b4; }
+[data-home="non"] :is(.env-couple, .env-letter-names) { color: #6786b4; }
+[data-home="non"] .env-letter:not(.env-letter--open) { box-shadow: inset 0 0 0 8px #fffdfb, inset 0 0 0 9px rgba(103, 134, 180, 0.45); }
 
 /* wax */
-[data-home="non"] :is(.env-seal, .letter-stamp) { background: radial-gradient(circle at 38% 32%, #5d7dab, #3c5d8c 60%, #2a456e); }
+[data-home="non"] .env-seal,
+[data-home="non"] .gb-entry::after { background-image: url("/garden/blue/seal.webp"); }
+[data-home="non"] .env-flap .env-seal { background-image: url("/garden/blue/seal.webp"), url("/garden/blue/sprig.webp"); }
 
 /* flowers the style sheet hangs up itself */
 [data-home="non"] .butterfly + .butterfly i { background-image: url("/garden/blue/wing-2.webp"); }

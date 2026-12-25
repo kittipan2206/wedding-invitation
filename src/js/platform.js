@@ -54,8 +54,9 @@ function probe3D() {
   }
 }
 
-// Resolves when the loader lifts. Pictures of the inner page wait for it, so
-// they never compete with the envelope for a phone's connection.
+// Resolves when the loader has made way: for the page at once, for the envelope
+// once the wax is in place. Pictures of the inner page and all idle work wait
+// for it, so they never compete with the envelope for a phone's attention.
 export let raiseCurtain;
 export const curtainUp = new Promise((r) => (raiseCurtain = r));
 

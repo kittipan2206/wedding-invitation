@@ -57,6 +57,26 @@ function preloadEnvelopePlugin() {
   };
 }
 
+// A browser shows nothing until the stylesheets in <head> are here. The loader brings
+// its own, so the rest goes right behind it: what follows waits, the loader doesn't
+function loaderFirstPlugin() {
+  return {
+    name: "loader-first",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { path }) {
+        if (path !== "/index.html") return;
+        const sheets = [];
+        const rest = html.replace(/\s*<link rel="stylesheet" crossorigin [^>]*>/g, (link) => (sheets.push(link), ""));
+        const page = rest.replace(/<div id="page-loader"[\s\S]*?<\/div>/, (loader) => loader + sheets.join(""));
+        if (page === rest) throw new Error("loader-first: no style sheet to move, or no loader");
+        return page;
+      },
+    },
+  };
+}
+
 // "/non" on the dev server: the groom's page, dressed as the server would send it
 function devHomePlugin() {
   return {
@@ -88,7 +108,7 @@ const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
 export default defineConfig({
-  plugins: [musicManifestPlugin(), staticOgPlugin(), preloadEnvelopePlugin(), devOgImagePlugin(), devHomePlugin()],
+  plugins: [musicManifestPlugin(), staticOgPlugin(), preloadEnvelopePlugin(), loaderFirstPlugin(), devOgImagePlugin(), devHomePlugin()],
   test: {
     environment: "jsdom",
     globals: true,

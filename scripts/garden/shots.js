@@ -176,6 +176,16 @@ export const SHOTS = {
   // climbs the edge of a card: full at the foot, a leafy tendril at the tip
   vine: (F, T, m) => garland(F, T, m, { seed: 95, tone: ["blush", "cream", "peach", "lilac"], pts: Array.from({ length: 30 }, (_, i) => [Math.sin(i * 0.36) * 0.34, -4.6 + i * 0.315]), thick: (s) => 0.62 * (1 - s) ** 1.5 + 0.1 * (1 + Math.sin(s * 26)), bare: 0.17, size: 0.46, tries: 1500, greens: 120, leafy: 0.62, inset: -0.1, w: 420, h: 1180, view: 11 }),
   liner: (F, T, m) => strewn(F, T, m, { seed: 7, tone: ["blush", "lilac", "cream", "sky"], w: 1120, h: 520, view: 5.2 }),
+  // the little posy the wax holds down on the envelope (the seal covers the middle, 1 unit in radius)
+  sprig: (F, T, m) => {
+    const k = kit(F, T, m), D = Math.PI / 180;
+    [["sprig", 4, "sage", -0.3, -50, 0.86], ["euca", 1, "silver", 0.2, -73, 1.08], ["fern", 5, "olive", 0.4, -92, 0.8], ["sprig", 3, "deep", -0.3, 131, 0.84], ["euca", 2, "sage", 0.2, 108, 1.02], ["fern", 8, "olive", 0.35, 88, 0.74]]
+      .forEach(([kind, seed, col, bend, rot, s], i) => k.lay(k.sprig(kind, seed, col, bend, kind === "fern" ? { n: 14, size: 0.4 } : { size: 0.5 }), 0, 0, -0.3 + i * 0.04, s, rot * D));
+    k.lay(F.gyp({ seed: 3, n: 20 }), 0.62, 0.34, 0.1, 0.95, -58 * D); k.lay(F.gyp({ seed: 9, n: 18 }), -0.62, -0.3, 0.1, 0.85, 122 * D);
+    k.put(F.rose({ seed: 31, colors: PAL.blush, n: 30, open: 0.62 }), -1.02, -0.5, 0.5, 0.4, [-0.3, -0.12, 1]);
+    k.put(F.blossom({ seed: 2, colors: PAL.white }), 0.98, 0.58, 0.5, 0.36, [0.25, 0.25, 1]); k.put(F.rose({ seed: 41, colors: PAL.peach, n: 26, open: 0.42 }), 1.32, 0.2, 0.45, 0.24, [0.5, 0, 1]);
+    return { scene: k.scene, w: 720, h: 480, view: 3.5 };
+  },
   "one-leaf": (F, T, m) => { const k = kit(F, T, m); k.lay(k.sprig("euca", 1, "sage", 0.3), 0, -1.15, 0, 1.1, 0); return { scene: k.scene, w: 300, h: 300, view: 2.7 }; },
   "one-pink": single((F) => F.rose({ seed: 3, colors: PAL.blush })), "one-lilac": single((F) => F.cosmos({ seed: 4, colors: PAL.lilac })), "one-sky": single((F) => F.cloudbloom({ seed: 7, palette: [PAL.sky, PAL.sky, PAL.white] })), "one-mint": single((F) => F.rose({ seed: 51, n: 54, W: 0.44, colors: PAL.mint })), "one-butter": single((F) => F.rose({ seed: 14, n: 40, colors: PAL.butter })),
   "petal-1": loose("blush", 1), "petal-2": loose("peach", 4), "petal-3": loose("rose", 7),

@@ -102,6 +102,23 @@ test.describe("Homepage — URL parameters", () => {
   });
 });
 
+test.describe("Homepage — loader", () => {
+  test("its ring closes as the page arrives, then it leaves the page", async ({ page }) => {
+    await mockGAS(page);
+    let answer;
+    const held = new Promise((r) => (answer = r));
+    await page.route(/script\.google\.com.*type=config/, async (route) => (await held, route.fallback()));
+    await page.goto("/");
+    await expect(page.locator(".loader-mark")).toBeVisible();
+    // the fonts are here, the settings are not: half of what the parts have to close
+    const left = () => page.locator(".loader-ring + .loader-ring").evaluate((r) => parseFloat(getComputedStyle(r).strokeDashoffset));
+    await expect.poll(left, { timeout: 2_000 }).toBe(30);
+    answer();
+    await expect(page.locator("#page-loader")).toHaveCount(0);
+    await expect(page.locator("#envelope-overlay")).toBeVisible();
+  });
+});
+
 test.describe("Homepage — envelope", () => {
   test("envelope is shown on first visit", async ({ page }) => {
     await mockGAS(page);
@@ -131,9 +148,8 @@ test.describe("Homepage — envelope", () => {
       timeout: 5_000,
     });
     // Tapping the paper completes the whole reveal instantly (never trap
-    // the reader) — signature stroke + heart stamp included
+    // the reader) — signature included
     await page.click(".env-letter--open");
-    await expect(page.locator(".letter-stamp")).toBeVisible();
     await expect(page.locator(".letter-sign")).toContainText("ด้วยรัก");
     // Guest closes the letter — it melts into the invitation page
     await page.click(".letter-continue");
@@ -147,12 +163,15 @@ test.describe("Homepage — envelope", () => {
     page,
   }) => {
     await mockGAS(page);
-    await page.goto("/?to=" + encodeURIComponent("สมชาย"));
+    await page.goto("/?to=" + encodeURIComponent("คุณพ่อประเสริฐศักดิ์และครอบครัวบุญประเสริฐกุล"));
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
     await page.click(".envelope-body");
-    await expect(page.locator(".env-letter--open")).toBeVisible({ timeout: 8_000 });
+    const sheet = page.locator(".env-letter--open");
+    await expect(sheet).toBeVisible({ timeout: 8_000 });
     const button = page.locator(".letter-continue");
     await expect(button).toHaveCSS("opacity", "1", { timeout: 3_000 });
+    // a long name is written smaller, it doesn't push the letter off its sheet
+    expect((await button.boundingBox()).width).toBeLessThan((await sheet.boundingBox()).width);
     await button.click();
     await expect(page.locator("#envelope-overlay")).toBeHidden({ timeout: 4_000 });
   });
@@ -348,7 +367,9 @@ test.describe("Homepage — gallery preview", () => {
     });
     await expect(page.locator("#gallery")).toHaveClass(/is-landed/);
     for (const n of [0, 1]) {
-      await page.locator(".polaroid").nth(n).click();
+      // (locator.click() scrolls first, and the strip is only there at the end of the scroll)
+      const print = await page.locator(".polaroid").nth(n).boundingBox();
+      await page.mouse.click(print.x + 40, print.y + print.height / 2);
       await expect(page.locator(".pswp__counter")).toHaveText(`${n + 1} / 8`);
       await page.keyboard.press("Escape");
       await expect(page.locator(".pswp")).toHaveCount(0);
@@ -391,8 +412,24 @@ test.describe("Homepage — envelope session memory", () => {
       });
       const page = await context.newPage();
       await mockGAS(page);
+      // how far below the envelope's middle the loader's "&" comes to rest, on a
+      // phone so busy that the page's own move behind the clock (after 100 ms)
+      // comes when the "&" is already on its way
+      await page.addInitScript(() => {
+        const later = window.setTimeout;
+        window.setTimeout = (fn, ms, ...a) => (fn === window.__nudge ? 0 : later(fn, ms, ...a));
+        new MutationObserver((_, watch) => {
+          const mark = document.querySelector(".loader--sealed .loader-mark");
+          if (!mark) return;
+          watch.disconnect();
+          setTimeout(() => window.__nudge?.(), 200);
+          const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+          setTimeout(() => (window.__landed = mid(mark) - mid(document.querySelector(".envelope-body"))), 700);
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ["class"] });
+      });
       await page.goto("/");
       await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+      expect(await page.evaluate(() => window.__landed)).toBeCloseTo(17, 0); // on the wax
       return page;
     };
     const page = await open("26.5");
