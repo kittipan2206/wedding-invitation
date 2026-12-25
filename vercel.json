@@ -2,6 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "regions": ["sin1"],
   "functions": {
     "api/og.js": {
       "includeFiles": "dist/_template.html"

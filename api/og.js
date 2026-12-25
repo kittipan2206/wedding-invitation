@@ -7,45 +7,39 @@ import {
   validateConfig,
 } from "../src/js/config.js";
 import { clipName, guestFrom, previewTitle } from "../src/js/letter.js";
-
-const GAS_URL =
-  "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
+import { fetchSheet } from "./config.js";
 
 // Single source of truth with the client (a stale copy here once still
 // said 15 มีนาคม 2569 in link previews)
 const DEFAULTS = CONFIG_DEFAULTS;
+const SITE = new URL(DEFAULTS.og_image).origin;
 
-// In-memory cache — best-effort for warm instances
-let _cache = null;
-let _cachedAt = 0;
+// Link previews are made by robots, which read the page once and remember it: they
+// wait for the sheet itself. A guest gets the last known settings or none at all, and
+// then the page asks for them while its loader is up — never a blank screen
+const ROBOT = /bot|crawl|spider|preview|externalhit|line-poker|whatsapp/i;
+const GUEST_WAIT_MS = 800;
+
+// What the sheet last told a robot — best-effort, for warm instances
+let _live = null;
+let _liveAt = -Infinity;
 const TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-// → { cfg, live } — live = the raw sheet data (null when GAS was unreachable
-// and nothing is cached), which is embedded in the page for the client
-let _live = null;
-async function getConfig() {
-  const now = Date.now();
-  if (_cache && now - _cachedAt < TTL_MS) return { cfg: _cache, live: _live };
+// → the raw sheet data, or null when there is none in time
+async function getLive(robot) {
+  if (Date.now() - _liveAt < TTL_MS) return _live;
+  if (!robot)
+    return Promise.race([
+      // (not cut off when late: the answer is for the next guest, in the cache)
+      fetch(`${SITE}/api/config`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      new Promise((r) => setTimeout(r, GUEST_WAIT_MS, null)),
+    ]);
   try {
-    const res = await fetch(`${GAS_URL}?type=config`, {
-      redirect: "follow",
-      signal: AbortSignal.timeout(5000),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && typeof data === "object" && !Array.isArray(data)) {
-        // same cleanup the page applies — the sheet says "วันเสาร์" for a
-        // Sunday and link previews used to repeat it
-        _cache = validateConfig({ ...DEFAULTS, ...normalizeConfigValues(data) });
-        _live = data;
-        _cachedAt = now;
-        return { cfg: _cache, live: _live };
-      }
-    }
+    [_live, _liveAt] = [await fetchSheet(5000), Date.now()];
   } catch {
-    // GAS unreachable — use cached or defaults
+    // unreachable — what it said before, or the defaults
   }
-  return { cfg: _cache ?? { ...DEFAULTS }, live: _live };
+  return _live;
 }
 
 // JSON for an inline <script>: "<" escaped so sheet text can never close
@@ -160,13 +154,16 @@ export default async function handler(req, res) {
     return;
   }
 
-  const { cfg, live } = await getConfig();
+  const live = await getLive(ROBOT.test(req.headers?.["user-agent"]));
+  // same cleanup the page applies — the sheet says "วันเสาร์" for a
+  // Sunday and link previews used to repeat it
+  const cfg = live ? validateConfig({ ...DEFAULTS, ...normalizeConfigValues(live) }) : { ...DEFAULTS };
   html = renderPage(html, cfg, live, guestFrom(req.query));
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   // CDN-level cache: 5 min fresh, then keep serving the cached page instantly
-  // while it refreshes in the background (a 60 s window used to make the
-  // unlucky visitor wait on GAS for the HTML itself)
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=86400");
+  // while it refreshes in the background. A page without the settings is for this
+  // one guest only
+  res.setHeader("Cache-Control", live ? "s-maxage=300, stale-while-revalidate=86400" : "no-store");
   res.send(html);
 }

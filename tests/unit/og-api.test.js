@@ -35,12 +35,66 @@ describe("api/og — link preview text", () => {
     );
     let html = "";
     const res = { setHeader() {}, status: () => res, end() {}, send: (b) => (html = b) };
-    await handler({}, res);
+    await handler({ headers: { "user-agent": "facebookexternalhit/1.1;line-poker/1.0" } }, res);
     expect(html).toContain('og:title" content="เมย์ &amp; นนท์ — ขอเรียนเชิญร่วมงานวาลีมะห์ วันอาทิตย์ที่ 28');
     const meta = html.match(/<meta[^>]*(og|twitter):[^>]*>/g).join("\n");
     expect(meta).not.toContain("วันเสาร์");
     expect(html).toContain("ภายในวันที่ 25 กุมภาพันธ์ 2570\"");
   });
+});
+
+describe("api/og — a guest never waits for the sheet", () => {
+  const load = async (headers) => {
+    vi.resetModules();
+    const { default: handler } = await import("../../api/og.js");
+    const out = {};
+    const res = { setHeader: (k, v) => (out[k] = v), status: () => res, end() {}, send: (b) => (out.html = b) };
+    await handler({ headers, query: { to: "ต้น" } }, res);
+    return out;
+  };
+
+  it("sends the page without the settings when they are late, and lets no one else have that page", async () => {
+    vi.useFakeTimers();
+    global.fetch = vi.fn(() => new Promise(() => {}));
+    const page = load({ "user-agent": "Mozilla/5.0 (iPhone) Line/15.1" });
+    await vi.waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(1000);
+    vi.useRealTimers();
+    const out = await page;
+    expect(global.fetch).toHaveBeenCalledWith("https://siriwan.kittipan.net/api/config");
+    expect(out.html).toContain("ถึง คุณต้น");
+    expect(out.html).not.toContain("__SSR_CONFIG=");
+    expect(out["Cache-Control"]).toBe("no-store");
+  });
+
+  it("puts the kept settings into the page", async () => {
+    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ venue_name: "บ้านเรา" })));
+    const out = await load({ "user-agent": "Mozilla/5.0 (iPhone) Safari/604.1" });
+    expect(out.html).toContain('__SSR_CONFIG={"venue_name":"บ้านเรา"}');
+    expect(out["Cache-Control"]).toContain("s-maxage");
+  });
+});
+
+describe("api/config — the sheet's last answer, kept by the CDN", () => {
+  const ask = async (answer) => {
+    const { default: handler } = await import("../../api/config.js");
+    global.fetch = vi.fn(async () => answer);
+    const out = { headers: {} };
+    const res = { setHeader: (k, v) => (out.headers[k] = v), status: (c) => ((out.code = c), res), json: (d) => (out.body = d), end() {} };
+    await handler({}, res);
+    return out;
+  };
+
+  it("passes the settings on and may be served again while it refreshes", async () => {
+    const out = await ask(new Response('{"venue_name":"บ้านเรา"}'));
+    expect(out).toMatchObject({ code: 200, body: { venue_name: "บ้านเรา" } });
+    expect(out.headers["Cache-Control"]).toContain("stale-while-revalidate");
+  });
+
+  it.each([["an error page", new Response("<html>", { status: 500 })], ["a list", new Response("[]")]])(
+    "never keeps %s",
+    async (_, answer) => expect(await ask(answer)).toEqual({ headers: {}, code: 502 }),
+  );
 });
 
 describe("api/og — preview addressed to a ?to= guest", () => {
