@@ -2,136 +2,24 @@
 //  - a preview of the chat message (the addressed garden cover from
 //    /api/og-image + the same title api/og.js serves)
 //  - the guest's link, sent via LINE's share sheet or copied
-//  - an image card with the site's flowers, drawn on canvas (no html2canvas)
-import { coupleNames, fetchConfig, injectConfig, nameLockup, scriptNames } from "./config.js";
-import { qrDataUrl } from "./qr.js";
+//  - an image card in the look they pick (card-themes.js)
+import { drawInviteCard, themesFor } from "./card-themes.js";
+import { coupleNames, fetchConfig, injectConfig, nameLockup } from "./config.js";
 import { copyText } from "./smart-calendar.js";
-import {
-  INK_PEN,
-  clipName,
-  inviteLink,
-  previewTitle,
-  salutation,
-} from "./letter.js";
-import { drawNames, fillCentred } from "./paper.js";
+import { clipName, inviteLink, previewTitle } from "./letter.js";
 
 const ORIGIN = window.location.origin;
 const COVER = "/og-cover.jpg";
-const SERIF = `"Trirong", serif`;
-const SANS = `"IBM Plex Sans Thai Looped", sans-serif`;
-const SCRIPT = `"Charm", "Trirong", serif`;
-const MUTED = "#786470";
-const INK = "#43303f";
-const ROSE = "#a84f6d";
+const THEME_KEY = "card_theme";
 
-// ── Image card: 540×675 CSS px drawn at 2× → 1080×1350 ──────────────────
-const CW = 540;
-const CH = 675;
-
-async function loadImage(src) {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  return img;
-}
-
-let flowers; // loaded once, reused for every name
-const loadFlowers = () =>
-  (flowers ??= Promise.all(
-    ["hang-a", "hang-b", "corner-a", "corner-b"].map((n) =>
-      loadImage(`/garden/${n}.webp`),
-    ),
-  ).catch((err) => {
-    flowers = null; // a dropped connection must not be remembered
-    throw err;
-  }));
-
-export async function drawInviteCard(c, guestName) {
-  const to = salutation(guestName);
-  await Promise.all(
-    [
-      `italic 400 50px "Cormorant Garamond"`,
-      `400 50px "Pinyon Script"`,
-      `500 20px ${SERIF}`,
-      `400 15px ${SANS}`,
-      `400 26px ${SCRIPT}`,
-    ].map((f) =>
-      document.fonts.load(f, `${scriptNames(c)}${c.groom_name}${c.bride_name}${to}กขค`),
-    ),
-  ).catch(() => {});
-  // big source: the code snaps to whole pixels per module — a long Thai
-  // ?to= makes it dense, and a small canvas shrinks it
-  const [qrSrc, [hangA, hangB, cornerA, cornerB]] = await Promise.all([
-    qrDataUrl(inviteLink(ORIGIN, guestName), 640),
-    loadFlowers(),
-  ]);
-
-  const canvas = document.createElement("canvas");
-  canvas.width = CW * 2;
-  canvas.height = CH * 2;
-  const ctx = canvas.getContext("2d");
-  ctx.scale(2, 2);
-
-  const bg = ctx.createRadialGradient(CW / 2, CH * 0.44, CW * 0.2, CW / 2, CH / 2, CH * 0.68);
-  bg.addColorStop(0, "#fffdf8");
-  bg.addColorStop(1, "#fdeee6");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, CW, CH);
-
-  // right-hand bouquets are mirrored, as on the page
-  const flower = (img, x, y, w, mirror) => {
-    ctx.save();
-    if (mirror) {
-      ctx.translate(CW, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(img, x, y, w, (w * img.height) / img.width);
-    ctx.restore();
-  };
-  flower(hangA, -44, -34, 218);
-  flower(hangB, -44, -34, 218, true);
-  flower(cornerA, -50, CH - 208, 256);
-  flower(cornerB, -50, CH - 208, 256, true);
-
-  const line = (text, y, font, color, max = 400) => {
-    ctx.font = font;
-    ctx.fillStyle = color;
-    fillCentred(ctx, text, CW / 2, y, max);
-  };
-
-  if (to) line(to, 62, `400 26px ${SCRIPT}`, INK_PEN, 236);
-  drawNames(ctx, c, CW / 2, to ? 94 : 62, to ? 95 : 112);
-
-  line(`ขอเรียนเชิญร่วม${c.event_name}`, 344, `500 19px ${SERIF}`, INK);
-  line(c.event_date_display, 378, `500 21px ${SERIF}`, ROSE);
-  line(
-    `เริ่มงาน ${c.event_time_ceremony} น. · รับประทานอาหาร ${c.event_time_lunch} น.`,
-    408,
-    `400 15px ${SANS}`,
-    INK,
-  );
-  const venue = c.venue_name.match(/^(.+?)\s+(จังหวัด.+)$/);
-  (venue ? [venue[1], venue[2]] : [c.venue_name]).forEach((v, i) =>
-    line(i ? v : `ณ ${v.replace(/,\s*$/, "")}`, 432 + i * 22, `400 15px ${SANS}`, INK),
-  );
-  line(`การแต่งกาย: ${c.dress_code}`, 480, `400 14px ${SANS}`, MUTED, 300);
-  line(
-    `กรุณาตอบรับภายในวันที่ ${c.rsvp_deadline_display}`,
-    502,
-    `500 13px ${SANS}`,
-    ROSE,
-    290,
-  );
-
-  const qr = await loadImage(qrSrc);
-  ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(CW / 2 - 62, 514, 124, 124, 10);
-  ctx.clip();
-  ctx.drawImage(qr, CW / 2 - 62, 514, 124, 124);
-  ctx.restore();
-  line("สแกนเพื่อเปิดการ์ดและตอบรับ", 658, `400 12px ${SANS}`, MUTED, 170);
-  return canvas;
+// The last look picked (some in-app browsers block storage: then it is the first)
+function recall(id) {
+  try {
+    if (id) localStorage.setItem(THEME_KEY, id);
+    return localStorage.getItem(THEME_KEY);
+  } catch {
+    return null;
+  }
 }
 
 // ── Page wiring ─────────────────────────────────────────────────────────
@@ -153,8 +41,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   $("line-preview-domain").textContent = window.location.host;
 
-  // the drawn image card and whose it is; null while a new name is being drawn,
-  // so the download can never hand out the previous guest's card
+  // the drawn image card and whose it is; null while another is being drawn, so
+  // the download can never hand out the previous guest's card or the last look
   let card = null;
   const dlBtn = $("download-card-btn");
   const DL_LABEL = dlBtn.textContent.trim();
@@ -172,10 +60,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const btn = e.currentTarget;
     if (!card) return drawCard(); // the last try failed
     const { canvas, name } = card;
-    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/png"));
+    const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.95));
     if (!blob) return flash(btn, "สร้างรูปไม่สำเร็จ");
-    const file = new File([blob], name ? `การ์ดเชิญ-${name}.png` : "การ์ดเชิญ.png", {
-      type: "image/png",
+    const file = new File([blob], name ? `การ์ดเชิญ-${name}.jpg` : "การ์ดเชิญ.jpg", {
+      type: "image/jpeg",
     });
     try {
       if (navigator.canShare?.({ files: [file] })) {
@@ -197,6 +85,34 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("invite-couple").innerHTML = nameLockup(cfg());
   document.title = `ส่งการ์ดเชิญ — ${coupleNames(cfg())}`;
 
+  // the look of the card, remembered for the next guest
+  const picker = $("card-themes");
+  const langOf = (t) => t.lang || "th";
+  let themes, theme;
+  function pickTheme(t) {
+    theme = t;
+    picker.querySelector(`[value="${t.id}"]`).checked = true;
+    document.querySelector(`[name="card-lang"][value="${langOf(t)}"]`).checked = true;
+    picker.querySelectorAll(".card-theme").forEach((el) => (el.hidden = el.dataset.lang !== langOf(t)));
+  }
+  function listThemes() {
+    themes = themesFor(cfg());
+    picker.innerHTML = themes.map(
+      (t) =>
+        `<label class="card-theme" data-lang="${langOf(t)}"><input type="radio" name="card-theme" value="${t.id}" />` +
+        `<img src="/cards/${t.id}-s.webp" width="240" height="336" alt="" /><span>${t.name}</span></label>`,
+    ).join("");
+    pickTheme(themes.find((t) => t.id === recall()) || themes[0]);
+  }
+  listThemes();
+  $("card-themes-box").addEventListener("change", ({ target }) => {
+    pickTheme(themes.find((t) => (target.name === "card-lang" ? langOf(t) : t.id) === target.value));
+    recall(theme.id);
+    clearTimeout(slow);
+    thumb.classList.add("is-stale");
+    drawCard();
+  });
+
   let drawToken = 0;
   let slow = 0;
 
@@ -206,13 +122,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     card = null;
     dlBtn.disabled = true;
     dlBtn.textContent = "กำลังวาดการ์ด…";
-    const canvas = await drawInviteCard(cfg(), name).catch(() => null);
+    const canvas = await drawInviteCard(cfg(), name, theme).catch(() => null);
     if (token !== drawToken) return; // a newer name is being drawn
     dlBtn.disabled = false;
     dlBtn.textContent = canvas ? DL_LABEL : "วาดการ์ดไม่สำเร็จ แตะเพื่อลองใหม่";
     if (!canvas) return;
     card = { canvas, name };
-    thumb.src = canvas.toDataURL("image/png");
+    thumb.src = canvas.toDataURL("image/jpeg", 0.9);
     thumb.classList.remove("is-stale");
   }
 
@@ -246,4 +162,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   input.addEventListener("input", update);
   update();
+  // the sheet answered late, or has changed: no card may leave with old facts
+  document.addEventListener("weddingconfig", () => {
+    listThemes();
+    update();
+  });
 });

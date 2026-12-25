@@ -22,6 +22,8 @@
 
 - **Link-preview images**: `public/og-cover.jpg`, `public/og-album.jpg` and `og/cover-to.jpg` are drawn from the site's own lettering and flowers by `scripts/og-capture.mjs`. After changing the names or the garden's look, run the dev server on 5199 and `npm run og:capture`, then bump the `garden-N` tag in `api/og.js` so crawlers refetch. `api/og-image.js` writes `?to=` names onto `og/cover-to.jpg` with `og/Charm-Regular.ttf` (resvg — shapes Thai correctly) and returns a JPEG (sharp).
 
+- **Picture cards** (`/card`): the looks are HTML in `scripts/card/`. `npm run cards` (dev server on 5199) photographs them into `public/cards/` and measures where the live words go (`src/js/card-layout.json`); `src/js/card-themes.js` writes date, times, place, guest and QR on top. Run it again after changing a design, the flowers or the date.
+
 ## Commands
 
 ```bash

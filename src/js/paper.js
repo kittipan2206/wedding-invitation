@@ -8,7 +8,6 @@
 //    between them is pixel-identical.
 // Deterministic (seeded), so every guest gets the same sheet.
 
-import { coupleNames, scriptNames } from "./config.js";
 import { BLUE } from "./home.js";
 
 export const TILE = 256; // CSS px per tile
@@ -131,34 +130,6 @@ export function foilMonogram(ctx, w, text, size = w > 480 ? 38 : 31, y = size * 
   FOIL.forEach((stop, i) => g.addColorStop(i / 2, stop));
   ctx.fillStyle = g;
   ctx.fillText(text, w / 2, y);
-  ctx.restore();
-}
-
-const NAME_INK = "#6d2c44";
-// The couple's names as the page draws them (.name-lockup in garden.css, same
-// proportions), on a canvas: about 2.2 × size tall, starting at y = top
-export function drawNames(ctx, c, cx, top, size) {
-  const put = (text, font, color, x, mid) => {
-    ctx.font = font;
-    ctx.fillStyle = color;
-    const m = ctx.measureText(text);
-    ctx.fillText(text, x(m.width), mid + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
-  };
-  const script = `400 ${size}px "Pinyon Script", cursive`;
-  const amp = `italic 400 ${size * 0.5}px "Cormorant Garamond", serif`;
-  ctx.save();
-  ctx.textAlign = "left";
-  ctx.font = amp;
-  const gap = ctx.measureText("&").width + size * 0.05;
-  ctx.font = script;
-  const [first, second] = scriptNames(c).split(" & ");
-  // "May" on top: "Non" stands lower and further along, clear of the tail of its "y"
-  const [out, along, down] = c.home === "non" ? [0.575, 0.17, 0] : [0.6, 0.24, 0.22];
-  const left = cx - (gap + ctx.measureText(second).width) / 2 + size * along;
-  put(first, script, NAME_INK, (w) => cx - w / 2 - size * out, top + size * 0.43);
-  put(second, script, NAME_INK, () => left + gap, top + size * (1.27 + down));
-  put("&", amp, "#b98a99", () => left, top + size * (1.36 + down));
-  put(coupleNames(c), `400 ${size * 0.19}px "Trirong", serif`, "#7d5a68", (w) => cx - w / 2, top + size * 2.12);
   ctx.restore();
 }
 

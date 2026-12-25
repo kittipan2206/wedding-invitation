@@ -6,7 +6,7 @@ import {
   normalizeConfigValues,
   validateConfig,
 } from "../src/js/config.js";
-import { clipName, previewTitle } from "../src/js/letter.js";
+import { clipName, guestFrom, previewTitle } from "../src/js/letter.js";
 
 const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
@@ -161,7 +161,7 @@ export default async function handler(req, res) {
   }
 
   const { cfg, live } = await getConfig();
-  html = renderPage(html, cfg, live, req.query?.to);
+  html = renderPage(html, cfg, live, guestFrom(req.query));
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   // CDN-level cache: 5 min fresh, then keep serving the cached page instantly

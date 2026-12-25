@@ -480,13 +480,38 @@ as well as `/card.html` (same for gallery, display and admin).
     the couple picks the friend and sends
   - **"คัดลอกลิงก์"** copies it with a "คัดลอกแล้ว ✓" flash
     ("คัดลอกไม่สำเร็จ" when the browser blocks the clipboard — never silent)
-- **Image card** (secondary, for printing or elders who prefer a picture):
-  a portrait card with paper flowers in its corners — the couple's drawn
-  names, "ถึง คุณNAME" handwritten, date, times, venue, dress code, RSVP
-  deadline and a QR code to the guest's own link. A live thumbnail shows it;
-  "ดาวน์โหลดการ์ดรูปภาพ" shares it (iPhone share sheet) or downloads it. The
-  button is off while a new name's card is being drawn, so it can never hand out
-  the previous guest's card; if drawing fails it says so and a tap tries again
+- **Image card** (secondary, for printing or elders who prefer a picture): a
+  5 × 7 in card, sharp enough for a print shop, in the look the couple picks.
+  - Under the large preview the couple picks the language of the card (ภาษาไทย /
+    English) and then its look from small pictures, all in sight: eight in Thai,
+    six in English. The choice redraws the preview at once and is remembered for
+    the next guest
+  - Every Thai card says the same in short lines: Bismillah, the couple's names,
+    "เมย์ & นนท์ ขอเรียนเชิญ", the guest's name, "ร่วมงานวาลีมะห์", the date,
+    "เริ่มงาน 09.00 น.", "เลี้ยงอาหาร 13.00 น.", "บ้านเจ้าสาว",
+    the place without the words ตำบล อำเภอ จังหวัด, and one QR code
+    "แผนที่และตอบรับ". Date, times, place and event follow the admin page
+  - The date is set, not just written: three columns of figures with their words
+    below (14 วันอาทิตย์ | 03 มีนาคม | 70 2570), or 14 with the month in handwriting
+    beside it; on "ทะเลสตูล" the 14 stands in the rising sun. Its figures are about
+    half as tall as the names, never the first thing seen
+  - The English cards use few words: "invite NAME to their walimah" ("invite you…"
+    without a name), the date as 14.03.2027, the hours in words ("Sunday at nine",
+    "Lunch at one"), "The Bride's Home, Satun, Thailand" and "Map & RSVP". The
+    place is part of the picture; date and hours follow the admin page. The look
+    that has the date in its picture is not offered once the date has changed.
+    A guest's name is written as typed, without an added "คุณ"
+  - Sizes tell what matters, in clear steps: the names (or the date, on
+    "วันของเรา"), then the date, the guest, time and place; the asking words, the
+    small capitals and Bismillah stay quiet
+  - Nothing covers or touches the Bismillah. A long name shrinks to fit
+  - The code opens the guest's own link in a short form, `/?g=…`, because a code
+    with a Thai name spelled out is too dense for a phone camera. `/?g=` greets
+    the guest exactly as `/?to=NAME` does; a damaged one opens the plain invitation
+  - "ดาวน์โหลดการ์ดรูปภาพ" shares it (iPhone share sheet) or downloads it. The
+    button is off while a card is being drawn, so it can never hand out the
+    previous guest's card or the previous look; if drawing fails it says so and a
+    tap tries again
 - Nothing on the page is fetched from a third party (no html2canvas CDN, QR
   generated locally), so it works inside LINE's in-app browser
 - The page is not indexed by search engines

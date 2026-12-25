@@ -24,8 +24,13 @@ export function clipName(raw) {
 // ?to= links often already include the honorific ("?to=คุณสมชาย") —
 // don't stack a second "คุณ" in front of it
 export function salutation(guestName) {
+  const name = politeName(guestName);
+  return name && `ถึง ${name}`;
+}
+
+export function politeName(guestName) {
   const name = clipName(guestName);
-  return name ? (/^คุณ/.test(name) ? `ถึง ${name}` : `ถึง คุณ${name}`) : "";
+  return name && !/^คุณ/.test(name) ? `คุณ${name}` : name;
 }
 
 // Link-preview title — api/og.js serves it, the send-invites page (card.html)
@@ -42,6 +47,33 @@ export function inviteLink(origin, guestName) {
   const name = clipName(guestName);
   return name ? `${origin}/?to=${encodeURIComponent(name)}` : `${origin}/`;
 }
+
+// The same link for the QR code on the picture card. Percent-encoded Thai takes
+// nine letters a character, and a code that dense is not read off a phone:
+// ?g= is the name in windows-874 (one byte a character) as base64url.
+export function qrLink(origin, guestName) {
+  const bytes = Array.from(clipName(guestName), (ch) => {
+    const c = ch.codePointAt(0);
+    if (c < 0x80) return c;
+    if (ch === "…") return 0x85; // clipName's own mark
+    return c > 0xe00 && c < 0xe5c ? c - 0xe00 + 0xa0 : null;
+  });
+  if (!bytes.length || bytes.includes(null)) return inviteLink(origin, guestName);
+  const g = btoa(String.fromCharCode(...bytes));
+  return `${origin}/?g=${g.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+}
+
+// Who a link is for: ?to=NAME, or ?g= from a QR code
+export function guestFrom({ to, g } = {}) {
+  if (to || !g) return to || "";
+  try {
+    const raw = atob(String(g).replace(/-/g, "+").replace(/_/g, "/"));
+    return new TextDecoder("windows-874").decode(Uint8Array.from(raw, (ch) => ch.charCodeAt(0)));
+  } catch {
+    return ""; // a damaged link still opens the invitation
+  }
+}
+export const guestInUrl = () => guestFrom(Object.fromEntries(new URLSearchParams(window.location.search)));
 
 export function letterContent(cfg, guestName) {
   const c = { ...CONFIG_DEFAULTS, ...cfg };
