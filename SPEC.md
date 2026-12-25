@@ -268,12 +268,10 @@ are invited to. Photos, blessings, hearts and music are shared.
 
 ### Countdown
 
-- A live countdown shows days, hours, minutes, and seconds until the wedding
-- The countdown updates every second; the four cards stand in one straight row
-- Each number sits on an ivory split-flap card: when it changes, the top
-  half folds down and the new bottom half drops into place, like an old
-  station departure board (reduced-motion: the number simply changes)
-- A rose above the numbers opens with the calendar: a bud 150 days out, in
+- The heading counts the days; under the rose the hours, minutes and seconds
+  that are left stand on one quiet line, updated every second. No boxes: the
+  rose is the one thing to look at, and no flower touches the words
+- The rose opens with the calendar: a bud 150 days out, in
   full bloom on the wedding day. Scrolling to it opens it from bud to today's
   stage (reduced-motion: shown at today's stage straight away)
 - The heading reads "อีก N วัน เราจะได้เจอกัน" (or "อีกไม่กี่ชั่วโมงแล้ว!" under one day)
@@ -284,7 +282,8 @@ are invited to. Photos, blessings, hearts and music are shared.
 ### Event Details
 
 - The date row shows the full Thai date format
-- Under it, the same row shows ceremony time and lunch time
+- Under it the two times stand side by side, the hour large and what happens
+  then beneath it: "09:00 เริ่มงาน", "13:00 รับประทานอาหาร"
 - Venue card shows the location name
 - Dress code card shows the required attire
 - The way to the venue is a layered-paper model of the real Satun: true
@@ -294,6 +293,8 @@ are invited to. Photos, blessings, hearts and music are shared.
   where they meet (reduced-motion: already drawn). Map data is credited below.
   Tapping the
   model opens the venue in Google Maps, same as "นำทางเลย"
+- The buttons stand right under the card, before the map: nobody has to scroll
+  past the travel notes to find them. The map's credits close the section
 - A "Navigate" button opens Google Maps with the venue coordinates
 - A single smart "บันทึกปฏิทิน" button adapts to the guest's device:
   - Apple devices (iPhone/iPad, incl. iPadOS reporting as Mac) open the
@@ -302,12 +303,12 @@ are invited to. Photos, blessings, hearts and music are shared.
     LINE the URL carries `openExternalBrowser=1` so it opens in Safari
   - Other devices open Google Calendar pre-filled with event details
 - The non-default calendar option demotes to a small text link in an alt row
-  under the buttons ("หรือใช้ Google Calendar" / "หรือโหลดไฟล์ .ics (Apple Calendar)");
+  under the buttons ("Google Calendar" / "ไฟล์ปฏิทิน (.ics)");
   on desktop/Android the .ics link downloads the file built client-side
-- The alt row also offers "เปิดใน Apple Maps" (Apple devices only) and a
+- The alt row also offers "Apple Maps" (Apple devices only) and a
   "คัดลอกที่อยู่" link that copies the venue name with a "คัดลอกแล้ว ✓" flash
   ("คัดลอกไม่สำเร็จ" when the browser blocks clipboard access — never silent)
-- Calendar controls flash a "เปิดปฏิทินให้แล้ว ✓" confirmation (with a light
+- Calendar controls flash a "เปิดให้แล้ว ✓" confirmation (with a light
   haptic tick) after use
 - `/api/ics` builds the .ics server-side from query params (validated, capped;
   falls back to config defaults), serves `text/calendar` — inline preview on
@@ -395,13 +396,16 @@ are invited to. Photos, blessings, hearts and music are shared.
 
 ### Guests' Garden (the ending)
 
-- Every blessing is one tall flower in the last meadow; they grow out of the
+- The couple planted the first two flowers, side by side in the middle and
+  leaning towards each other: a pink rose from the bride, a blue hydrangea from
+  the groom. No guest ever finds the garden empty
+- Every blessing is one more tall flower around them; they grow out of the
   grass when the ending arrives. Nothing else in the scene is in bloom
-- Tapping a flower opens a small paper note with the message and the name;
-  tapping elsewhere, the same flower, or Escape closes it
+- Tapping a flower, the couple's too, opens a small paper note with the message
+  and the name; tapping elsewhere, the same flower, or Escape closes it
 - The line under the date says how many blessings there are, or that the
-  garden is waiting for its first flower
-- The oldest flower stands in the middle and new ones join at the edges, so
+  couple have planted two and the next one is the guest's
+- The oldest flowers stand in the middle and new ones join at the edges, so
   no flower moves when another is planted; when there are more than fit, the
   garden scrolls sideways
 - A guest who just sent a blessing sees their flower at once, labelled
@@ -433,6 +437,11 @@ are invited to. Photos, blessings, hearts and music are shared.
   tilted)
 - Each is blank film until it is looked at, then its picture comes up over
   about two seconds (reduced-motion: already developed)
+- The photos on this page (in the flower arch, full screen and in the strip) share
+  one soft tone, so that snapshots from a phone sit with the garden's pastels.
+  The full album and the photo viewer show true colours: the tone lifts as a
+  polaroid opens and comes back as it closes. Photos that a photographer has
+  graded need none of it: set `--photo-tone` in `garden.css` to `none`
 - A photo that fails to load is tried once more, then its polaroid is removed
 - Clicking a photo opens a fullscreen photo viewer (PhotoSwipe)
 - The viewer supports pinch / double-tap / wheel zoom, drag-to-close, momentum
@@ -460,13 +469,14 @@ are invited to. Photos, blessings, hearts and music are shared.
 - Airport distance/info text is displayed
 - Hotel recommendations text is displayed
 - Parking information text is displayed
+- Their lines break between phrases, never inside a word or "1-2 ชั่วโมง"
 
 ### Footer
 
 - Couple names are displayed, and the date in figures, as in the hero
 - Plain cream paper with a strip of green grass; the only flowers are the
-  guests' own (see Guests' Garden). No sunset, glow, fireflies or falling
-  petals here
+  couple's two and the guests' own (see Guests' Garden). No sunset, glow,
+  fireflies or falling petals here
 - Social share buttons work (if present)
 
 ---
@@ -660,6 +670,9 @@ flips to a keepsake album with no redeploy:
 
 ### Visual Polish (motion & loading)
 
+- **One hand throughout**: every main button is the same plum with round ends, and
+  the "&" between the names is the same letter on the first page, at the ending and
+  on the venue screen
 - **RSVP success confetti**: submitting the RSVP fires a celebratory confetti
   burst (center pop + two side cannons + heart accents) in the wedding palette.
   Backed by `canvas-confetti`; respects `prefers-reduced-motion`

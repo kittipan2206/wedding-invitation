@@ -12,6 +12,8 @@
   --hairline: rgba(120, 70, 90, 0.16);
   --shade: 140 80 100; /* every shadow is a tint of the garden, never grey */
   --shadow-paper: 0 2px 6px rgb(var(--shade) / 0.06), 0 24px 60px rgb(var(--shade) / 0.14);
+  /* phone photos take on the garden's softness; "none" once they come graded */
+  --photo-tone: saturate(0.66) contrast(0.82) brightness(1.14) sepia(0.13);
 }
 
 ::selection {
@@ -57,7 +59,7 @@
 #rsvp .cut, #gallery .cut { scale: -1 1; }
 /* only the sheet above the arches is cut at its foot as well */
 #countdown .sheet { bottom: var(--cut); }
-#countdown .g-bl { bottom: clamp(54px, 6.4vw, 92px); width: clamp(220px, 42vw, 700px); }
+#countdown .g-bl { bottom: calc(clamp(54px, 6.4vw, 92px) - 10px); width: clamp(190px, 42vw, 700px); }
 .sheet-foot { position: absolute; inset: 100% 0 auto; scale: 1 -1; }
 
 /* The sheet underneath moves a little slower than the one sliding over it, so
@@ -390,7 +392,8 @@
 #map-card { scroll-margin-top: calc(12 * var(--vh, 1svh)); }
 
 /* ── Countdown: the flower that opens with the days ── */
-#countdown { padding: 90px 20px calc(80px + clamp(54px, 6.4vw, 92px)); }
+/* the foot is deep enough for the corner flowers to stand below the last line */
+#countdown { padding: 90px 20px calc(136px + clamp(54px, 6.4vw, 92px)); }
 .countdown-heading { margin-bottom: 0; }
 
 .bloom {
@@ -414,18 +417,6 @@
   color: var(--color-muted);
   margin: 6px 0 -6px;
 }
-
-.countdown-grid { gap: clamp(8px, 2vw, 20px); position: relative; max-width: 620px; margin: -104px auto 0; }
-
-.flap,
-.flap-leaf { border-radius: 14px; background: var(--color-ivory); }
-.flap {
-  --flap-pad: 12px 8px 10px;
-  border: 0;
-  box-shadow: var(--shadow-paper);
-}
-.flap::after { background: rgba(120, 70, 90, 0.1); }
-.countdown-label { font-size: 15px; color: var(--color-text); }
 
 /* ── Cards ── */
 .details-cards,
@@ -495,7 +486,11 @@
   .polaroid::after { transition: opacity 2.4s cubic-bezier(0.4, 0, 0.3, 1); }
   .polaroid.is-developed img { animation: develop 3s cubic-bezier(0.3, 0, 0.3, 1); }
 }
+/* same functions in the same order as --photo-tone, or it jumps instead of blending */
 @keyframes develop { from { filter: saturate(0.1) contrast(0.7) brightness(1.15) sepia(0.35); } }
+#hero-photo-img,
+.polaroid img,
+.moment img { filter: var(--photo-tone); }
 .polaroid { position: relative; width: clamp(190px, 52vw, 250px); border: 0; border-radius: 6px; box-shadow: 0 2px 4px rgb(var(--shade) / 0.08), 0 10px 18px rgb(var(--shade) / 0.13); }
 @media (min-width: 900px) {
   #gallery { max-width: 1120px; }
@@ -724,9 +719,12 @@ footer {
   .day-grid .details-heading { text-align: left; margin-bottom: 20px; }
   .day-grid .map-card { width: calc(100% + 60px); max-width: none; margin: 200px -10px 0 -50px; }
 }
-.detail-times { margin-top: 6px; }
+/* the two times side by side: the hour first, then what happens */
+.detail-times { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.detail-times span { font: 400 clamp(14px, 4.1vw, 16px) / 1.5 var(--font-sans); color: var(--color-muted); }
+.detail-times span + span { border-left: 1px solid var(--hairline); }
+.detail-times b { display: block; font: 400 30px / 1.25 var(--font-serif); font-variant-numeric: lining-nums; color: var(--color-text); }
 .detail-card p { text-wrap: balance; }
-.detail-card p.detail-times { font-size: clamp(18px, 4.4vw, 22px); }
 
 /* ── Close to the lens: big, out of focus, half off the screen ── */
 
@@ -822,10 +820,10 @@ footer {
 /* ── The guests' garden: one flower per blessing in the last meadow ── */
 .footer-inner { position: relative; z-index: 3; }
 .garden--grass { z-index: 2; }
-.garden-hint { margin-top: 14px; text-wrap: balance; font-size: 16px; color: var(--color-text); }
+.garden-hint { margin-top: 14px; white-space: pre-line; text-wrap: balance; font-size: 16px; color: var(--color-text); }
 .footer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 .footer-actions .footer-share-btn { margin-top: 0; }
-#plant-btn { background: var(--color-text); border: 0; color: #fffaf3; }
+#plant-btn { background: var(--color-plum); border: 0; color: #fffaf3; }
 footer {
   --gap: 34px;
   --bloom: 54px;
@@ -885,12 +883,19 @@ footer {
   translate: -50% 0;
   padding: 2px 10px;
   border-radius: 99px;
-  background: var(--color-text);
+  background: var(--color-plum);
   color: #fffaf3;
   font-size: 13px;
   white-space: nowrap;
 }
 .guest-flower.is-mine { z-index: 30; }
+/* the couple's two stand close, in front, leaning towards each other from the ground */
+.guest-flower.is-couple {
+  left: calc(50% + var(--slot) * var(--bloom) * 0.6 - var(--bloom) / 2);
+  z-index: 25;
+  rotate: calc(var(--slot) * -1.6deg);
+  transform-origin: 50% calc(var(--tall) * var(--h) + var(--bloom) / 2);
+}
 .garden-note {
   position: absolute;
   z-index: 4;
@@ -912,7 +917,7 @@ footer {
   padding: 10px 24px;
   border: 0;
   border-radius: 999px;
-  background: var(--color-text);
+  background: var(--color-plum);
   color: #fffaf3;
   font: inherit;
   cursor: pointer;

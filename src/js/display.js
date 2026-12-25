@@ -450,7 +450,8 @@ document.addEventListener("DOMContentLoaded", () => {
   fetchConfig().then((cfg) => {
     injectConfig(cfg);
     const c = window.__weddingConfig;
-    document.getElementById("display-couple").textContent = scriptNames(c);
+    const names = scriptNames(c).split(" & ");
+    document.querySelectorAll("#display-couple span").forEach((el, i) => (el.textContent = names[i]));
   });
 
   // Only start slideshow if enabled

@@ -1,17 +1,33 @@
-// The guests' garden: every blessing is one flower in the last meadow.
-// Tap a flower to read who planted it and what they wrote.
+// The guests' garden: every blessing is one flower in the last meadow, around
+// the two that the couple planted. Tap one to read who it is from.
+import { CONFIG_DEFAULTS } from "./config.js";
+import { BLUE } from "./home.js";
+
 const MINE_KEY = "my_blessing_v1";
 const KINDS = 6;
 // neighbours stand at different heights so their heads never line up
-const HEIGHTS = [0.8, 1, 0.62, 0.9, 0.7];
+// (side by side in the bed: every second one of these)
+const HEIGHTS = [0.84, 0.92, 0.6, 0.68, 0.78];
 // ponytail: every blessing is a DOM node; swap for a windowed list past ~400 guests
 const SWAYING = 40; // only this many move in the wind (graphics memory)
 
 const keyOf = (e) => `${e.name}\n${e.message}`;
 
-// 0, 1, -1, 2, -2 … — the oldest flower stands in the middle and new ones join
-// at the edges, so nobody's flower moves when another guest plants theirs
-export const slotOf = (i) => (i % 2 ? (i + 1) / 2 : -i / 2);
+// -1, 1, then -2.5, 2.5, -3.5 … — the couple's own two stand in the middle with a
+// little air around them, and new flowers join at the edges, so nobody's flower
+// moves when another guest plants theirs
+export const slotOf = (i) => (i % 2 ? 1 : -1) * (i < 2 ? 1 : Math.floor(i / 2) + 1.5);
+
+// No guest ever finds the garden empty: a rose from May, a hydrangea from Non,
+// the one who hosts the day first
+const couple = () => {
+  const c = { ...CONFIG_DEFAULTS, ...window.__weddingConfig };
+  const two = [
+    { name: c.bride_name, message: "ขอบคุณที่มาเยี่ยมสวนของเรานะ", kind: 1, h: 0.86 },
+    { name: c.groom_name, message: "ปลูกเพิ่มข้างๆ ได้เลย มีที่ให้ทุกคน", kind: 6, h: 0.96 },
+  ];
+  return BLUE ? two.reverse() : two;
+};
 
 export function kindOf(entry) {
   let h = 0;
@@ -64,23 +80,26 @@ export function showGarden(list) {
     mine = localStorage.getItem(MINE_KEY);
   } catch {}
 
+  const planted = [...couple(), ...[...entries].reverse()]; // oldest first
   bed.replaceChildren(
-    ...entries.map((entry, n) => {
-      const i = entries.length - 1 - n;
+    ...planted.map((entry, i) => {
       const slot = slotOf(i);
-      const own = keyOf(entry) === mine;
+      const ours = i < 2;
+      const own = !ours && keyOf(entry) === mine;
       const b = document.createElement("button");
       b.type = "button";
       b.className = "guest-flower";
+      b.classList.toggle("is-couple", ours);
       b.classList.toggle("is-mine", own);
       b.classList.toggle("sways", i < SWAYING);
-      b.setAttribute("aria-label", `อ่านคำอวยพรจาก ${entry.name}`);
+      b.setAttribute("aria-label", `${ours ? "อ่านข้อความ" : "อ่านคำอวยพร"}จาก ${entry.name}`);
       b.style.setProperty("--slot", slot);
-      b.style.setProperty("--h", HEIGHTS[i % HEIGHTS.length]);
+      b.style.setProperty("--h", entry.h ?? HEIGHTS[i % HEIGHTS.length]);
       b.style.setProperty("--flip", i % 3 === 1 ? -1 : 1);
-      b.style.setProperty("--wait", `${Math.min(Math.abs(slot) * 0.09, 1.4)}s`);
+      // the pair comes up first, then the guests' flowers around it
+      b.style.setProperty("--wait", `${ours ? 0 : Math.min(0.4 + Math.abs(slot) * 0.09, 1.8)}s`);
       const img = document.createElement("img");
-      img.src = `/garden/stem-${kindOf(entry)}.webp`;
+      img.src = `/garden/stem-${entry.kind ?? kindOf(entry)}.webp`;
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
@@ -97,13 +116,13 @@ export function showGarden(list) {
       return b;
     }),
   );
-  bed.style.setProperty("--reach", Math.floor(entries.length / 2));
+  bed.style.setProperty("--reach", Math.abs(slotOf(planted.length - 1)));
 
   const hint = document.getElementById("garden-hint");
   if (hint)
     hint.textContent = entries.length
-      ? `${entries.length} คำอวยพรในสวนนี้ แตะดอกไม้เพื่ออ่าน`
-      : "สวนนี้รอดอกแรกจากคุณ";
+      ? `${entries.length} ดอกจากแขกในสวนนี้\nแตะดอกไม้เพื่ออ่านคำอวยพร`
+      : "เราปลูกไว้ให้แล้วสองดอก\nดอกต่อไปเป็นของคุณ";
   centre();
 }
 
@@ -121,6 +140,7 @@ function centre() {
 export function initGuestGarden() {
   const view = document.getElementById("guest-garden");
   if (!view) return;
+  showGarden(); // the couple's two are there before the guests' blessings load
   const scroller = document.querySelector(".snap-wrap");
   const goTo = (id) =>
     scroller?.scrollTo({ top: document.getElementById(id).offsetTop, behavior: "smooth" });

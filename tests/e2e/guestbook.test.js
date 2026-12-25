@@ -179,8 +179,9 @@ test.describe("Guestbook — edge cases", () => {
       ],
     });
     await page.goto("/?goto=garden");
-    await expect(page.locator(".guest-flower")).toHaveCount(2, { timeout: 10_000 });
-    await expect(page.locator("#garden-hint")).toContainText("2 คำอวยพร");
+    await expect(page.locator(".guest-flower:not(.is-couple)")).toHaveCount(2, { timeout: 10_000 });
+    await expect(page.locator(".guest-flower.is-couple")).toHaveCount(2);
+    await expect(page.locator("#garden-hint")).toContainText("2 ดอกจากแขก");
     const note = page.locator("#garden-note");
     await expect(note).toBeHidden();
     await page.getByRole("button", { name: "อ่านคำอวยพรจาก แขกใหม่" }).click();
@@ -193,7 +194,7 @@ test.describe("Guestbook — edge cases", () => {
   test("a sent blessing grows as the guest's own flower", async ({ page }) => {
     await mockGAS(page);
     await page.goto("/?goto=guestbook");
-    await expect(page.locator("#garden-hint")).toContainText("รอดอกแรก");
+    await expect(page.locator("#garden-hint")).toContainText("ดอกต่อไปเป็นของคุณ");
     await openComposer(page);
     await page.fill("#gb-name", "น้องฟ้า");
     await page.fill("#gb-message", "ขอให้มีความสุขมากๆ");

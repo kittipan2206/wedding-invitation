@@ -1,5 +1,6 @@
 // Countdown with three states relative to the wedding day (Asia/Bangkok):
-//  - before the day  → ticking countdown, heading "อีก N วัน เราจะได้เจอกัน"
+//  - before the day  → heading "อีก N วัน เราจะได้เจอกัน", the hours, minutes
+//    and seconds that are left on one line under the rose
 //  - on the day      → "วันนี้แล้ว!" + ceremony time + navigate button
 //  - after the day   → thank-you message (memory mode handles the rest)
 
@@ -18,46 +19,6 @@ export function headingCopy(days) {
   return "อีกไม่กี่ชั่วโมงแล้ว!";
 }
 
-// Split-flap card: the old top half folds down, then the new bottom half
-// drops into place. The leaves are siblings of the number (inside .flap),
-// so #cd-* always holds just the value.
-const FLIP_MS = 260;
-export function flip(card, oldV, newV) {
-  if (!card?.classList.contains("flap") || !oldV) return;
-  if (typeof card.animate !== "function") return; // jsdom / very old browsers
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  card.querySelectorAll(".flap-leaf").forEach((l) => l.remove()); // mid-flip
-  const leaf = (half, text) => {
-    const l = document.createElement("div");
-    l.className = `flap-leaf flap-leaf--${half}`;
-    l.setAttribute("aria-hidden", "true");
-    l.innerHTML = `<div class="countdown-number"></div>`;
-    l.firstChild.textContent = text;
-    card.append(l);
-    return l;
-  };
-  const oldBottom = leaf("bottom", oldV);
-  const top = leaf("top", oldV);
-  const newBottom = leaf("bottom", newV);
-  top.animate(
-    [
-      { transform: "rotateX(0deg)", filter: "brightness(1)" },
-      { transform: "rotateX(-90deg)", filter: "brightness(0.82)" },
-    ],
-    { duration: FLIP_MS, easing: "ease-in", fill: "forwards" },
-  );
-  newBottom
-    .animate(
-      [
-        { transform: "rotateX(90deg)", filter: "brightness(0.82)" },
-        { transform: "rotateX(0deg)", filter: "brightness(1)" },
-      ],
-      { duration: FLIP_MS, delay: FLIP_MS, easing: "ease-out", fill: "backwards" },
-    )
-    .finished.then(() => [oldBottom, top, newBottom].forEach((l) => l.remove()))
-    .catch(() => {});
-}
-
 export function initCountdown() {
   const cfg = window.__weddingConfig;
   const isoDate = cfg?.event_date_iso || CONFIG_DEFAULTS.event_date_iso;
@@ -65,8 +26,7 @@ export function initCountdown() {
   const wedding = new Date(`${isoDate}T${time}:00+07:00`);
   const pad = (n) => String(n).padStart(2, "0");
 
-  const ids = ["cd-days", "cd-hours", "cd-mins", "cd-secs"];
-  const els = ids.map((id) => document.getElementById(id));
+  const els = ["cd-hours", "cd-mins", "cd-secs"].map((id) => document.getElementById(id));
   if (!els[0]) return;
 
   const heading = document.querySelector(".countdown-heading");
@@ -102,24 +62,11 @@ export function initCountdown() {
     }
   }
 
-  function updateValue(el, newVal) {
-    const v = pad(newVal);
-    const old = el.textContent;
-    if (old === v) return;
-    el.textContent = v;
-    flip(el.parentElement, old, v);
-  }
-
   function render(diff) {
-    const values = [
-      Math.floor(diff / 86400000),
-      Math.floor((diff % 86400000) / 3600000),
-      Math.floor((diff % 3600000) / 60000),
-      Math.floor((diff % 60000) / 1000),
-    ];
-    els.forEach((el, i) => updateValue(el, values[i]));
+    const left = [(diff % 86400000) / 3600000, (diff % 3600000) / 60000, (diff % 60000) / 1000];
+    els.forEach((el, i) => (el.textContent = pad(Math.floor(left[i]))));
     if (heading) {
-      const copy = headingCopy(values[0]);
+      const copy = headingCopy(Math.floor(diff / 86400000));
       if (heading.textContent !== copy) heading.textContent = copy;
     }
   }

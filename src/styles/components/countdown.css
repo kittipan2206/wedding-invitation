@@ -11,8 +11,7 @@
 }
 
 .countdown-heading {
-  /* upright numerals like the cards (Cormorant's old-style "154" sank
-     below the Thai baseline) */
+  /* upright numerals (Cormorant's old-style "154" sank below the Thai baseline) */
   font-variant-numeric: lining-nums;
   font-family: var(--font-serif);
   font-size: clamp(28px, 5vw, 40px);
@@ -22,53 +21,40 @@
   color: var(--color-text);
 }
 
+/* one quiet line under the rose: the rose is the thing to look at */
 .countdown-grid {
   display: flex;
-  justify-content: center;
-  gap: clamp(12px, 4vw, 64px);
-  flex-wrap: nowrap;
+  position: relative;
   width: 100%;
+  max-width: 330px;
+  margin: -26px auto 0;
 }
 
 .countdown-unit {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
   flex: 1;
-  min-width: 0;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7px;
+}
+
+.countdown-unit + .countdown-unit {
+  border-left: 1px solid rgba(120, 70, 90, 0.2);
 }
 
 .countdown-number {
   font-family: var(--font-serif);
-  font-size: clamp(32px, 9vw, 84px);
+  font-size: 30px;
   font-weight: 300;
-  line-height: 1.1;
+  line-height: 1.3;
   color: var(--color-text);
-  position: relative;
-  display: inline-block;
-  padding-bottom: 8px;
-  white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-.countdown-number::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40px;
-  height: 1px;
-  background: var(--hairline);
 }
 
 .countdown-label {
   font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--color-muted);
+  font-size: 15px;
+  color: var(--color-text);
 }
 
 /* ── Day-of state (the wedding day itself) ── */
@@ -133,68 +119,4 @@
   font-size: 15px;
   color: var(--color-muted);
   margin: 0;
-}
-
-/* ── Split-flap cards (countdown.js flip()) ── */
-.flap {
-  --flap-pad: 6px clamp(8px, 2.4vw, 16px) 4px;
-  position: relative;
-  width: 100%;
-  max-width: 150px;
-  perspective: 640px; /* gentle: the leaf barely widens as it turns */
-  padding: var(--flap-pad);
-  background: var(--paper-cotton, none) 0 0 / var(--paper-tile, 256px)
-    var(--color-ivory);
-  border: 1px solid var(--hairline);
-  border-radius: 5px;
-  box-shadow:
-    0 1px 2px rgba(46, 42, 40, 0.06),
-    0 8px 20px rgba(46, 42, 40, 0.06);
-}
-
-/* the fold line across the middle of the card */
-.flap::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: rgba(46, 42, 40, 0.1);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* on a card the number is capped so three digits ("154") always fit the
-   card's width — the 84px desktop size overflowed it */
-.flap .countdown-number {
-  padding-bottom: 0;
-  font-size: clamp(30px, 8vw, 60px);
-}
-
-.flap .countdown-number::after {
-  display: none; /* the card replaces the old hairline underline */
-}
-
-.flap-leaf {
-  position: absolute;
-  inset: 0;
-  padding: var(--flap-pad);
-  background: var(--paper-cotton, none) 0 0 / var(--paper-tile, 256px)
-    var(--color-ivory);
-  border-radius: 5px;
-  display: flex;
-  justify-content: center;
-  backface-visibility: hidden;
-  transform-origin: 50% 50%;
-  z-index: 2;
-}
-
-.flap-leaf--top {
-  clip-path: inset(0 0 50% 0);
-}
-
-.flap-leaf--bottom {
-  clip-path: inset(50% 0 0 0);
 }

@@ -9,7 +9,7 @@
 import { CONFIG_DEFAULTS } from "./config.js";
 import { isApple } from "./platform.js";
 
-const DONE_LABEL = "เปิดปฏิทินให้แล้ว ✓";
+const DONE_LABEL = "เปิดให้แล้ว ✓"; // must fit half a phone
 const COPIED_LABEL = "คัดลอกแล้ว ✓";
 const COPY_FAILED_LABEL = "คัดลอกไม่สำเร็จ";
 const FLASH_MS = 2400;
@@ -96,9 +96,9 @@ export function initSmartCalendar({
   const altRow = document.getElementById("map-actions-alt");
   if (apple) {
     setLabel(icsBtn, "บันทึกปฏิทิน");
-    demoteToAltLink(gcalBtn, "หรือใช้ Google Calendar", altRow);
+    demoteToAltLink(gcalBtn, "Google Calendar", altRow);
   } else {
-    demoteToAltLink(icsBtn, "หรือโหลดไฟล์ .ics (Apple Calendar)", altRow);
+    demoteToAltLink(icsBtn, "ไฟล์ปฏิทิน (.ics)", altRow);
   }
 
   // ── RSVP thank-you nudge: same pairing, smaller stage ──

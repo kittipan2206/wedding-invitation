@@ -327,7 +327,7 @@
   min-height: 48px;
   margin: 0 0 32px;
   padding: 12px 20px;
-  border-radius: 10px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
