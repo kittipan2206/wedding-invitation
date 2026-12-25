@@ -23,7 +23,7 @@ function mountClusters() {
     </div>
     <div id="map-actions-alt" class="map-actions-alt">
       <a id="map-apple-link" class="cal-alt-link" hidden
-        ><span class="map-btn-label">เปิดใน Apple Maps</span></a
+        ><span class="map-btn-label">Apple Maps</span></a
       >
       <button id="copy-address-btn" class="cal-alt-link">
         <span class="map-btn-label">คัดลอกที่อยู่</span>
@@ -64,9 +64,7 @@ describe("initSmartCalendar — Apple devices", () => {
     expect(gcal.classList.contains("cal-alt-link")).toBe(true);
     expect(gcal.classList.contains("map-btn")).toBe(false);
     expect(gcal.closest("#map-actions-alt")).not.toBeNull();
-    expect(gcal.querySelector(".map-btn-label").textContent).toBe(
-      "หรือใช้ Google Calendar",
-    );
+    expect(gcal.querySelector(".map-btn-label").textContent).toBe("Google Calendar");
   });
 
   it("applies the same pairing to the thank-you nudge", () => {
@@ -113,9 +111,7 @@ describe("initSmartCalendar — other devices", () => {
     const ics = document.getElementById("calendar-ics-btn");
     expect(ics.classList.contains("cal-alt-link")).toBe(true);
     expect(ics.closest("#map-actions-alt")).not.toBeNull();
-    expect(ics.querySelector(".map-btn-label").textContent).toBe(
-      "หรือโหลดไฟล์ .ics (Apple Calendar)",
-    );
+    expect(ics.querySelector(".map-btn-label").textContent).toBe("ไฟล์ปฏิทิน (.ics)");
   });
 
   it("keeps the Apple Maps link hidden", () => {
@@ -131,9 +127,7 @@ describe("click feedback", () => {
 
     const gcal = document.getElementById("calendar-btn");
     gcal.click();
-    expect(gcal.querySelector(".map-btn-label").textContent).toBe(
-      "เปิดปฏิทินให้แล้ว ✓",
-    );
+    expect(gcal.querySelector(".map-btn-label").textContent).toBe("เปิดให้แล้ว ✓");
     expect(gcal.classList.contains("is-done")).toBe(true);
 
     vi.advanceTimersByTime(2500);

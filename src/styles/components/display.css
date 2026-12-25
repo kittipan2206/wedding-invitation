@@ -54,6 +54,11 @@ body {
   color: #8d3a57;
 }
 
+.display-couple i {
+  font: italic 400 0.5em/1 "Cormorant Garamond", serif;
+  color: #b98a99;
+}
+
 .display-date {
   font-family: "Trirong", serif;
   font-size: clamp(14px, 1.5vw, 34px);

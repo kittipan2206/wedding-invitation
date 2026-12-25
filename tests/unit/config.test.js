@@ -76,9 +76,7 @@ describe("injectConfig — detail cards", () => {
 
   it("shows ceremony and lunch times in dc-time", () => {
     injectConfig({ event_time_ceremony: "11:00", event_time_lunch: "12:00" });
-    const html = document.getElementById("dc-time").innerHTML;
-    expect(html).toContain("11:00");
-    expect(html).toContain("12:00");
+    expect(document.getElementById("dc-time").textContent).toBe("11:00 เริ่มงาน12:00 รับประทานอาหาร");
   });
 
   it("splits venue into location + province on separate lines when format matches", () => {
@@ -111,6 +109,13 @@ describe("injectConfig — data-config attribute injection", () => {
     injectConfig({ travel_airport: "1.5 hours from airport" });
     expect(document.querySelector("[data-config='travel_airport']").textContent)
       .toBe("1.5 hours from airport");
+  });
+
+  it("lets a line break between phrases only, and keeps a number with its unit", () => {
+    injectConfig({ travel_airport: "ประมาณ 1-2 ชั่วโมงจากสนามบิน", travel_hotel: "ในเมือง ห่างจากงาน 34 กม. ขับรถ 35 นาที" });
+    const parts = (key) => [...document.querySelectorAll(`[data-config='${key}'] span`)].map((s) => s.textContent);
+    expect(parts("travel_airport")).toEqual(["ประมาณ", "1-2 ชั่วโมงจากสนามบิน"]);
+    expect(parts("travel_hotel")).toEqual(["ในเมือง", "ห่างจากงาน", "34 กม.", "ขับรถ", "35 นาที"]);
   });
 });
 

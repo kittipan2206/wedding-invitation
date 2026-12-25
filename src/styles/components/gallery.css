@@ -595,6 +595,12 @@
   right: clamp(10px, 2vw, 24px);
 }
 
+/* opened from a polaroid: its soft tone lifts, and comes back as it closes */
+.pswp--soft .pswp__img { transition: filter 0.35s; }
+.pswp--soft .pswp__img--placeholder { animation: tone-lifts 0.35s; }
+.pswp--soft.is-closing .pswp__img { filter: var(--photo-tone); }
+@keyframes tone-lifts { from { filter: var(--photo-tone); } }
+
 /* ── PhotoSwipe caption ─────────────────────────────────────────
    Admin-written captions shown under the photo in the viewer. */
 .pswp__custom-caption {

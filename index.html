@@ -364,19 +364,15 @@
         </div>
         <div class="countdown-grid reveal reveal-delay-2">
           <div class="countdown-unit">
-            <div class="flap"><div class="countdown-number" id="cd-days">00</div></div>
-            <span class="countdown-label">วัน</span>
-          </div>
-          <div class="countdown-unit">
-            <div class="flap"><div class="countdown-number" id="cd-hours">00</div></div>
+            <span class="countdown-number" id="cd-hours">00</span>
             <span class="countdown-label">ชั่วโมง</span>
           </div>
           <div class="countdown-unit">
-            <div class="flap"><div class="countdown-number" id="cd-mins">00</div></div>
+            <span class="countdown-number" id="cd-mins">00</span>
             <span class="countdown-label">นาที</span>
           </div>
           <div class="countdown-unit">
-            <div class="flap"><div class="countdown-number" id="cd-secs">00</div></div>
+            <span class="countdown-number" id="cd-secs">00</span>
             <span class="countdown-label">วินาที</span>
           </div>
         </div>
@@ -459,7 +455,7 @@
           <div class="detail-card reveal">
             <h3>วันและเวลา</h3>
             <p id="dc-date">วันอาทิตย์ที่ 14 มีนาคม พ.ศ. 2570</p>
-            <p id="dc-time" class="detail-times">เริ่มงาน 09:00 น.<br />รับประทานอาหาร 13:00 น.</p>
+            <p id="dc-time" class="detail-times"><span><b>09:00</b> เริ่มงาน</span><span><b>13:00</b> รับประทานอาหาร</span></p>
           </div>
           <div class="detail-card reveal reveal-delay-3">
             <h3>สถานที่</h3>
@@ -477,71 +473,6 @@
             </div>
           </div>
         </div>
-
-        </div>
-        <!-- Paper model of the real Satun (scripts/garden/satun.js). The two
-             drives are drawn and flowers open along them as you scroll; the
-             paths are the "marks" printed by render.mjs.
-             Tap = Google Maps (config.js sets href) -->
-        <a
-          id="map-card"
-          class="map-card reveal"
-          href="https://maps.app.goo.gl/7PQxdmqd1pa38qa4A"
-          target="_blank"
-          rel="noopener"
-          aria-label="แผนที่ไปสถานที่จัดงาน — แตะเพื่อเปิดใน Google Maps"
-        >
-          <svg viewBox="50 0 1400 1100" role="img" aria-hidden="true">
-            <defs>
-              <radialGradient id="map-glow-fill"><stop offset="0.3" stop-color="#fffdf4" stop-opacity="0.95" /><stop offset="1" stop-color="#fffdf4" stop-opacity="0" /></radialGradient>
-              <mask id="map-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1500" height="1180">
-                <path class="map-route-mask" pathLength="1" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
-                <path class="map-route-mask" pathLength="1" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
-              </mask>
-            </defs>
-            <image href="/garden/map.webp" width="1500" height="1180" />
-            <g mask="url(#map-route-reveal)">
-              <path class="map-route" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
-              <path class="map-route" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
-            </g>
-            <g>
-              <image class="map-flower" data-at="0.18" href="/garden/one-pink.webp" x="643" y="616" width="74" height="74" />
-              <image class="map-flower" data-at="0.36" href="/garden/one-sky.webp" x="542" y="614" width="62" height="62" />
-              <image class="map-flower" data-at="0.54" href="/garden/one-butter.webp" x="456" y="511" width="74" height="74" />
-              <image class="map-flower" data-at="0.72" href="/garden/one-lilac.webp" x="354" y="576" width="62" height="62" />
-              <image class="map-flower" data-at="0.08" href="/garden/one-lilac.webp" x="1025" y="61" width="74" height="74" />
-              <image class="map-flower" data-at="0.2" href="/garden/one-pink.webp" x="867" y="106" width="62" height="62" />
-              <image class="map-flower" data-at="0.32" href="/garden/one-butter.webp" x="735" y="-38" width="74" height="74" />
-              <image class="map-flower" data-at="0.44" href="/garden/one-lilac.webp" x="591" y="74" width="62" height="62" />
-              <image class="map-flower" data-at="0.56" href="/garden/one-mint.webp" x="542" y="188" width="74" height="74" />
-              <image class="map-flower" data-at="0.68" href="/garden/one-pink.webp" x="643" y="357" width="62" height="62" />
-              <image class="map-flower" data-at="0.8" href="/garden/one-sky.webp" x="479" y="366" width="74" height="74" />
-            </g>
-            <!-- the venue: the arch the guest has just walked through -->
-            <circle class="map-glow" cx="272" cy="306" r="250" fill="url(#map-glow-fill)" />
-            <image class="map-gate" href="/garden/gate.webp" x="102" y="108" width="340" height="413" />
-            <text class="map-label map-label--venue" x="272" y="94">สถานที่จัดงาน</text>
-            <text class="map-label" x="700" y="890">ตัวเมืองสตูล<tspan class="map-km" x="700" dy="54">34 กม.</tspan></text>
-            <text class="map-label" x="1180" y="282">สนามบินหาดใหญ่<tspan class="map-km" x="1180" dy="54">86 กม.</tspan></text>
-          </svg>
-          <span class="map-card-note">แตะแผนที่เพื่อเปิด Google Maps</span>
-        </a>
-        </div>
-        <div class="travel-info reveal">
-          <div class="travel-item">
-            <strong>สนามบินหาดใหญ่</strong>
-            <span data-config="travel_airport">ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span>
-          </div>
-          <div class="travel-item">
-            <strong>ที่พักแนะนำ</strong>
-            <span data-config="travel_hotel">โรงแรมในตัวเมืองสตูล ห่างจากงาน ~20 นาที</span>
-          </div>
-          <div class="travel-item">
-            <strong>ที่จอดรถ</strong>
-            <span data-config="travel_car">มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span>
-          </div>
-        </div>
-        <p class="map-credit">ถนน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ความสูง: Mapzen, USGS (SRTM, GMTED2010), NOAA (ETOPO1)</p>
         <div class="map-actions reveal">
           <a
             id="map-navigate-btn"
@@ -627,38 +558,76 @@
             rel="noopener noreferrer"
             hidden
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path
-                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z"
-              />
-              <circle cx="12" cy="9" r="2.5" />
-            </svg>
-            <span class="map-btn-label">เปิดใน Apple Maps</span>
+            <span class="map-btn-label">Apple Maps</span>
           </a>
           <button id="copy-address-btn" class="cal-alt-link" type="button">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect x="9" y="9" width="12" height="12" rx="2" />
-              <path
-                d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-              />
-            </svg>
             <span class="map-btn-label">คัดลอกที่อยู่</span>
           </button>
         </div>
+        </div>
+        <!-- Paper model of the real Satun (scripts/garden/satun.js). The two
+             drives are drawn and flowers open along them as you scroll; the
+             paths are the "marks" printed by render.mjs.
+             Tap = Google Maps (config.js sets href) -->
+        <a
+          id="map-card"
+          class="map-card reveal"
+          href="https://maps.app.goo.gl/7PQxdmqd1pa38qa4A"
+          target="_blank"
+          rel="noopener"
+          aria-label="แผนที่ไปสถานที่จัดงาน — แตะเพื่อเปิดใน Google Maps"
+        >
+          <svg viewBox="50 0 1400 1100" role="img" aria-hidden="true">
+            <defs>
+              <radialGradient id="map-glow-fill"><stop offset="0.3" stop-color="#fffdf4" stop-opacity="0.95" /><stop offset="1" stop-color="#fffdf4" stop-opacity="0" /></radialGradient>
+              <mask id="map-route-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1500" height="1180">
+                <path class="map-route-mask" pathLength="1" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
+                <path class="map-route-mask" pathLength="1" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
+              </mask>
+            </defs>
+            <image href="/garden/map.webp" width="1500" height="1180" />
+            <g mask="url(#map-route-reveal)">
+              <path class="map-route" d="M688 765L683 711L639 657L621 623L516 596L509 585L503 584L478 580L472 588L459 587L348 565L275 520L272 491" />
+              <path class="map-route" d="M1134 160L1149 157L1146 152L1139 147L1131 152L1085 130L1053 132L1046 125L1038 126L1032 137L1006 140L971 122L917 109L868 79L859 64L848 65L784 32L774 33L702 71L675 81L674 75L673 86L667 91L655 89L641 76L633 77L613 108L617 132L602 167L626 290L635 315L635 335L642 347L645 366L622 430L606 437L458 436L291 463L284 474L278 476L275 471L272 491" />
+            </g>
+            <g>
+              <image class="map-flower" data-at="0.18" href="/garden/one-pink.webp" x="643" y="616" width="74" height="74" />
+              <image class="map-flower" data-at="0.36" href="/garden/one-sky.webp" x="542" y="614" width="62" height="62" />
+              <image class="map-flower" data-at="0.54" href="/garden/one-butter.webp" x="456" y="511" width="74" height="74" />
+              <image class="map-flower" data-at="0.72" href="/garden/one-lilac.webp" x="354" y="576" width="62" height="62" />
+              <image class="map-flower" data-at="0.08" href="/garden/one-lilac.webp" x="1025" y="61" width="74" height="74" />
+              <image class="map-flower" data-at="0.2" href="/garden/one-pink.webp" x="867" y="106" width="62" height="62" />
+              <image class="map-flower" data-at="0.32" href="/garden/one-butter.webp" x="735" y="-38" width="74" height="74" />
+              <image class="map-flower" data-at="0.44" href="/garden/one-lilac.webp" x="591" y="74" width="62" height="62" />
+              <image class="map-flower" data-at="0.56" href="/garden/one-mint.webp" x="542" y="188" width="74" height="74" />
+              <image class="map-flower" data-at="0.68" href="/garden/one-pink.webp" x="643" y="357" width="62" height="62" />
+              <image class="map-flower" data-at="0.8" href="/garden/one-sky.webp" x="479" y="366" width="74" height="74" />
+            </g>
+            <!-- the venue: the arch the guest has just walked through -->
+            <circle class="map-glow" cx="272" cy="306" r="250" fill="url(#map-glow-fill)" />
+            <image class="map-gate" href="/garden/gate.webp" x="102" y="108" width="340" height="413" />
+            <text class="map-label map-label--venue" x="272" y="94">สถานที่จัดงาน</text>
+            <text class="map-label" x="700" y="890">ตัวเมืองสตูล<tspan class="map-km" x="700" dy="54">34 กม.</tspan></text>
+            <text class="map-label" x="1180" y="282">สนามบินหาดใหญ่<tspan class="map-km" x="1180" dy="54">86 กม.</tspan></text>
+          </svg>
+          <span class="map-card-note">แตะแผนที่เพื่อเปิด Google Maps</span>
+        </a>
+        </div>
+        <div class="travel-info reveal">
+          <div class="travel-item">
+            <strong>สนามบินหาดใหญ่</strong>
+            <span data-config="travel_airport">ระยะทางประมาณ 1 ชั่วโมงครึ่ง จากสนามบิน</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่พักแนะนำ</strong>
+            <span data-config="travel_hotel">โรงแรมในตัวเมืองสตูล ห่างจากงาน 34 กม. ขับรถประมาณ 35 นาที</span>
+          </div>
+          <div class="travel-item">
+            <strong>ที่จอดรถ</strong>
+            <span data-config="travel_car">มีที่จอดรถสำหรับแขกเพียงพอ ไม่มีค่าใช้จ่าย</span>
+          </div>
+        </div>
+        <p class="map-credit">ถนน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ความสูง: Mapzen, USGS (SRTM, GMTED2010), NOAA (ETOPO1)</p>
 
       </section>
 
@@ -1102,7 +1071,7 @@
           <span id="footer-names" class="footer-names name-lockup"></span>
         </p>
         <p id="footer-date" class="footer-sub">14 . 03 . 2027</p>
-        <p id="garden-hint" class="garden-hint">สวนนี้รอดอกแรกจากคุณ</p>
+        <p id="garden-hint" class="garden-hint"></p>
         <div class="footer-actions">
         <button type="button" id="plant-btn" class="footer-share-btn">ปลูกดอกไม้ของคุณ</button>
         <button id="share-btn" class="footer-share-btn">

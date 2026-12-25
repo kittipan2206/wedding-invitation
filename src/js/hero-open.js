@@ -38,7 +38,7 @@ function growArch(open) {
   const at = { p: 0 };
   const show = [
     play(arch.querySelector(".hero-arch-pic"), [{ opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1 }], 0, 0.9),
-    play(arch.querySelector("#hero-photo-img"), [{ filter: "saturate(0.15) brightness(1.5) contrast(0.6)" }, { filter: "none" }], 0.25, 1.8, "ease-out"),
+    play(arch.querySelector("#hero-photo-img"), [{ filter: "saturate(0.15) contrast(0.6) brightness(1.5)" }], 0.25, 1.8, "ease-out"),
     gsap.fromTo(back, { "--up": 0 }, { "--up": 1, duration: 1.3, delay: 0.1, ease: "power1.inOut", onComplete: () => back.classList.remove("is-climbing") }),
     gsap.to(at, {
       p: 1, duration: 1.8, delay: 0.35, ease: "none",

@@ -24,7 +24,7 @@ export const CONFIG_DEFAULTS = {
   rsvp_deadline_iso: "2027-03-14",
   music_url: "/music/เล่นเปียโน.mp3",
   travel_airport: "ระยะทางประมาณ 1-2 ชั่วโมงจากสนามบิน",
-  travel_hotel: "โรงแรมในตัวเมือง ห่างจากงานประมาณ 20 นาที",
+  travel_hotel: "โรงแรมในตัวเมืองสตูล ห่างจากงาน 34 กม. ขับรถประมาณ 35 นาที",
   travel_car: "มีที่จอดรถสำหรับแขก ไม่มีค่าใช้จ่าย",
   og_image: "https://siriwan.kittipan.net/og-cover.jpg",
 };
@@ -250,6 +250,17 @@ export async function fetchConfig() {
   return null;
 }
 
+// Thai puts no spaces between words, so a browser cuts its lines by dictionary
+// ("ไม่มีค่า|ใช้จ่าย") and Safari even inside "1-2". Cut between phrases instead, and
+// keep a number with the word after it.
+const phrases = (text) =>
+  (String(text).match(/(?:\S*\d )*\S+/g) || []).flatMap((phrase, i) => {
+    const span = document.createElement("span");
+    span.style.cssText = "display:inline-block;vertical-align:top";
+    span.textContent = phrase;
+    return i ? [" ", span] : [span];
+  });
+
 export function injectConfig(cfg) {
   const c = validateConfig({ ...CONFIG_DEFAULTS, ...(cfg || {}) });
   window.__weddingConfig = c;
@@ -258,7 +269,7 @@ export function injectConfig(cfg) {
   // [data-config] simple text injection (travel items, etc.)
   document.querySelectorAll("[data-config]").forEach((el) => {
     const key = el.getAttribute("data-config");
-    if (c[key] != null) el.textContent = c[key];
+    if (c[key] != null) el.replaceChildren(...phrases(c[key]));
   });
 
   // Hero couple names
@@ -292,7 +303,7 @@ export function injectConfig(cfg) {
 
   const dcTime = document.getElementById("dc-time");
   if (dcTime)
-    dcTime.innerHTML = `เริ่มงาน ${c.event_time_ceremony} น.<br/>รับประทานอาหาร ${c.event_time_lunch} น.`;
+    dcTime.innerHTML = `<span><b>${c.event_time_ceremony}</b> เริ่มงาน</span><span><b>${c.event_time_lunch}</b> รับประทานอาหาร</span>`;
 
   const dcVenue = document.getElementById("dc-venue");
   if (dcVenue) {

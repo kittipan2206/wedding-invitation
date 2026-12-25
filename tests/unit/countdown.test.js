@@ -10,7 +10,6 @@ function setupCountdownDOM() {
   document.body.innerHTML = `
     <div class="countdown-heading">นับถอยหลัง</div>
     <div class="countdown-grid">
-      ${COUNTDOWN_UNIT_HTML("cd-days")}
       ${COUNTDOWN_UNIT_HTML("cd-hours")}
       ${COUNTDOWN_UNIT_HTML("cd-mins")}
       ${COUNTDOWN_UNIT_HTML("cd-secs")}
@@ -89,14 +88,18 @@ describe("initCountdown — future event", () => {
     expect(document.getElementById("countdown-ended").style.display).toBe("none");
   });
 
-  it("populates countdown numbers with non-zero values for a far-future date", () => {
+  it("counts the days in the heading and what is left of the day under the rose", () => {
+    vi.setSystemTime(new Date("2099-01-01T10:00:00+07:00"));
     window.__weddingConfig = {
-      event_date_iso: "2099-01-01",
-      event_time_ceremony: "10:00",
+      event_date_iso: "2099-01-05",
+      event_time_ceremony: "13:07",
     };
     initCountdown();
-    const days = document.getElementById("cd-days").textContent;
-    expect(Number(days)).toBeGreaterThan(0);
+    const left = () => ["hours", "mins", "secs"].map((u) => document.getElementById(`cd-${u}`).textContent).join(":");
+    expect(document.querySelector(".countdown-heading").textContent).toBe("อีก 4 วัน เราจะได้เจอกัน");
+    expect(left()).toBe("03:07:00");
+    vi.advanceTimersByTime(1000);
+    expect(left()).toBe("03:06:59");
   });
 
   it("does nothing when countdown elements are missing from DOM", () => {
@@ -119,17 +122,5 @@ describe("initCountdown — uses defaults when no config", () => {
   it("runs without error when window.__weddingConfig is undefined", () => {
     window.__weddingConfig = undefined;
     expect(() => initCountdown()).not.toThrow();
-  });
-});
-
-describe("split-flap cards", () => {
-  it("keeps #cd-* holding just the value, with or without a flip", async () => {
-    const { flip } = await import("../../src/js/countdown.js");
-    document.body.innerHTML = `<div class="flap"><div class="countdown-number" id="cd-secs">05</div></div>`;
-    const card = document.querySelector(".flap");
-    // jsdom has no Element.animate → no leaves are left behind
-    flip(card, "05", "04");
-    expect(card.querySelectorAll(".flap-leaf")).toHaveLength(0);
-    expect(document.getElementById("cd-secs").textContent).toBe("05");
   });
 });

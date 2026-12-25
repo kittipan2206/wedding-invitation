@@ -371,6 +371,9 @@ test.describe("Homepage — gallery preview", () => {
       const print = await page.locator(".polaroid").nth(n).boundingBox();
       await page.mouse.click(print.x + 40, print.y + print.height / 2);
       await expect(page.locator(".pswp__counter")).toHaveText(`${n + 1} / 8`);
+      // soft on the page, true colours in the viewer
+      await expect(page.locator(".polaroid img").nth(n)).toHaveCSS("filter", /saturate/);
+      await expect(page.locator(".pswp__img").first()).toHaveCSS("filter", "none");
       await page.keyboard.press("Escape");
       await expect(page.locator(".pswp")).toHaveCount(0);
     }
@@ -568,6 +571,10 @@ test.describe("Details — smart calendar adapts to platform", () => {
       await expect(page.locator("#map-apple-link")).toBeHidden();
     }
     await expect(page.locator("#copy-address-btn")).toBeVisible();
+    // the buttons come right after the card, before the map
+    const [card, nav, map] = await page.evaluate(() => [".details-cards", "#map-navigate-btn", "#map-card"].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+    expect(nav.top).toBeGreaterThanOrEqual(card.bottom);
+    if (apple) expect(nav.bottom).toBeLessThanOrEqual(map.top);
   });
 });
 
@@ -628,13 +635,14 @@ test.describe("Homepage — 3D envelope & petal names", () => {
 
 
 test.describe("Stationery touches", () => {
-  test("countdown numbers tick on split-flap cards", async ({ page }) => {
+  test("what is left of the day ticks on one line, clear of the flowers", async ({ page }, info) => {
     await mockGAS(page);
     await page.goto("/?goto=countdown");
-    await expect(page.locator(".countdown-grid .flap #cd-secs")).toBeVisible({
-      timeout: 10_000,
-    });
-    await expect(page.locator(".countdown-grid .flap")).toHaveCount(4);
+    await expect(page.locator("#cd-secs")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(".countdown-unit")).toHaveCount(3);
+    const [line, flowers] = await page.evaluate(() => [".countdown-grid", "#countdown .g-bl"].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+    // (the picture's own top corner is empty, so its box may start a little higher)
+    if (info.project.name === "mobile") expect(flowers.top).toBeGreaterThan(line.top);
     const first = await page.locator("#cd-secs").textContent();
     await expect(page.locator("#cd-secs")).not.toHaveText(first, {
       timeout: 3_000,
@@ -877,7 +885,7 @@ test.describe("Stationery touches", () => {
     const dots = page.locator(".scroll-nav");
     if (info.project.name === "mobile") await expect(dots).toBeHidden();
     else await expect(dots).toBeVisible();
-    // the four countdown cards stand in one row
+    // the countdown stands in one row
     const tops = await page.locator(".countdown-unit").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(tops).size).toBe(1);
   });
@@ -944,7 +952,7 @@ test.describe("Stationery touches", () => {
     await expect(page.locator(".map-credit")).toContainText("OpenStreetMap");
     await expect(page.locator("#details")).toBeInViewport(); // ?goto= has done its own scrolling
     // the road and its flowers are finished once the card has been scrolled by
-    await page.locator("#map-actions-alt").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.locator(".map-credit").evaluate((e) => e.scrollIntoView({ block: "center" }));
     for (const road of await card.locator(".map-route-mask").all())
       await expect(road).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
     await expect(card.locator(".map-flower").last()).toBeVisible();

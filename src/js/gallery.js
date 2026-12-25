@@ -242,13 +242,14 @@ const onShow = (img) =>
 
 async function openPhotoSwipe(photos, index, containerId) {
   if (!Array.isArray(photos) || photos.length === 0) return;
+  const polaroid = containerId === "gallery-preview-grid";
 
   const dataSource = photos.map((p) => {
     const aspect = p._w && p._h ? p._w / p._h : 1600 / 1067;
     const width = 1600;
     return {
       src: getSizedUrl(p.url, 1600),
-      msrc: getSizedUrl(p.url, 800),
+      msrc: getSizedUrl(p.url, polaroid ? 600 : 800), // the size its grid has loaded
       width,
       height: Math.round(width / aspect),
       alt: p.caption || "",
@@ -303,7 +304,9 @@ async function openPhotoSwipe(photos, index, containerId) {
     showHideAnimationType: isTest ? "none" : (hasThumb ? "zoom" : "fade"),
     wheelToZoom: true,
     padding: { top: 24, bottom: 24, left: 12, right: 12 },
+    mainClass: polaroid ? "pswp--soft" : "",
   });
+  pswp.on("closingAnimationStart", () => pswp.element?.classList.add("is-closing"));
 
   if (containerId) {
     pswp.addFilter("thumbEl", (thumbEl, itemData, itemIndex) => {
