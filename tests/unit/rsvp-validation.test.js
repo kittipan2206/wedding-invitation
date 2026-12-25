@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { initRsvp, stampAttendance } from "../../src/js/rsvp.js";
 
 // Mock burstConfetti (imported inside rsvp.js)
@@ -19,6 +19,7 @@ function setupRsvpDOM({ deadlineIso = "2099-12-31" } = {}) {
         <input id="guest-name" type="text" />
         <span id="err-name" style="display:none">กรุณากรอกชื่อ</span>
 
+        <div id="rsvp-rest"><div id="rsvp-coming"></div></div>
         <select id="guest-count">
           <option value="">เลือก...</option>
           <option value="1">1</option>
@@ -99,6 +100,64 @@ describe("RSVP validation — attendance", () => {
     document.querySelector("#rsvp-form button[type='submit']").click();
     await Promise.resolve();
     expect(document.getElementById("err-attend").style.display).toBe("none");
+  });
+});
+
+// ─── One question at a time ──────────────────────────────────────────────────
+
+describe("RSVP — one question at a time", () => {
+  const isOpen = (id) => document.getElementById(id).classList.contains("is-open");
+  const choose = (id) => {
+    const el = document.getElementById(id);
+    el.checked = true;
+    el.dispatchEvent(new Event("change"));
+  };
+  const submit = () => document.querySelector("#rsvp-form button[type='submit']").click();
+
+  beforeEach(() => {
+    global.fetch = vi.fn().mockResolvedValue(new Response(null));
+    setupRsvpDOM();
+    initRsvp();
+    document.getElementById("guest-name").value = "สมชาย";
+  });
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("unfolds the rest with the answer, and the head count only for guests who come", () => {
+    expect(isOpen("rsvp-rest")).toBe(false);
+    expect(document.getElementById("rsvp-rest").inert).toBe(true);
+    choose("attend-yes");
+    expect(isOpen("rsvp-rest") && isOpen("rsvp-coming")).toBe(true);
+    choose("attend-no");
+    expect(isOpen("rsvp-rest")).toBe(true);
+    expect(isOpen("rsvp-coming")).toBe(false);
+    expect(document.getElementById("rsvp-coming").inert).toBe(true);
+  });
+
+  it("does not ask a guest who cannot come how many they are", async () => {
+    choose("attend-yes");
+    document.getElementById("guest-count").value = "2"; // changed their mind
+    document.getElementById("guest-contact").value = "081";
+    choose("attend-no");
+    submit();
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+    const sent = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(sent).toMatchObject({ การเข้าร่วม: "ไม่สะดวกเข้าร่วม", จำนวน: "0", ติดต่อ: "" });
+  });
+
+  it("still needs the head count from guests who come", async () => {
+    choose("attend-yes");
+    submit();
+    await Promise.resolve();
+    expect(document.getElementById("err-count").style.display).toBe("block");
+    expect(document.getElementById("guest-count").getAttribute("aria-invalid")).toBe("true");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("fills in the name an invite link was sent to", () => {
+    window.history.replaceState(null, "", `/?to=${encodeURIComponent("คุณต้น")}`);
+    setupRsvpDOM();
+    initRsvp();
+    expect(document.getElementById("guest-name").value).toBe("คุณต้น");
   });
 });
 

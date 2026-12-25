@@ -33,50 +33,6 @@ export function initScrollFX() {
     })
     .to(photo, { y: -64, scale: 1.06, ease: "none" }, 0);
 
-  // Gallery polaroids lie flat on the linen table and stand up one after
-  // another as the section scrolls in (the resting tilt matches the CSS
-  // nth-child tilt). gallery.js replaces the grid's children once real
-  // photos arrive, so the tweens are (re)bound to whatever the current
-  // children are, via a MutationObserver.
-  const galleryGrid = document.getElementById("gallery-preview-grid");
-  if (galleryGrid) {
-    let galleryTweens = [];
-    const bindGalleryRise = () => {
-      galleryTweens.forEach((t) => {
-        t.scrollTrigger?.kill();
-        t.kill();
-      });
-      galleryTweens = Array.from(galleryGrid.children).map((el, i) =>
-        gsap.fromTo(
-          el,
-          {
-            rotationX: 64,
-            rotation: (i % 2 ? 7 : -9) + (i % 3) * 2,
-            y: 36,
-            transformPerspective: 700,
-            transformOrigin: "50% 100%",
-          },
-          {
-            rotationX: 0,
-            rotation: i % 2 ? 1.6 : -2,
-            y: 0,
-            ease: "power1.out",
-            scrollTrigger: {
-              trigger: galleryGrid,
-              start: `top ${98 - i * 5}%`,
-              end: `top ${62 - i * 2}%`, // all upright by the time it snaps
-              scrub: 0.6,
-            },
-          },
-        ),
-      );
-    };
-    bindGalleryRise();
-    new MutationObserver(bindGalleryRise).observe(galleryGrid, {
-      childList: true,
-    });
-  }
-
   // Recompute positions once async content settles — the hero photo loads
   // lazily and the envelope overlay may cover the viewport at init time.
   const refresh = () => ScrollTrigger.refresh();

@@ -326,15 +326,27 @@ test.describe("Homepage — gallery preview", () => {
     await mockGAS(page, { photos: PREVIEW_PHOTOS });
     await page.goto("/?goto=guestbook");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
-    const item = page
-      .locator(
-        "#gallery-preview-grid .gallery-item, .gallery-preview .gallery-item",
-      )
-      .first();
-    await item.waitFor({ state: "visible", timeout: 10_000 });
-    await item.click();
-    // Clicking a preview photo opens the PhotoSwipe viewer
+    // the couple's photo, on its own before it opens up
+    const lead = page.locator(".moment-pic");
+    await lead.waitFor({ state: "visible", timeout: 10_000 });
+    await lead.click();
     await expect(page.locator(".pswp")).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator(".pswp__counter")).toHaveText("1 / 8");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".pswp")).toHaveCount(0);
+
+    // and the polaroids of the strip, once it has joined them
+    await page.locator("#gallery").evaluate((g) => {
+      const run = g.offsetHeight - g.querySelector(".album-view").offsetHeight;
+      document.querySelector(".snap-wrap").scrollTo({ top: g.offsetTop + run, behavior: "instant" });
+    });
+    await expect(page.locator("#gallery")).toHaveClass(/is-landed/);
+    for (const n of [0, 1]) {
+      await page.locator(".polaroid").nth(n).click();
+      await expect(page.locator(".pswp__counter")).toHaveText(`${n + 1} / 8`);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".pswp")).toHaveCount(0);
+    }
   });
 });
 
@@ -727,6 +739,45 @@ test.describe("Stationery touches", () => {
     await expect(page.locator(".polaroid").first()).toHaveClass(/is-developed/);
     await expect(page.locator(".polaroid")).toHaveCount(1, { timeout: 10_000 });
     expect(asked).toBeLessThanOrEqual(4); // hero and strip: one retry each, never a loop
+  });
+
+  test("the couple's photo opens up as the page scrolls, then joins the strip", async ({ page }, info) => {
+    await mockGAS(page, {
+      photos: ["one", "two", "three"].map((n, i) => ({ url: `https://photos.test/${n}.svg`, caption: n, category: "pre-wedding", visible: true, order: i })),
+    });
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#7a9"/></svg>';
+    await page.route("**/photos.test/**", (r) => r.fulfill({ contentType: "image/svg+xml", body: svg }));
+    await page.goto("/?goto=hero");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    const gallery = page.locator("#gallery");
+    await expect(gallery).toHaveClass(/has-moment/, { timeout: 10_000 });
+    // how far through the scene: 0 = it reaches the top, 1 = it lets go
+    const scrollTo = (at) =>
+      gallery.evaluate((g, p) => {
+        const run = g.offsetHeight - g.querySelector(".album-view").offsetHeight;
+        document.querySelector(".snap-wrap").scrollTo({ top: g.offsetTop + run * p, behavior: "instant" });
+      }, at);
+    const picture = page.locator(".moment-pic");
+    const { width, height } = page.viewportSize();
+
+    await scrollTo(0);
+    await expect.poll(async () => (await picture.boundingBox()).width).toBeLessThan(Math.min(width * 0.8, 340));
+    await scrollTo(0.5);
+    // a phone is filled edge to edge; a wide screen shows the whole print
+    if (info.project.name === "mobile") {
+      await expect.poll(async () => (await picture.boundingBox()).width).toBeGreaterThanOrEqual(width);
+      expect((await picture.boundingBox()).height).toBeGreaterThanOrEqual(height);
+    } else {
+      await expect.poll(async () => (await picture.boundingBox()).height).toBeGreaterThan(height * 0.7);
+    }
+    await scrollTo(1);
+    await expect(gallery).toHaveClass(/is-landed/);
+    // it lands exactly where the real polaroid lies
+    const [a, b] = await Promise.all([picture.boundingBox(), page.locator(".polaroid img").first().boundingBox()]);
+    for (const k of ["x", "y", "width", "height"]) expect(Math.abs(a[k] - b[k])).toBeLessThan(1);
+    await expect(page.locator(".polaroid")).toHaveCount(3);
+    await scrollTo(0.5); // and back again
+    await expect(gallery).not.toHaveClass(/is-landed/);
   });
 
   test("the date is one line of ink, and phones have no dots beside the headings", async ({

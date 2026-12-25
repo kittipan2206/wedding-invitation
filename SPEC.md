@@ -264,12 +264,21 @@
 - The form reads as a reply letter: the paper carries the same pastel top
   wash as the personal letter and is headed "ถึง {groom} & {bride}"
 - Guests can confirm attendance by filling out the RSVP form
-- Required fields: name, attendance selection
+- It asks one thing at a time: the name and "มาร่วมงานได้ไหม" first; the rest
+  of the letter unfolds with the answer. Guests who are coming are asked how
+  many they are (themselves included) and, if they like, for a contact; guests
+  who cannot come are left with just the message (their reply is stored with 0
+  guests). Changing the answer folds and unfolds the questions again and keeps
+  what was typed (reduced-motion: they simply appear)
+- An invite link (`?to=NAME`) fills in the guest's name; it can be changed
+- Required fields: name, attendance, and the number of guests when attending
+- The whole form can be filled in with the keyboard, and a field with a mistake
+  is announced to screen readers with what is wrong
 - Choosing attendance presses a rubber stamp onto the corner of the reply
   paper — rose ink "ยินดี ♡" for attending, faded ink "เสียดายจัง" for not —
   with patchy real-stamp ink; changing the choice re-stamps
   (reduced-motion: it simply appears)
-- Optional fields: number of guests, contact info, message (max 300 characters)
+- Optional fields: contact info, message (max 300 characters)
 - A character counter updates as the guest types in the message field
 - On submit, the reply is "mailed": the form paper shrinks away, a small
   envelope appears, the letter slides inside, the flap folds shut, a wax
@@ -349,6 +358,18 @@
 
 ### Photo Gallery (on main page)
 
+- The peak of the page's second half: one polaroid of the couple lies under the
+  heading; as the guest scrolls it opens up until it fills the phone, edge to
+  edge, then settles back as the first polaroid of the strip while the others
+  slide in beside it. It follows the scroll both ways and never holds the page.
+  On a wide screen a tall photo opens to one large print instead, so nobody is
+  cut out of it; a wide photo fills the screen there too
+- That photo is config `moment_photo_url`; until it is set, a temporary photo
+  (`TEMP_MOMENT` in `gallery.js`), or the album's first photo if that one is
+  gone. It also comes first in the album opened from this page
+- Tapping the photo while it is open shows it in the photo viewer
+- With reduced motion, on a phone lying on its side, or when the photos arrive
+  after the guest is already past, there is only the strip
 - A preview of up to 6 photos is shown as a horizontal polaroid strip with the
   admin-written captions under each photo, laid on the same linen surface as
   the envelope

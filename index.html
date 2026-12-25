@@ -750,7 +750,7 @@
           <form id="rsvp-form" novalidate>
             <div class="form-row">
               <label class="form-label" for="guest-name"
-                >ชื่อของท่าน <span style="color: #c8888a">*</span></label
+                >ชื่อของท่าน <span class="form-must">*</span></label
               >
               <input
                 class="form-input"
@@ -759,40 +759,19 @@
                 name="ชื่อ"
                 placeholder="กรุณาใส่ชื่อเล่นหรือชื่อจริงก็ได้"
                 autocomplete="name"
+                aria-describedby="err-name"
               />
               <p class="field-error" id="err-name">กรุณากรอกชื่อของท่าน</p>
             </div>
-            <div class="form-row">
-              <label class="form-label" for="guest-count"
-                >จำนวนผู้ร่วมงาน <span style="color: #c8888a">*</span></label
-              >
-              <div class="form-select-wrapper">
-                <select
-                  class="form-select"
-                  id="guest-count"
-                  name="จำนวนผู้ร่วมงาน"
-                >
-                  <option value="" disabled selected>เลือกจำนวน</option>
-                  <option value="1">1 ท่าน</option>
-                  <option value="2">2 ท่าน</option>
-                  <option value="3">3 ท่าน</option>
-                  <option value="4">4 ท่าน</option>
-                  <option value="5">5 ท่าน</option>
-                  <option value="6">6 ท่าน</option>
-                  <option value="7">7 ท่าน</option>
-                  <option value="8">8 ท่าน</option>
-                  <option value="9">9 ท่าน</option>
-                  <option value="10">10 ท่าน</option>
-                </select>
-              </div>
-              <p class="field-error" id="err-count">
-                กรุณาเลือกจำนวนผู้ร่วมงาน
+            <div
+              class="form-row"
+              role="radiogroup"
+              aria-labelledby="attend-label"
+              aria-describedby="err-attend"
+            >
+              <p class="form-label" id="attend-label">
+                มาร่วมงานได้ไหม <span class="form-must">*</span>
               </p>
-            </div>
-            <div class="form-row">
-              <label class="form-label"
-                >การเข้าร่วมงาน <span style="color: #c8888a">*</span></label
-              >
               <div class="radio-group">
                 <div class="radio-option">
                   <input
@@ -801,7 +780,7 @@
                     name="attendance"
                     value="ยินดีเข้าร่วม"
                   /><label for="attend-yes"
-                    ><span class="radio-dot"></span>เข้าร่วม</label
+                    ><span class="radio-dot"></span>ไปร่วมงาน</label
                   >
                 </div>
                 <div class="radio-option">
@@ -819,42 +798,81 @@
                 กรุณาเลือกการเข้าร่วมงาน
               </p>
             </div>
-            <div class="form-row">
-              <label class="form-label" for="guest-contact"
-                >เบอร์โทร / Line ID / Facebook
-                <span class="form-label-optional">(ไม่บังคับ)</span></label
-              >
-              <input
-                class="form-input"
-                type="text"
-                id="guest-contact"
-                name="ติดต่อ"
-                placeholder="เบอร์โทรหรือ Line ID หรือ Facebook"
-                autocomplete="tel"
-              />
+            <!-- Unfolds once the guest has answered (rsvp.js) -->
+            <div class="form-fold" id="rsvp-rest">
+              <div>
+                <!-- only for guests who are coming -->
+                <div class="form-fold" id="rsvp-coming">
+                  <div>
+                    <div class="form-row">
+                      <label class="form-label" for="guest-count"
+                        >มากันกี่ท่าน (รวมตัวท่านด้วย)
+                        <span class="form-must">*</span></label
+                      >
+                      <div class="form-select-wrapper">
+                        <select
+                          class="form-select"
+                          id="guest-count"
+                          name="จำนวนผู้ร่วมงาน"
+                          aria-describedby="err-count"
+                        >
+                          <option value="" disabled selected>เลือกจำนวน</option>
+                          <option value="1">1 ท่าน</option>
+                          <option value="2">2 ท่าน</option>
+                          <option value="3">3 ท่าน</option>
+                          <option value="4">4 ท่าน</option>
+                          <option value="5">5 ท่าน</option>
+                          <option value="6">6 ท่าน</option>
+                          <option value="7">7 ท่าน</option>
+                          <option value="8">8 ท่าน</option>
+                          <option value="9">9 ท่าน</option>
+                          <option value="10">10 ท่าน</option>
+                        </select>
+                      </div>
+                      <p class="field-error" id="err-count">
+                        กรุณาเลือกจำนวนผู้ร่วมงาน
+                      </p>
+                    </div>
+                    <div class="form-row">
+                      <label class="form-label" for="guest-contact"
+                        >เบอร์โทร / Line ID / Facebook
+                        <span class="form-label-optional">(ไม่บังคับ)</span></label
+                      >
+                      <input
+                        class="form-input"
+                        type="text"
+                        id="guest-contact"
+                        name="ติดต่อ"
+                        placeholder="เบอร์โทรหรือ Line ID หรือ Facebook"
+                        autocomplete="tel"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="guest-note"
+                    >ข้อความถึงเจ้าบ่าวเจ้าสาว
+                    <span class="form-label-optional">(ไม่บังคับ)</span></label
+                  >
+                  <textarea
+                    class="form-textarea"
+                    id="guest-note"
+                    name="ข้อความ"
+                    placeholder="ฝากคำอวยพร หรือข้อความพิเศษ…"
+                    maxlength="300"
+                  ></textarea>
+                  <p class="char-counter" id="rsvp-char-counter">
+                    0 / 300 ตัวอักษร
+                  </p>
+                </div>
+                <button type="submit" class="btn-submit">
+                  ส่งคำตอบถึงบ่าวสาว
+                </button>
+                <p class="field-error" id="rsvp-send-err" role="alert">
+                  ส่งไม่สำเร็จ — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง
+                </p>
+              </div>
             </div>
-            <div class="form-row">
-              <label class="form-label" for="guest-note"
-                >ข้อความถึงเจ้าบ่าวเจ้าสาว
-                <span class="form-label-optional">(ไม่บังคับ)</span></label
-              >
-              <textarea
-                class="form-textarea"
-                id="guest-note"
-                name="ข้อความ"
-                placeholder="ฝากคำอวยพร หรือข้อความพิเศษ…"
-                maxlength="300"
-              ></textarea>
-              <p class="char-counter" id="rsvp-char-counter">
-                0 / 300 ตัวอักษร
-              </p>
-            </div>
-            <button type="submit" class="btn-submit">
-              ส่งคำตอบถึงบ่าวสาว
-            </button>
-            <p class="field-error" id="rsvp-send-err" role="alert">
-              ส่งไม่สำเร็จ — กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง
-            </p>
           </form>
           <div class="thank-you" id="thank-you" style="display: none">
             <svg
@@ -1030,54 +1048,56 @@
 
       <!-- GALLERY -->
       <section id="gallery">
-        <h2 class="gallery-heading ink reveal">ช่วงเวลาพิเศษ</h2>
-        <div
-          id="gallery-preview-grid"
-          class="gallery-grid reveal reveal-delay-2"
-        >
-          <!-- Fallback placeholders — replaced by gallery.js when photos are available -->
-          <div class="gallery-cell gallery-cell--tall">
-            <div class="gallery-placeholder">
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                opacity="0.4"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
+        <div class="album-view">
+          <h2 class="gallery-heading ink reveal">ช่วงเวลาพิเศษ</h2>
+          <div
+            id="gallery-preview-grid"
+            class="gallery-grid reveal reveal-delay-2"
+          >
+            <!-- Fallback placeholders — replaced by gallery.js when photos are available -->
+            <div class="gallery-cell gallery-cell--tall">
+              <div class="gallery-placeholder">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  opacity="0.4"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+              </div>
+            </div>
+            <div class="gallery-cell">
+              <div class="gallery-placeholder"></div>
+            </div>
+            <div class="gallery-cell">
+              <div class="gallery-placeholder"></div>
+            </div>
+            <div class="gallery-cell">
+              <div class="gallery-placeholder"></div>
+            </div>
+            <div class="gallery-cell">
+              <div class="gallery-placeholder"></div>
             </div>
           </div>
-          <div class="gallery-cell">
-            <div class="gallery-placeholder"></div>
+          <div class="gallery-footer reveal reveal-delay-3">
+            <p class="gallery-note">รูปภาพจะอัปเดตหลังวันงาน</p>
+            <button
+              id="gallery-view-all"
+              type="button"
+              class="gallery-view-all-btn"
+              style="display: none"
+            >
+              ดูทั้งหมด →
+            </button>
           </div>
-          <div class="gallery-cell">
-            <div class="gallery-placeholder"></div>
-          </div>
-          <div class="gallery-cell">
-            <div class="gallery-placeholder"></div>
-          </div>
-          <div class="gallery-cell">
-            <div class="gallery-placeholder"></div>
-          </div>
-        </div>
-        <div class="gallery-footer reveal reveal-delay-3">
-          <p class="gallery-note">รูปภาพจะอัปเดตหลังวันงาน</p>
-          <button
-            id="gallery-view-all"
-            type="button"
-            class="gallery-view-all-btn"
-            style="display: none"
-          >
-            ดูทั้งหมด →
-          </button>
         </div>
       </section>
 

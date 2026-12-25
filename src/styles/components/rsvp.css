@@ -181,8 +181,16 @@
   min-width: 130px;
 }
 
+/* out of sight, still reachable with the keyboard */
 .radio-option input[type="radio"] {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio-option input[type="radio"]:focus-visible + label {
+  outline: 2px solid var(--color-plum);
+  outline-offset: 2px;
 }
 
 .radio-option label {
@@ -226,6 +234,33 @@
   background: var(--color-plum);
   box-shadow: inset 0 0 0 2px #fff;
   border-color: var(--color-plum);
+}
+
+/* ── Parts of the letter that unfold with the answer ── */
+.form-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.55s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.35s ease;
+}
+
+.form-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.form-fold > div {
+  min-height: 0;
+  overflow: hidden;
+  /* room for the fields' focus ring */
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+.form-must {
+  color: #a4455e;
 }
 
 /* ── Submit button ── */
@@ -419,6 +454,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .form-fold {
+    transition: none;
+  }
   .rsvp-stamp--pressed {
     animation: none;
   }

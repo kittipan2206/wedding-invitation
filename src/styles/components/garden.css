@@ -440,6 +440,9 @@
   pointer-events: none;
 }
 .polaroid.is-developed::after { opacity: 0; }
+/* the same window before and after the photo has loaded */
+.polaroid img,
+.polaroid img.loading { aspect-ratio: 4 / 5; border-radius: 1px; }
 @media (prefers-reduced-motion: no-preference) {
   .polaroid::after { transition: opacity 2.4s cubic-bezier(0.4, 0, 0.3, 1); }
   .polaroid.is-developed img { animation: develop 3s cubic-bezier(0.3, 0, 0.3, 1); }
@@ -449,6 +452,50 @@
 @media (min-width: 900px) {
   #gallery { max-width: 1120px; }
 }
+
+/* ── The couple's photo opens up to the whole screen, then joins the strip (album.js) ── */
+.has-moment#gallery { max-width: none; padding: 0; }
+.has-moment .album-view {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100 * var(--vh, 1svh));
+  padding: 60px 24px 90px;
+  overflow: clip;
+}
+.has-moment .gallery-grid.polaroid-strip { width: min(100% + 48px, 1120px); margin-inline: 0; }
+@media (min-width: 768px) {
+  /* the first polaroid lands clear of the strip's faded edge */
+  .has-moment .gallery-grid.polaroid-strip { padding-inline: 64px; }
+}
+/* how far the guest scrolls through the scene */
+.has-moment#gallery::after { content: ""; display: block; height: calc(150 * var(--vh, 1svh)); }
+.moment-paper,
+.moment-pic,
+.moment img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+.moment-paper {
+  --k: 1;
+  background: var(--color-ivory);
+  border-radius: calc(6px * var(--k));
+  box-shadow:
+    0 calc(2px * var(--k)) calc(4px * var(--k)) rgba(140, 80, 100, 0.08),
+    0 calc(10px * var(--k)) calc(18px * var(--k)) rgba(140, 80, 100, 0.13);
+}
+.moment-paper .polaroid-caption { position: absolute; top: 0; inset-inline: 4%; margin: 0; transform-origin: 0 0; }
+.moment-pic { overflow: hidden; cursor: pointer; }
+.moment img { background-size: cover; }
+.has-moment:not(.is-landed) [data-moment],
+.is-landed .moment { visibility: hidden; }
+/* its picture has been seen already: it does not develop a second time */
+.has-moment [data-moment]::after { display: none; }
+.has-moment [data-moment] img { animation: none !important; }
+.has-moment .gallery-heading,
+.has-moment .gallery-footer { transition-duration: 0.5s; }
+.is-open .gallery-heading,
+.is-open .gallery-footer { opacity: 0; pointer-events: none; }
 
 .g-hang img { transform-origin: 0 0; }
 .g-tr img { transform-origin: 50% 0; }

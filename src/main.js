@@ -13,6 +13,7 @@ import { initGuestbook } from "./js/guestbook.js";
 import { initGarden } from "./js/garden.js";
 import { initScrollFeel } from "./js/scroll-feel.js";
 import { initScrollFX } from "./js/scroll-fx.js";
+import { initAlbum } from "./js/album.js";
 import { initGalleryPreview } from "./js/gallery.js";
 import { fetchConfig, injectConfig } from "./js/config.js";
 import { applyMemoryMode } from "./js/memory-mode.js";
@@ -101,6 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   initScrollFX();
   initGarden();
   initScrollFeel();
+  initAlbum();
   initGalleryPreview();
   initHearts();
   initIcsButton();

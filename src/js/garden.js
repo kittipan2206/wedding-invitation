@@ -422,10 +422,14 @@ export function initGarden() {
 
   // photos, wishes and config arrive late and change the page's height
   let t;
-  new ResizeObserver(() => {
+  const grown = new ResizeObserver(() => {
     clearTimeout(t);
     t = setTimeout(() => ScrollTrigger.refresh(), 200);
-  }).observe(document.getElementById("guestbook-feed") || scroller);
+  });
+  ["guestbook-feed", "rsvp-form"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) grown.observe(el);
+  });
 
   // sheets sink as the next one slides over them (garden.css); measure without it
   ScrollTrigger.addEventListener("refreshInit", () => scroller.classList.add("is-measuring"));
