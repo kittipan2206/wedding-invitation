@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import {
   CONFIG_DEFAULTS,
+  coupleNames,
   normalizeConfigValues,
   validateConfig,
 } from "../src/js/config.js";
@@ -89,17 +90,18 @@ export function renderPage(html, cfg, live = null, to = "") {
     /^\d{4}-\d{2}-\d{2}$/.test(datePart) &&
     new Date() > new Date(`${datePart}T23:59:59+07:00`);
 
-  const couple = `${cfg.groom_name} & ${cfg.bride_name}`;
+  const couple = coupleNames(cfg);
+  const event = cfg.event_name || DEFAULTS.event_name;
   const guest = postEvent ? "" : clipName(to);
   const title = escAttr(
     postEvent
       ? `${couple} — ขอบคุณที่ร่วมงานแต่งงานของเรา`
-      : previewTitle(couple, cfg.event_date_display, guest),
+      : previewTitle(couple, cfg.event_date_display, guest, event),
   );
   const description = escAttr(
     postEvent
       ? `ภาพความทรงจำจากงานแต่งงาน ${couple} ${cfg.event_date_display}`
-      : `ขอเรียนเชิญร่วมงานแต่งงาน ${couple} ` +
+      : `ขอเรียนเชิญร่วม${event} ${couple} ` +
           `ใน${cfg.event_date_display}` +
           (cfg.venue_name ? ` ณ ${cfg.venue_name}` : "") +
           (cfg.rsvp_deadline_display
@@ -119,7 +121,7 @@ export function renderPage(html, cfg, live = null, to = "") {
       cfg.venue_name,
       cfg.rsvp_deadline_display,
       postEvent ? "post" : "pre",
-      "garden-2", // bump when scripts/og-capture.mjs draws a new picture
+      "garden-3", // bump when scripts/og-capture.mjs draws a new picture
     ].join("|"),
   );
   const image = guest

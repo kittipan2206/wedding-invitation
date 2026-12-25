@@ -38,7 +38,7 @@ describe("api/ics handler", () => {
     });
     expect(res.statusCode).toBe(200);
     expect(res.body).toContain("BEGIN:VCALENDAR");
-    expect(res.body).toContain("SUMMARY:งานแต่งงาน นนท์ & เมย์");
+    expect(res.body).toContain("SUMMARY:งานวาลีมะห์ เมย์ & นนท์");
     // 2027-02-28 09:00 Bangkok → 02:00 UTC
     expect(res.body).toContain("DTSTART:20270228T020000Z");
     // Commas in the venue must be escaped per RFC 5545
@@ -47,9 +47,9 @@ describe("api/ics handler", () => {
 
   it("falls back to config defaults when params are missing or invalid", () => {
     const res = run({ date: "28/02/2027", start: "late morning" });
-    // CONFIG_DEFAULTS: 2027-02-28 09:00 Bangkok → 02:00 UTC
-    expect(res.body).toContain("DTSTART:20270228T020000Z");
-    expect(res.body).toContain("SUMMARY:งานแต่งงาน นนท์ & เมย์");
+    // CONFIG_DEFAULTS: 2027-03-14 09:00 Bangkok → 02:00 UTC
+    expect(res.body).toContain("DTSTART:20270314T020000Z");
+    expect(res.body).toContain("SUMMARY:งานวาลีมะห์ เมย์ & นนท์");
   });
 
   it("caps oversized text params instead of echoing them", () => {

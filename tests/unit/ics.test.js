@@ -69,7 +69,7 @@ describe("buildIcs", () => {
 
   it("includes couple names in SUMMARY", () => {
     const ics = buildIcs(cfg, now);
-    expect(ics).toContain("SUMMARY:งานแต่งงาน นนท์ & เมย์");
+    expect(ics).toContain("SUMMARY:งานวาลีมะห์ เมย์ & นนท์");
   });
 
   it("accepts a full ISO datetime in event_date_iso (GAS format)", () => {

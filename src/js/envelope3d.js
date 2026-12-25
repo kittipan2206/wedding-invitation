@@ -44,7 +44,8 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import gsap from "gsap";
-import { LETTER_MARGIN } from "./paper.js";
+import { BLUE, garden } from "./home.js";
+import { FOIL, LETTER_MARGIN, fillCentred } from "./paper.js";
 import { INK_PEN } from "./letter.js";
 
 const W = 280;
@@ -65,12 +66,12 @@ const Z_SEAL = 10.5;
 const PAPER = "#f7f2ec"; // warm ivory cotton stock
 const INK = "#2e2a28";
 const MUTED = "#8a7f7a";
-const WAX = 0x9c4862; // dusty raspberry
+const WAX = BLUE ? 0x33547f : 0x9c4862; // dusty raspberry, or slate blue
 const NAMES = `"Pinyon Script", cursive`; // the couple, as on every page
 const SANS = `"DM Sans", "IBM Plex Sans Thai Looped", sans-serif`;
 const SCRIPT = `"Charm", "Trirong", serif`; // handwritten address (letter hand)
 
-const PARTICLE_COLORS = [0xf2d3db, 0xd9a3b3, 0x9c4862, 0xd9cfe6];
+const PARTICLE_COLORS = BLUE ? [0xd6e4f4, 0xa3bfe0, 0x33547f, 0xd9cfe6] : [0xf2d3db, 0xd9a3b3, 0x9c4862, 0xd9cfe6];
 
 // ── Canvas helpers ────────────────────────────────────────────────────────
 function makeCanvas(w, h, scale = 2) {
@@ -249,7 +250,7 @@ const DISSOLVE_GLSL = /* glsl */ `
     if (edge < 0.0) discard;
     // pastel pigment bleeding along the front (pink → lilac → blue)
     float hue = fbm(pos * 0.004 + 7.0);
-    vec3 pink = vec3(0.949, 0.827, 0.859);
+    vec3 pink = ${BLUE ? "vec3(0.827, 0.890, 0.957)" : "vec3(0.949, 0.827, 0.859)"};
     vec3 lilac = vec3(0.851, 0.812, 0.902);
     vec3 blue = vec3(0.780, 0.863, 0.945);
     vec3 pig = hue < 0.5 ? mix(pink, lilac, hue * 2.0) : mix(lilac, blue, hue * 2.0 - 1.0);
@@ -267,7 +268,7 @@ const BG_GLSL = /* glsl */ `
   vec3 overlayBg(vec2 pos) {
     vec2 c = uView * 0.5;
     float t = clamp(length((pos - c) / (c * 1.41421356)), 0.0, 1.0);
-    return mix(vec3(1.0, 0.953, 0.925), vec3(0.965, 0.851, 0.847), t);
+    return ${BLUE ? "mix(vec3(0.976, 0.988, 0.996), vec3(0.824, 0.886, 0.949), t)" : "mix(vec3(1.0, 0.953, 0.925), vec3(0.965, 0.851, 0.847), t)"};
   }
 `;
 
@@ -527,10 +528,10 @@ export async function createEnvelopeScene(overlay) {
       ctx.font = `400 27px ${SCRIPT}`;
       const size = Math.max(16, Math.min(27, (27 * (W - 40)) / ctx.measureText(toText).width));
       ctx.font = `400 ${size}px ${SCRIPT}`;
-      ctx.fillText(toText, W / 2, TO_Y, W - 40);
+      fillCentred(ctx, toText, W / 2, TO_Y, W - 40);
       b.fillStyle = "rgba(0,0,0,0.2)";
       b.font = ctx.font;
-      b.fillText(toText, W / 2, TO_Y, W - 40);
+      fillCentred(b, toText, W / 2, TO_Y, W - 40);
     } else {
       const fs = 28;
       const textY = 178;
@@ -538,9 +539,7 @@ export async function createEnvelopeScene(overlay) {
       ctx.font = pbr.ctx.font = b.font = font;
       // foil: warm rose-gold; env reflections do the rest
       const fg = ctx.createLinearGradient(0, textY - fs, 0, textY + 2);
-      fg.addColorStop(0, "#e8c3b6");
-      fg.addColorStop(0.5, "#c98f80");
-      fg.addColorStop(1, "#a86f63");
+      FOIL.forEach((stop, i) => fg.addColorStop(i / 2, stop));
       ctx.fillStyle = fg;
       ctx.fillText(coupleText, W / 2, textY, W - 40);
       pbr.ctx.fillStyle = "rgb(0,70,255)";
@@ -549,8 +548,10 @@ export async function createEnvelopeScene(overlay) {
       b.fillText(coupleText, W / 2, textY, W - 40);
     }
 
+    // reaches 5px up under the flap: edge to edge, the names on the card inside
+    // showed through the seam as dark specks
     const shape = roundedShape(
-      [L(0, 0), L(W / 2, H * FOLD), L(W, 0), L(W, H), L(0, H)],
+      [L(0, 0), L(W / 2, H * FOLD - 5), L(W, 0), L(W, H), L(0, H)],
       [CORNER, 10, CORNER, CORNER, CORNER],
     );
     const pbrTex = track(tex(pbr.c, false));
@@ -629,7 +630,7 @@ export async function createEnvelopeScene(overlay) {
     // liner: lilac tissue printed with fine ivory florets
     const liner = makeCanvas(W, fh, 3);
     const lc = liner.ctx;
-    lc.fillStyle = "#ddd3e6";
+    lc.fillStyle = BLUE ? "#d3e0ef" : "#ddd3e6";
     lc.fillRect(0, 0, W, fh);
     lc.strokeStyle = "rgba(255,253,250,0.75)";
     lc.fillStyle = "rgba(255,253,250,0.75)";
@@ -674,7 +675,7 @@ export async function createEnvelopeScene(overlay) {
       lc.drawImage(print, 0, 0, W, print.height * k);
       linerMat.map.needsUpdate = true;
     };
-    print.src = "/garden/liner.webp";
+    print.src = garden("/garden/liner.webp");
     const flapLiner = new Mesh(geo, linerMat);
     flap.add(flapLiner);
   }
@@ -785,7 +786,7 @@ export async function createEnvelopeScene(overlay) {
         clearcoatRoughness: 0.35,
         sheen: 0.4,
         sheenRoughness: 0.5,
-        sheenColor: 0xd98aa0,
+        sheenColor: BLUE ? 0x7f9cc4 : 0xd98aa0,
         bumpMap: bumpTex,
         bumpScale: 3,
         transparent: true,
@@ -843,7 +844,7 @@ export async function createEnvelopeScene(overlay) {
   {
     const pad = 14;
     const d = R * 2 + 8;
-    const c = softShadow(d, d, pad, 3, "rgba(50,20,30,0.45)", (ctx) => {
+    const c = softShadow(d, d, pad, 3, BLUE ? "rgba(20,35,60,0.45)" : "rgba(50,20,30,0.45)", (ctx) => {
       ctx.beginPath();
       ctx.arc(d / 2, d / 2, R + 1, 0, Math.PI * 2);
       ctx.fill();

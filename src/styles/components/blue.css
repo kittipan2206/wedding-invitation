@@ -1,0 +1,47 @@
+/* ══════════════════════════════
+   THE GROOM'S HOME — the same page in blue (src/js/home.js)
+   ══════════════════════════════ */
+
+[data-home="non"] {
+  --color-plum: #35507a;
+  --color-rose: #3c68a6;
+  --color-text: #2c3c55;
+  --color-muted: #5c6c84;
+  --hairline: rgba(60, 100, 155, 0.17);
+  --shade: 70 105 155;
+}
+[data-home="non"] ::selection { background: #bcd4f0; color: #2c3c55; }
+
+[data-home="non"] .bg-gradient,
+[data-home="non"] #envelope-overlay:not(.env-dissolving) { background: radial-gradient(ellipse at center, #f9fcfe 0%, #d2e2f2 100%); }
+[data-home="non"] :is(#rsvp, #gallery) { --sheet: #edf3fa; }
+
+/* "Non" has no tail to clear, "May" below it does */
+[data-home="non"] .name-lockup { --th-gap: 1.5em; }
+[data-home="non"] .hero-name--first { left: -0.575em; }
+[data-home="non"] .hero-name--second { left: 0.17em; margin-top: -0.02em; }
+
+/* ink */
+[data-home="non"] :is(.name-lockup, .bismillah, .ayah blockquote) { color: #21437a; }
+[data-home="non"] .name-lockup .ampersand { color: #7f9cc4; }
+[data-home="non"] :is(.names-th, .hero-event) { color: #546b8c; }
+[data-home="non"] #envelope-overlay .env-to { color: #2c3c55; }
+[data-home="non"] .hero-links a { text-decoration-color: rgba(60, 104, 166, 0.45); }
+[data-home="non"] .map-route { stroke: #3c68a6; }
+[data-home="non"] .map-label--venue { fill: #2f5a96; }
+[data-home="non"] .rsvp-stamp { color: #3c5d8c; }
+
+[data-home="non"] :is(.btn-submit, .map-btn--navigate, .letter-continue, .share-action-btn--native):hover { background: #26395a; border-color: #26395a; }
+
+/* blue steel instead of rose gold */
+[data-home="non"] .foil { background-image: linear-gradient(100deg, #4a6b98 0%, #6485b3 40%, #cfdef0 50%, #6485b3 60%, #4a6b98 100%); }
+[data-home="non"] .section-label.foil { background-image: linear-gradient(100deg, #36547f 0%, #4a6b98 42%, #93afd3 50%, #4a6b98 58%, #36547f 100%); }
+[data-home="non"] .day-num { background-image: linear-gradient(100deg, #2c5390 0%, #4c78b4 41%, #aec9ea 50%, #4c78b4 59%, #2c5390 100%); }
+[data-home="non"] .env-couple { color: #6786b4; }
+
+/* wax */
+[data-home="non"] :is(.env-seal, .letter-stamp) { background: radial-gradient(circle at 38% 32%, #5d7dab, #3c5d8c 60%, #2a456e); }
+
+/* flowers the style sheet hangs up itself */
+[data-home="non"] .butterfly + .butterfly i { background-image: url("/garden/blue/wing-2.webp"); }
+[data-home="non"] .env-flap-liner { background-image: url("/garden/blue/liner.webp"); }

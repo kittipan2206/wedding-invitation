@@ -1,8 +1,9 @@
 import { getSizedUrl } from "./gallery.js";
 
-// Hero couple photo — arch-framed portrait above the names.
+// The couple's photo in its arch of flowers: on the first screen where that has
+// room for it, otherwise between the ayah and the countdown.
 // Source priority: config hero_photo_url → first visible pre-wedding photo →
-// first photo. No photo → hero keeps its floral illustration (no empty frame).
+// first photo. No photo → no frame. Its place is kept while the photo loads.
 
 export function pickHeroPhoto(cfg, photos) {
   if (cfg?.hero_photo_url) return cfg.hero_photo_url;
@@ -21,27 +22,34 @@ const TEMP = {
   zoom: 2,
 };
 
+// Decided once, before the page is seen. Measured on the hero, which is as tall
+// as the screen that is left between the browser's bars.
+const ROOM = 640;
+export function placeHeroPhoto() {
+  const hero = document.getElementById("hero");
+  if (hero.offsetHeight < ROOM) return;
+  document.body.classList.add("has-photo");
+  hero.querySelector(".bismillah").after(document.querySelector(".hero-photo"));
+}
+
 export function setHeroPhoto(photos) {
   const wrap = document.querySelector(".hero-photo");
   const img = document.getElementById("hero-photo-img");
-  const hero = document.getElementById("hero");
-  if (!wrap || !img || !hero) return;
+  if (!wrap || !img) return;
 
+  const none = () => {
+    wrap.remove();
+    document.body.classList.remove("has-photo");
+  };
   const own = window.__weddingConfig?.hero_photo_url;
   const url = own || (photos?.length ? TEMP.url : null);
-  if (!url) return;
+  if (!url) return none();
   if (!own) {
     img.style.objectPosition = img.style.transformOrigin = TEMP.focus;
     img.style.transform = `scale(${TEMP.zoom})`;
   }
 
-  img.addEventListener(
-    "load",
-    () => {
-      hero.classList.add("hero--photo");
-      wrap.style.display = "flex";
-    },
-    { once: true },
-  );
-  img.src = getSizedUrl(url, own ? 640 : 1280);
+  img.onload = () => wrap.classList.add("is-here");
+  img.onerror = none;
+  img.src = getSizedUrl(url, own ? 960 : 1280);
 }

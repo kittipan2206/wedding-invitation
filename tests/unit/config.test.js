@@ -44,7 +44,7 @@ describe("injectConfig — footer", () => {
 
   it("sets footer names to 'Groom & Bride'", () => {
     injectConfig({ groom_name: "นนท์", bride_name: "เมย์" });
-    expect(document.getElementById("footer-names").textContent).toBe("Non & May นนท์ & เมย์");
+    expect(document.getElementById("footer-names").textContent).toBe("May & Non เมย์ & นนท์");
   });
 
   it("shows the footer date in figures, as in the hero", () => {

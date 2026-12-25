@@ -3,7 +3,7 @@
 //  - on the day      → "วันนี้แล้ว!" + ceremony time + navigate button
 //  - after the day   → thank-you message (memory mode handles the rest)
 
-import { CONFIG_DEFAULTS } from "./config.js";
+import { CONFIG_DEFAULTS, coupleNames } from "./config.js";
 
 export function getCountdownPhase(isoDate, now = new Date()) {
   const dayStart = new Date(`${isoDate}T00:00:00+07:00`);
@@ -79,10 +79,8 @@ export function initCountdown() {
 
     const ended = document.getElementById("countdown-ended");
     if (ended) {
-      const groom = cfg?.groom_name || "นนท์";
-      const bride = cfg?.bride_name || "เมย์";
       const namesEl = ended.querySelector(".countdown-ended-names");
-      if (namesEl) namesEl.textContent = `${groom} & ${bride}`;
+      if (namesEl) namesEl.textContent = coupleNames({ ...CONFIG_DEFAULTS, ...cfg });
       ended.style.display = "flex";
     }
   }

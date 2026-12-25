@@ -1,3 +1,5 @@
+import { BLUE, HOME } from "./home.js";
+
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
@@ -10,20 +12,34 @@ export const CONFIG_DEFAULTS = {
   // the drawn names; not in the sheet, so a rename there needs one here too
   groom_name_en: "Non",
   bride_name_en: "May",
-  event_date_display: "วันอาทิตย์ที่ 28 กุมภาพันธ์ พ.ศ. 2570",
-  event_date_iso: "2027-02-28",
+  event_name: "งานวาลีมะห์",
+  event_date_display: "วันอาทิตย์ที่ 14 มีนาคม พ.ศ. 2570",
+  event_date_iso: "2027-03-14",
   event_time_ceremony: "09:00",
   event_time_lunch: "13:00",
   venue_name: "ตำบลแป-ระ, อำเภอท่าแพ, จังหวัดสตูล",
   venue_maps_url: "https://maps.app.goo.gl/7PQxdmqd1pa38qa4A",
   dress_code: "สีพาสเทล",
-  rsvp_deadline_display: "25 กุมภาพันธ์ 2570",
-  rsvp_deadline_iso: "2027-02-25",
+  rsvp_deadline_display: "14 มีนาคม 2570",
+  rsvp_deadline_iso: "2027-03-14",
   music_url: "/music/เล่นเปียโน.mp3",
   travel_airport: "ระยะทางประมาณ 1-2 ชั่วโมงจากสนามบิน",
   travel_hotel: "โรงแรมในตัวเมือง ห่างจากงานประมาณ 20 นาที",
   travel_car: "มีที่จอดรถสำหรับแขก ไม่มีค่าใช้จ่าย",
   og_image: "https://siriwan.kittipan.net/og-cover.jpg",
+};
+
+// What is different about the day at the groom's home. The sheet can change any
+// of it with the same key behind "non_" (non_event_date_iso, non_venue_name …)
+// ตัวอย่าง: the date and the place are made up until the family has set them;
+// vercel.json does not serve /non before that.
+const GROOM_HOME = {
+  event_name: "งานเลี้ยงต้อนรับเจ้าสาว",
+  event_date_display: "วันอาทิตย์ที่ 21 มีนาคม พ.ศ. 2570",
+  event_date_iso: "2027-03-21",
+  rsvp_deadline_display: "14 มีนาคม 2570",
+  rsvp_deadline_iso: "2027-03-14",
+  venue_name: "บ้านเจ้าบ่าว (รอที่อยู่จริง)",
 };
 
 // Normalize values that Google Sheets auto-converted to ISO datetime strings.
@@ -59,17 +75,27 @@ export function normalizeConfigValues(data) {
   return out;
 }
 
-// The couple's names on one line of copperplate: envelope, letter, loader
-export const scriptNames = (c) => `${c.groom_name_en} & ${c.bride_name_en}`;
+// The two names, whoever hosts the day first (home.js)
+const names = (c, script = "") => {
+  const pair = [c[`bride_name${script}`], c[`groom_name${script}`]];
+  return (c.home || HOME) === "non" ? pair.reverse() : pair;
+};
+export const coupleNames = (c) => names(c).join(" & ");
+// …and on one line of copperplate: envelope, letter, loader
+export const scriptNames = (c) => names(c, "_en").join(" & ");
 
 // …and as one drawn piece: two stepped lines of copperplate, the "&" in the
 // step, the Thai names small beneath (.name-lockup in garden.css; paper.js
 // drawNames is the canvas twin)
-export const nameLockup = (c) =>
-  `<span class="hero-name hero-name--first">${c.groom_name_en}</span> ` +
-  `<span class="ampersand">&amp;</span> ` +
-  `<span class="hero-name hero-name--second">${c.bride_name_en}</span> ` +
-  `<span class="names-th">${c.groom_name} &amp; ${c.bride_name}</span>`;
+export const nameLockup = (c) => {
+  const [first, second] = names(c, "_en");
+  return (
+    `<span class="hero-name hero-name--first">${first}</span> ` +
+    `<span class="ampersand">&amp;</span> ` +
+    `<span class="hero-name hero-name--second">${second}</span> ` +
+    `<span class="names-th">${names(c).join(" &amp; ")}</span>`
+  );
+};
 
 // "2027-02-28" → "28 . 02 . 2027": reads the same to every guest
 export const shortDate = (iso = "") =>
@@ -120,8 +146,12 @@ export function fixWeekday(display, iso) {
   return display.replace(m[0], `วัน${correct}`);
 }
 
-export function validateConfig(c) {
-  const out = { ...c };
+export function validateConfig(c, home = HOME) {
+  const out = { ...c, home };
+  if (home === "non") {
+    Object.assign(out, GROOM_HOME);
+    for (const key in c) if (key.startsWith("non_") && c[key]) out[key.slice(4)] = c[key];
+  }
   out.event_date_display = fixWeekday(
     cleanDisplayString(out.event_date_display),
     out.event_date_iso,
@@ -224,6 +254,7 @@ export async function fetchConfig() {
 export function injectConfig(cfg) {
   const c = validateConfig({ ...CONFIG_DEFAULTS, ...(cfg || {}) });
   window.__weddingConfig = c;
+  const couple = coupleNames(c);
 
   // [data-config] simple text injection (travel items, etc.)
   document.querySelectorAll("[data-config]").forEach((el) => {
@@ -246,6 +277,9 @@ export function injectConfig(cfg) {
   const heroDate = document.querySelector(".hero-date");
   if (heroDate) heroDate.textContent = shortDate(c.event_date_iso) || c.event_date_display;
 
+  const heroEvent = document.querySelector(".hero-event");
+  if (heroEvent) heroEvent.textContent = `${c.event_name} ณ บ้าน${BLUE ? "เจ้าบ่าว" : "เจ้าสาว"}`;
+
   // Detail cards
   const dcDate = document.getElementById("dc-date");
   if (dcDate) dcDate.textContent = c.event_date_display;
@@ -259,7 +293,7 @@ export function injectConfig(cfg) {
 
   const dcTime = document.getElementById("dc-time");
   if (dcTime)
-    dcTime.innerHTML = `เริ่มพิธี ${c.event_time_ceremony} น.<br/>รับประทานอาหาร ${c.event_time_lunch} น.`;
+    dcTime.innerHTML = `เริ่มงาน ${c.event_time_ceremony} น.<br/>รับประทานอาหาร ${c.event_time_lunch} น.`;
 
   const dcVenue = document.getElementById("dc-venue");
   if (dcVenue) {
@@ -294,10 +328,10 @@ export function injectConfig(cfg) {
   // RSVP reply-letter + guestbook composer letterheads
   const rsvpLetterTo = document.getElementById("rsvp-letter-to");
   if (rsvpLetterTo)
-    rsvpLetterTo.textContent = `ถึง ${c.groom_name} & ${c.bride_name}`;
+    rsvpLetterTo.textContent = `ถึง ${couple}`;
   const gbLetterTo = document.getElementById("gb-letter-to");
   if (gbLetterTo)
-    gbLetterTo.textContent = `ถึง ${c.groom_name} & ${c.bride_name}`;
+    gbLetterTo.textContent = `ถึง ${couple}`;
 
   // Loader title
   const loaderTitle = document.getElementById("loader-title");
@@ -306,34 +340,33 @@ export function injectConfig(cfg) {
 
   // Admin auth screen + topbar (if on admin page)
   const authSub = document.getElementById("auth-sub");
-  if (authSub) authSub.textContent = `${c.groom_name} & ${c.bride_name}`;
+  if (authSub) authSub.textContent = couple;
   const adminBrand = document.getElementById("admin-brand");
   if (adminBrand)
-    adminBrand.textContent = `Admin — ${c.groom_name} & ${c.bride_name}`;
+    adminBrand.textContent = `Admin — ${couple}`;
 
   // Guestbook sub + thanks
   const gbSub = document.getElementById("guestbook-sub");
   if (gbSub)
-    gbSub.textContent = `ฝากคำอวยพรให้${c.groom_name} & ${c.bride_name}`;
+    gbSub.textContent = `ฝากคำอวยพรให้${couple}`;
 
   const gbThanks = document.getElementById("guestbook-thanks-msg");
   if (gbThanks)
-    gbThanks.textContent = `คำอวยพรของท่านส่งถึง${c.groom_name} & ${c.bride_name}แล้ว ♡`;
+    gbThanks.textContent = `คำอวยพรของท่านส่งถึง${couple}แล้ว ♡`;
 
   // Calendar button href (build dynamically from config)
   const calBtn = document.getElementById("calendar-btn");
   if (calBtn && c.event_date_iso && c.event_time_ceremony) {
-    const coupleName = `${c.groom_name} & ${c.bride_name}`;
     const dateCompact = c.event_date_iso.replace(/-/g, "");
     const [ch, cm] = c.event_time_ceremony.split(":");
     const startDT = `${dateCompact}T${ch}${cm}00`;
     const endDT = `${dateCompact}T160000`;
     const params = new URLSearchParams({
       action: "TEMPLATE",
-      text: `งานแต่งงาน ${coupleName}`,
+      text: `${c.event_name} ${couple}`,
       dates: `${startDT}/${endDT}`,
       ctz: "Asia/Bangkok",
-      details: `ขอเรียนเชิญร่วมงานแต่งงาน ${coupleName}`,
+      details: `ขอเรียนเชิญร่วม${c.event_name} ${couple}`,
       location: c.venue_name || "",
     });
     const gcalHref = `https://calendar.google.com/calendar/render?${params}`;
@@ -346,21 +379,21 @@ export function injectConfig(cfg) {
   // Page title + meta tags — after the event, memory mode owns these
   // (SWR background re-inject must not flip them back to invite wording)
   if (document.body.classList.contains("post-event")) return;
-  const couple = `${c.groom_name} & ${c.bride_name}`;
-  document.title = `${couple} — ขอเรียนเชิญร่วมงานแต่งงาน`;
-  const metaDesc = `ขอเรียนเชิญร่วมงานแต่งงาน ${couple} ${c.event_date_display} ณ ${c.venue_name}`;
+  const title = `${couple} — ขอเรียนเชิญร่วม${c.event_name}`;
+  document.title = title;
+  const metaDesc = `ขอเรียนเชิญร่วม${c.event_name} ${couple} ${c.event_date_display} ณ ${c.venue_name}`;
   document
     .querySelector('meta[name="description"]')
     ?.setAttribute("content", metaDesc);
   document
     .querySelector('meta[property="og:title"]')
-    ?.setAttribute("content", `${couple} — ขอเรียนเชิญร่วมงานแต่งงาน`);
+    ?.setAttribute("content", title);
   document
     .querySelector('meta[property="og:description"]')
     ?.setAttribute("content", metaDesc);
   document
     .querySelector('meta[name="twitter:title"]')
-    ?.setAttribute("content", `${couple} — ขอเรียนเชิญร่วมงานแต่งงาน`);
+    ?.setAttribute("content", title);
   document
     .querySelector('meta[name="twitter:description"]')
     ?.setAttribute("content", metaDesc);

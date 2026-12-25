@@ -56,23 +56,22 @@ test.describe("Homepage — page load", () => {
 });
 
 test.describe("Homepage — URL parameters", () => {
-  test("?to=NAME shows guest name in greeting", async ({ page }) => {
+  test("?to=NAME addresses the envelope to the guest", async ({ page }) => {
     await mockGAS(page);
     await page.goto("/?to=สมชาย");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
-    const greeting = page.locator(".guest-greeting");
-    await expect(greeting).toBeVisible();
-    await expect(greeting).toHaveText("ถึง คุณสมชาย"); // as in the letter
+    const to = page.locator("#envelope-overlay .env-to");
+    await expect(to).toBeVisible();
+    await expect(to).toHaveText("ถึง คุณสมชาย"); // as in the letter
     // on the envelope: only the guest's name
     await expect(page.locator("#envelope-overlay .env-couple")).toBeHidden();
   });
 
-  test("?to= (empty) does not show guest greeting", async ({ page }) => {
+  test("?to= (empty) addresses nobody", async ({ page }) => {
     await mockGAS(page);
     await page.goto("/?to=");
     await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
-    const greeting = page.locator(".guest-greeting");
-    await expect(greeting).toBeHidden();
+    await expect(page.locator("#envelope-overlay .env-to")).toBeHidden();
   });
 
   test("?goto=rsvp skips envelope and scrolls to RSVP", async ({ page }) => {
@@ -456,7 +455,7 @@ test.describe("Details — Apple Calendar (.ics)", () => {
     const filePath = await download.path();
     const content = fs.readFileSync(filePath, "utf-8");
     expect(content).toContain("BEGIN:VCALENDAR");
-    expect(content).toContain("SUMMARY:งานแต่งงาน นนท์ & เมย์");
+    expect(content).toContain("SUMMARY:งานวาลีมะห์ เมย์ & นนท์");
     // Mock config: 2099-08-01 11:00 Bangkok → 04:00 UTC
     expect(content).toContain("DTSTART:20990801T040000Z");
     expect(content).toContain("END:VCALENDAR");
@@ -705,6 +704,49 @@ test.describe("Stationery touches", () => {
     expect(await sunk(0.2)).toBeGreaterThan(20);
   });
 
+  const COUPLE = { photos: [{ url: "https://photos.test/a.svg", caption: "a", category: "wedding", visible: true, order: 0 }] };
+  const servePhotos = (page) =>
+    page.route(/photos\.test|googleusercontent/, (r) =>
+      r.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200"><rect width="900" height="1200" fill="#7a9"/></svg>' }));
+
+  for (const [width, height, photo] of [[320, 470, "#countdown"], [375, 553, "#countdown"], [360, 640, "#hero"], [412, 732, "#hero"], [1366, 650, "#hero"]])
+    test(`the whole first screen fits ${width}x${height}, the photo is in ${photo}`, async ({ page }) => {
+      await mockGAS(page, COUPLE);
+      await servePhotos(page);
+      await page.setViewportSize({ width, height });
+      for (const path of ["/", "/non"]) {
+        await page.goto(`${path}?goto=hero`);
+        await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+        await expect(page.locator(`${photo} .hero-photo`)).toHaveClass(/is-here/);
+        const box = (s) => page.locator(s).boundingBox();
+        const [top, names, links] = [await box(".bismillah"), await box(".hero-names"), await box(".hero-links")];
+        expect(top.y).toBeGreaterThan(8);
+        expect(names.x).toBeGreaterThanOrEqual(0);
+        expect(names.x + names.width).toBeLessThanOrEqual(width);
+        expect(links.y + links.height).toBeLessThan(height - 40);
+      }
+    });
+
+  test("the photo's arch comes into flower when the guest reaches it", async ({ page }) => {
+    await mockGAS(page, COUPLE);
+    await servePhotos(page);
+    await page.setViewportSize({ width: 375, height: 553 }); // too short to have it on the first screen
+    await page.goto("/");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    await expect(page.locator(".hero-photo")).toHaveClass(/is-here/);
+    await page.click(".envelope-body");
+    await expect(page.locator(".env-letter--open")).toBeVisible({ timeout: 10_000 });
+    await page.click(".env-letter--open");
+    await page.click(".letter-continue");
+    const opening = page.locator(".hero-arch-opening");
+    await expect(opening).toHaveCount(1);
+    await expect(page.locator(".hero-date")).toHaveClass(/is-inked/, { timeout: 8_000 });
+    await expect(opening).toHaveCount(1); // still a bud: nobody has seen it yet
+    await page.locator(".hero-arch").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(opening).toHaveCount(0, { timeout: 6_000 });
+    await expect(page.locator(".hero-arch-leaves").nth(1)).toBeVisible();
+  });
+
   test("shortcuts under the date glide to the map and the reply form", async ({
     page,
   }) => {
@@ -766,7 +808,7 @@ test.describe("Stationery touches", () => {
     // a phone is filled edge to edge; a wide screen shows the whole print
     if (info.project.name === "mobile") {
       await expect.poll(async () => (await picture.boundingBox()).width).toBeGreaterThanOrEqual(width);
-      expect((await picture.boundingBox()).height).toBeGreaterThanOrEqual(height);
+      await expect.poll(async () => (await picture.boundingBox()).height).toBeGreaterThanOrEqual(height);
     } else {
       await expect.poll(async () => (await picture.boundingBox()).height).toBeGreaterThan(height * 0.7);
     }
@@ -856,6 +898,7 @@ test.describe("Stationery touches", () => {
     await expect(card).toHaveAttribute("href", nav);
     await expect(card).toContainText("34 กม.");
     await expect(page.locator(".map-credit")).toContainText("OpenStreetMap");
+    await expect(page.locator("#details")).toBeInViewport(); // ?goto= has done its own scrolling
     // the road and its flowers are finished once the card has been scrolled by
     await page.locator("#map-actions-alt").evaluate((e) => e.scrollIntoView({ block: "center" }));
     for (const road of await card.locator(".map-route-mask").all())

@@ -3,6 +3,7 @@ import { copyFileSync, readFileSync, readdirSync, writeFileSync } from "fs";
 import { join } from "path";
 import { renderPage } from "./api/og.js";
 import { CONFIG_DEFAULTS, validateConfig } from "./src/js/config.js";
+import { dressPage, homeOf } from "./src/js/home.js";
 
 function musicManifestPlugin() {
   return {
@@ -56,6 +57,15 @@ function preloadEnvelopePlugin() {
   };
 }
 
+// "/non" on the dev server: the groom's page, dressed as the server would send it
+function devHomePlugin() {
+  return {
+    name: "dev-home",
+    apply: "serve",
+    transformIndexHtml: { order: "pre", handler: (html, { originalUrl }) => dressPage(html, homeOf(originalUrl)) },
+  };
+}
+
 // /api/og-image?to= on the dev server, so /card previews the guest's own picture
 function devOgImagePlugin() {
   return {
@@ -78,7 +88,7 @@ const GAS_URL =
   "https://script.google.com/macros/s/AKfycbx3xzXnYpTqjmhY7MjYrgQ03c_9TvtNgYtiP_afh9VbOTDt6E_8As_u32FSX7yKAoQG/exec";
 
 export default defineConfig({
-  plugins: [musicManifestPlugin(), staticOgPlugin(), preloadEnvelopePlugin(), devOgImagePlugin()],
+  plugins: [musicManifestPlugin(), staticOgPlugin(), preloadEnvelopePlugin(), devOgImagePlugin(), devHomePlugin()],
   test: {
     environment: "jsdom",
     globals: true,

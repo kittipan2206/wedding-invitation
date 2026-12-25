@@ -1,4 +1,6 @@
 // Loose petals from the garden drifting down behind the page.
+import { garden } from "./home.js";
+
 export function initPetals() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -6,7 +8,7 @@ export function initPetals() {
     const el = document.createElement("div");
     el.className = "petal-rain-particle";
     const size = 14 + Math.random() * 14;
-    el.innerHTML = `<img src="/garden/petal-${(i % 3) + 1}.webp" alt="" />`;
+    el.innerHTML = `<img src="${garden(`/garden/petal-${(i % 3) + 1}.webp`)}" alt="" />`;
     el.style.cssText = `
       left: ${Math.random() * 98}vw;
       width: ${size}px;

@@ -36,7 +36,7 @@ describe("api/og — link preview text", () => {
     let html = "";
     const res = { setHeader() {}, status: () => res, end() {}, send: (b) => (html = b) };
     await handler({}, res);
-    expect(html).toContain('og:title" content="นนท์ &amp; เมย์ — ขอเรียนเชิญร่วมงานแต่งงาน วันอาทิตย์ที่ 28');
+    expect(html).toContain('og:title" content="เมย์ &amp; นนท์ — ขอเรียนเชิญร่วมงานวาลีมะห์ วันอาทิตย์ที่ 28');
     const meta = html.match(/<meta[^>]*(og|twitter):[^>]*>/g).join("\n");
     expect(meta).not.toContain("วันเสาร์");
     expect(html).toContain("ภายในวันที่ 25 กุมภาพันธ์ 2570\"");
@@ -49,8 +49,8 @@ describe("api/og — preview addressed to a ?to= guest", () => {
 
   it("puts the guest's name in the title and date in the description", () => {
     const out = renderPage(html, cfg, null, "ต้น");
-    expect(out).toContain("<title>ถึง คุณต้น — นนท์ &amp; เมย์ ขอเรียนเชิญร่วมงานแต่งงาน</title>");
-    expect(out).toMatch(/og:description" content="[^"]*28 กุมภาพันธ์/);
+    expect(out).toContain("<title>ถึง คุณต้น — เมย์ &amp; นนท์ ขอเรียนเชิญร่วมงานวาลีมะห์</title>");
+    expect(out).toMatch(/og:description" content="[^"]*14 มีนาคม/);
   });
 
   it("points og:image at the cover addressed to them", () => {
@@ -63,7 +63,7 @@ describe("api/og — preview addressed to a ?to= guest", () => {
   it("uses the plain cover without a guest", () => {
     const out = renderPage(html, cfg, null, "");
     expect(out).toContain('og:image" content="https://siriwan.kittipan.net/og-cover.jpg?v=');
-    expect(out).toContain("ขอเรียนเชิญร่วมงานแต่งงาน วันอาทิตย์ที่ 28");
+    expect(out).toContain("ขอเรียนเชิญร่วมงานวาลีมะห์ วันอาทิตย์ที่ 14");
   });
 
   it("shows the album cover after the wedding, whoever the link was for", () => {

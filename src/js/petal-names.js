@@ -4,7 +4,10 @@
 // rects in a heavier weight (the real 300-weight strokes are too thin to
 // read as petals — ไม้ทัณฑฆาต would vanish).
 
-const COLORS = ["#F9C8D4", "#ED93B1", "#C9B8E8", "#B8D8F8", "#F8D8B8"];
+import { BLUE } from "./home.js";
+import { fillCentred } from "./paper.js";
+
+const COLORS = BLUE ? ["#CFE0F3", "#8FB2DE", "#C9B8E8", "#B8D8F8", "#F3E6C8"] : ["#F9C8D4", "#ED93B1", "#C9B8E8", "#B8D8F8", "#F8D8B8"];
 const FLY = 1.15; // seconds for a petal to reach its spot
 const HOLD = 0.25;
 const FADE = 0.6;
@@ -76,7 +79,6 @@ export function sampleNameTargets(namesEl, count) {
   off.height = h;
   const c = off.getContext("2d", { willReadFrequently: true });
   c.fillStyle = "#000";
-  c.textAlign = "center";
   c.textBaseline = "alphabetic";
   parts.forEach((el) => {
     const range = document.createRange();
@@ -88,7 +90,8 @@ export function sampleNameTargets(namesEl, count) {
     const m = c.measureText(text);
     const cx = r.left + r.width / 2 - box.left + pad;
     const cy = r.top + r.height / 2 - box.top + pad;
-    c.fillText(
+    fillCentred(
+      c,
       text,
       cx,
       cy + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2,
