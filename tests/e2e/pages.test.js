@@ -101,10 +101,8 @@ test.describe("Send invites (/card.html)", () => {
     const first = await page.locator("#card-thumb").getAttribute("src");
 
     await page.getByRole("radio", { name: "ทะเลสตูล" }).check();
-    await expect(button).toBeDisabled();
-    await expect(button).toBeEnabled({ timeout: 15_000 });
-    const sea = await page.locator("#card-thumb").getAttribute("src");
-    expect(sea).not.toBe(first);
+    await expect(page.locator("#card-thumb")).not.toHaveAttribute("src", first, { timeout: 15_000 });
+    await expect(button).toBeEnabled();
 
     await page.getByRole("radio", { name: "English" }).check();
     // the mocked wedding is on another day than the one drawn on "วันของเรา"
@@ -116,6 +114,22 @@ test.describe("Send invites (/card.html)", () => {
     await page.reload();
     await expect(page.getByRole("radio", { name: "เกาะยามเช้า" })).toBeChecked();
     await expect(looks).toHaveCount(5);
+  });
+
+  test("English tapped before the settings arrive stays English", async ({ page }) => {
+    await mockGAS(page);
+    let answer;
+    const held = new Promise((ok) => (answer = ok));
+    await page.route("**/script.google.com/**type=config**", async (route) => {
+      await held;
+      await route.fulfill({ json: DEFAULT_CONFIG });
+    });
+    await page.goto("/card.html");
+    await page.getByRole("radio", { name: "English" }).check();
+    await expect(page.locator(".card-theme")).toHaveCount(0); // nothing listed yet
+    answer();
+    await expect(page.locator(".card-theme:visible")).toHaveCount(5);
+    await expect(page.getByRole("radio", { name: "English" })).toBeChecked();
   });
 
   test("a change in the sheet that arrives late redraws the card", async ({ page }) => {

@@ -102,7 +102,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         `<label class="card-theme" data-lang="${langOf(t)}"><input type="radio" name="card-theme" value="${t.id}" />` +
         `<img src="/cards/${t.id}-s.webp" width="240" height="336" alt="" /><span>${t.name}</span></label>`,
     ).join("");
-    pickTheme(themes.find((t) => t.id === recall()) || themes[0]);
+    // a language may be tapped while the settings are still on their way: keep it
+    const lang = document.querySelector('[name="card-lang"]:checked')?.value;
+    const mine = themes.filter((t) => !lang || langOf(t) === lang);
+    pickTheme(mine.find((t) => t.id === recall()) || mine[0] || themes[0]);
   }
   listThemes();
   $("card-themes-box").addEventListener("change", ({ target }) => {
