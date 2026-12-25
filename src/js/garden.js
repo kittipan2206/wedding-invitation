@@ -374,7 +374,7 @@ function initMap() {
   card.querySelectorAll(".map-flower").forEach((f) => tl.fromTo(f, bud, bloom, +f.dataset.at));
   tl.fromTo(card.querySelector(".map-glow"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.9)
     .fromTo(arch, { scale: 0, transformOrigin: "50% 93%" }, { scale: 1, duration: 0.35, ease: "back.out(1.6)" }, 0.95)
-    .fromTo(card.querySelector(".map-label--venue"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 1.18)
+    .fromTo(card.querySelector(".map-tag--venue"), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 1.18)
     .call(() => {
       if (tl.scrollTrigger.direction < 0) return;
       const r = arch.getBoundingClientRect();

@@ -20,14 +20,6 @@
   letter-spacing: -0.01em;
 }
 
-.guestbook-sub {
-  font-size: 15px;
-  color: var(--color-muted);
-  margin-bottom: 16px;
-  line-height: 1.6;
-  opacity: 0.85;
-}
-
 /* ── Heart altar (Design C) — icon-only, no button chrome ── */
 .heart-altar {
   display: flex;
@@ -95,42 +87,50 @@
 }
 
 
-/* ── Composer trigger: an empty slot on the blessing board ── */
+/* ── Composer trigger: a blank card with one line to write on ── */
 .gb-slot {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  display: block;
   width: 100%;
-  min-height: 56px;
-  padding: 16px 20px;
+  padding: 24px 28px 30px;
   margin-bottom: 20px;
-  border: 1px dashed rgba(46, 42, 40, 0.28);
-  border-radius: 4px;
+  border: 0;
+  border-radius: 14px;
   /* cotton letterpress stock (paper.js → --paper-cotton) */
   background: var(--paper-cotton, none) 0 0 / var(--paper-tile, 256px)
     var(--color-ivory);
+  box-shadow: 0 1px 2px rgb(var(--shade) / 0.12), 0 16px 32px -14px rgb(var(--shade) / 0.34);
   cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  letter-spacing: 0;
-  color: var(--color-muted);
-  transition:
-    border-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.gb-slot svg {
-  color: var(--color-rose);
-  flex-shrink: 0;
-}
-
-.gb-slot:hover {
-  border-color: var(--color-plum);
   color: var(--color-text);
 }
 
-/* ── Composer overlay: the slot expands into this letter paper ── */
+.gb-slot-to {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.gb-slot-line {
+  position: relative;
+  display: block;
+  padding: 0 24px 6px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: "Charmonman", "Trirong", serif;
+  font-size: 25px;
+  line-height: 1.7;
+  transition: border-color 0.2s ease;
+}
+
+.gb-slot-line svg {
+  position: absolute;
+  right: 0;
+  bottom: 10px;
+  color: var(--color-rose);
+}
+
+.gb-slot:hover .gb-slot-line { border-color: var(--color-rose); }
+
+/* ── Composer overlay: the card expands into this letter paper ── */
 .gb-composer {
   position: fixed;
   inset: 0;

@@ -903,6 +903,25 @@ test.describe("Stationery touches", () => {
     await expect(page.locator("#heart-hint")).toContainText("10");
   });
 
+  test("every flower of the heart opens on the leafy branches", async ({ page }) => {
+    await mockGAS(page);
+    await page.goto("/?goto=guestbook");
+    await expect(page.locator("#page-loader")).toBeHidden({ timeout: 15_000 });
+    for (let i = 0; i < 12; i++) await page.locator("#send-heart-btn").dispatchEvent("click");
+    await expect(page.locator(".wreath-flower")).toHaveCount(12);
+    // how far (in % of the picture) each flower's middle is from the nearest leaf or stem
+    const gaps = await page.evaluate(async () => {
+      const img = document.querySelector("#heart-wreath > img");
+      await img.decode();
+      const c = Object.assign(document.createElement("canvas"), { width: 200, height: 200 }), x = c.getContext("2d");
+      x.drawImage(img, 0, 0, 200, 200);
+      const { data } = x.getImageData(0, 0, 200, 200), green = [];
+      for (let i = 0; i < 40000; i++) if (data[i * 4 + 3] > 128) green.push([(i % 200) / 2, Math.floor(i / 200) / 2]);
+      return [...document.querySelectorAll(".wreath-flower")].map((f) => Math.min(...green.map(([a, b]) => Math.hypot(a - parseFloat(f.style.left), b - parseFloat(f.style.top)))));
+    });
+    expect(Math.max(...gaps)).toBeLessThan(3);
+  });
+
   test("the page ends in a plain footer, one scroll past the gallery", async ({
     page,
   }) => {
@@ -958,6 +977,18 @@ test.describe("Stationery touches", () => {
     for (const road of await card.locator(".map-route-mask").all())
       await expect(road).toHaveCSS("stroke-dashoffset", /^0(px)?$/);
     await expect(card.locator(".map-flower").last()).toBeVisible();
+    // every name fits on its paper tag, and every tag on the screen
+    await page.evaluate(() => document.fonts.ready);
+    const tags = await card.locator(".map-tag").evaluateAll((gs) => gs.map((g) => [g.querySelector("text"), g.querySelector("rect + rect")].map((e) => e.getBoundingClientRect().toJSON())));
+    expect(tags).toHaveLength(3);
+    for (const [words, tag] of tags) {
+      expect(words.left).toBeGreaterThan(tag.left);
+      expect(words.right).toBeLessThan(tag.right);
+      expect(words.top).toBeGreaterThan(tag.top);
+      expect(words.bottom).toBeLessThan(tag.bottom);
+      expect(tag.left).toBeGreaterThanOrEqual(0);
+      expect(tag.right).toBeLessThanOrEqual(page.viewportSize().width);
+    }
   });
 
   test("iPhone: the tilt pill asks for motion access and never opens the envelope", async ({

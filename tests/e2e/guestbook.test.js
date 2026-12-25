@@ -17,9 +17,12 @@ test.describe("Guestbook — composer", () => {
   }) => {
     await mockGAS(page);
     await page.goto("/?goto=guestbook");
+    // The blank card is addressed to the couple, and nothing above it says so too
+    await expect(page.locator("#gb-composer-trigger")).toHaveText(/ถึง เมย์ & นนท์\s+เขียนคำอวยพรถึงเรา/);
+    expect((await page.locator("#guestbook").innerText()).match(/เมย์ & นนท์/g)).toHaveLength(1);
     await openComposer(page);
     // Letter paper with the couple letterhead
-    await expect(page.locator("#gb-letter-to")).toContainText("ถึง");
+    await expect(page.locator("#gb-letter-to")).toHaveText("ถึง เมย์ & นนท์");
     // Escape closes without sending
     await page.keyboard.press("Escape");
     await expect(page.locator("#guestbook-form")).toBeHidden();
